@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readdir } from 'node:fs/promises';
-import { posix } from 'node:path';
+import { isAbsolute, posix } from 'node:path';
 import { globby } from 'globby';
 import { convert } from 'gooplate';
 import { isMap } from 'yaml';
@@ -171,7 +171,21 @@ function parse_SCL(str) {
     return { scl, error: null };
 }
 
-async function parse_includes(includes, options) {
+/**
+ * The directory that relative paths in a GCL file (`includes`, `files`) resolve against:
+ * the directory of the GCL file itself, or the GCL folder when the GCL has no real file
+ * (e.g. converted from an in-memory YAML string).
+ *
+ * @param {GCL} gcl
+ * @return {string} directory path with `/` separators
+ */
+function gcl_base_dir(gcl) {
+    const file = gcl?.file;
+    if (!file || !isAbsolute(file)) return context.work_path;
+    return posix.dirname(file.replace(/\\/g, '/'));
+}
+
+async function parse_includes(includes, base_dir, options) {
     if (typeof includes === 'string') return includes;
     const filenames = includes ? includes.toJSON() : [];
     if (!Array.isArray(filenames)) return '';
@@ -179,7 +193,7 @@ async function parse_includes(includes, options) {
     for (const file of filenames) {
         const filename = typeof file === 'string' ? file : file.filename;
         const encoding = file.encoding ?? 'utf8';
-        const content = await read_file(posix.join(context.work_path, filename), { encoding });
+        const content = await read_file(posix.join(base_dir, filename), { encoding });
         const tags = { ...options, encoding };
         const { scl, error } = parse_SCL(content);
         if (error) {
@@ -273,7 +287,7 @@ export async function parse_doc(document) {
     const attributes = attributes_node?.toJSON() ?? {};
     const loop_begin = nullable_value(STRING, document.get('loop_begin'))?.value;
     const loop_end = nullable_value(STRING, document.get('loop_end'))?.value;
-    const includes = await parse_includes(document.get('includes'), {
+    const includes = await parse_includes(document.get('includes'), gcl_base_dir(document.gcl), {
         ...attributes,
         cpu_name: cpu.name, feature,
         platform: cpu.platform,
@@ -449,6 +463,7 @@ async function gen_list(cpu_list) {
                 line_ending: cpu.line_ending,
             };
 
+            const base_dir = gcl_base_dir(area.document.gcl);
             for (const file of area.files) {
                 const is_filename = typeof file === 'string';
                 const source = is_filename ? file : file.filename;
@@ -471,7 +486,7 @@ async function gen_list(cpu_list) {
                     base = posix.basename(source);
                     dir = posix.dirname(source);
                 }
-                const input_dir = posix.join(work_path, dir);
+                const input_dir = posix.join(base_dir, dir);
                 const paths = await globby(posix.join(input_dir, base));
                 if (paths.length === 0) {
                     console.error(`warning: 警告：

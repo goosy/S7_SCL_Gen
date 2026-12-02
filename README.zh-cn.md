@@ -248,47 +248,51 @@ END_TYPE
 
 #### 3.2.4 files 额外复制的文件
 
-* 类型: 字符串数组
+* 类型：数组，每一项是路径字符串，或对象 `{filename, IE, OE, line_ending}`
 
-指示要额外复制的文件或文件夹，会在输出文件夹中生成同样名称文件。
+指示要额外复制的文件或文件夹，会在输出文件夹中生成同样名称的文件。
 
-files数组的每一项是相对于当前配置文件目录的相对路径。必须使用 `/` 符为路径分隔符。
+路径相对于所在 GCL 文件的目录，必须使用 `/` 作为路径分隔符。
 
 注意：
 
-- 与includes不同，files 只能采用外部文件的方式，并且可以是任何类型的文件（建议SCL或AWL代码文件）
-- 只有文件名的方式，会只复制，不进行编码转换
-- 指明编码格式的文件，会转换成 GBK 保存的目标文件夹中。（GBK格式是为了方便西门子软件导入文件）
-- 默认不会将路径复制到目标目录中，在输出文件夹（这里假设是 `output_dir` ）中只有路径最后的文件或文件夹。
+- 与 includes 不同，files 只能采用外部文件的方式，并且可以是任何类型的文件（建议 SCL 或 AWL 代码文件）
+- 字符串形式按字节原样复制，不转换编码和换行符
+- 对象形式可写 `IE`（输入编码）、`OE`（输出编码）、`line_ending`（换行符）：
+  - `IE`、`OE` 都不写时，按字节原样复制，`line_ending` 不起作用（写了会有警告）
+  - `IE`、`OE` 至少写一个时转换编码：`IE` 默认为 `utf8`；`OE` 默认为 CPU 的输出编码（CPU 文档的 `options.OE`，step7、pcs7 平台为 `gbk`，portal 平台为 `utf8bom`）；`line_ending` 默认为 CPU 的换行符（CPU 文档的 `options.line_ending`）
+- 默认不会将路径复制到目标目录中，在输出文件夹（这里假设是 `output_dir`）中只有路径最后的文件或文件夹。
+- 某一项没有匹配到任何源文件时，会输出警告，不复制任何文件。
 
-大多数情况下，都不用指明编码，只要书写文件名就可以了。
+大多数情况下，都不用转换，只要书写文件名就可以了。
 
-假设目标文件夹是 output_dir ，则：
+假设目标文件夹是 output_dir，则：
 
 ```yaml
 files:
-- a/b/c.scl                          # 复制后的文件为 `output_dir/c.scl` 仅仅复制文件
-- ../readme.docx                     # 复制后的文件为 `output_dir/readme.docx` 非文本文件一定只写名称
+- a/b/c.scl                          # 复制后的文件为 `output_dir/c.scl`，仅仅复制文件
+- ../readme.docx                     # 复制后的文件为 `output_dir/readme.docx`，非文本文件一定按字节原样复制
 - foo/a_folder                       # 文件夹复制，产生目标文件夹 `output_dir/a_folder`，并包含该文件夹下的文件
 ```
 
 > [!tip] 高级应用1
-> 如果需要复制相对路径，可用"//"放置在需保留的路径范围之前。
+> 如果需要复制相对路径，可用 "//" 放置在需保留的路径范围之前。
 
 ```yaml
 files:
 - os//ab/c.scl                       # 会将 `os/ab/c.scl` 复制为 `output_dir/ab/c.scl`
-- ../..//lib/c.scl                   # 会将 `../lib/c.scl` 复制为 `output_dir/lib/c.scl`
+- ../..//lib/c.scl                   # 会将 `../../lib/c.scl` 复制为 `output_dir/lib/c.scl`
 ```
 
 > [!tip] 高级应用2
-> 可以指明源文件的编码格式，这样可以转换成西门子认识的 GBK 编码格式
+> 可以转换文本文件的编码和换行符，例如转换成 Step 7 认识的 GBK 编码
 
 ```yaml
 files:
-- filename: myfunc.scl               # 复制后的文件为 `output_dir/myfunc.scl`
-  encoding: utf8                     # 指明文件编码是 UTF-8 ，复制后的文件编码强制为GBK
-- {filename: folder, encoding: gbk}  # 在一行里附加编码格式，这里复制 `folder` 文件夹，里面的源文件编码都是GBK
+- {filename: legacy.awl, IE: gbk}    # GBK -> CPU 的输出编码
+- filename: new.scl                  # UTF-8 -> GBK，换行符为 CRLF
+  OE: gbk
+  line_ending: CRLF
 ```
 
 > [!tip] 高级应用3
@@ -296,9 +300,8 @@ files:
 
 ```yaml
 files:
-- lib/*                     # 复制 lib 目录下的所有文件，不包括子目录
-- filename: [lib//**.scl]   # 复制 lib 目录及其子目录下的所有 SCL 文件
-  encoding: utf8            # 所有匹配的文件，其编码都是 UTF-8
+- lib/*                              # 复制 lib 目录下的所有文件，不包括子目录
+- {filename: lib//**/*.scl, OE: gbk} # 复制 lib 目录及其子目录下的所有 SCL 文件，保留 lib 下的路径，从 UTF-8 转换为 GBK
 ```
 
 注意：生成器不检查文件内容的错误，也不解析文件。

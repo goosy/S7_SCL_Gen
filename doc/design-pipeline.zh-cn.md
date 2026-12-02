@@ -40,6 +40,10 @@ GCL YAML 文件
   从原始 YAML 节点改写为转换器自有的对象——见
   [design-converters.zh-cn.md](design-converters.zh-cn.md)）、
   `loop_begin`/`loop_end` 以及 `options`。
+- **相对路径基准**：`includes` 文件与 `files` 条目中的相对路径，以所在
+  GCL 文件的目录为基准（`gcl_base_dir(document.gcl)`）；GCL 没有真实
+  文件（例如由内存中的 YAML 字符串转换）时，退回到 GCL 目录
+  `context.work_path`。
 
 ## 3. 两遍处理
 

@@ -38,6 +38,11 @@ library gets the same `convert` function from `src/index.js`.
   `files`, `list` (mutated in place from raw YAML nodes to converter-owned
   objects — see [design-converters.md](design-converters.md)), `loop_begin`/
   `loop_end`, and `options`.
+- **Relative path base**: relative paths in `includes` files and `files`
+  entries resolve against the directory of the GCL file they appear in
+  (`gcl_base_dir(document.gcl)`); when the GCL has no real file (e.g. it was
+  converted from an in-memory YAML string), they fall back to the GCL folder
+  `context.work_path`.
 
 ## 3. Two-pass processing
 

@@ -248,27 +248,30 @@ END_TYPE
 
 #### 3.2.4 files: extra files to copy
 
-* Type: string array
+* Type: array; each item is a path string or an object `{filename, IE, OE, line_ending}`
 
 Specifies extra files or folders to copy; files with the same names are created in the output folder.
 
-Each item of the files array is a path relative to the directory of the current configuration file. `/` must be used as the path separator.
+Each path is relative to the directory of the GCL file it is written in. `/` must be used as the path separator.
 
 Notes:
 
 - Unlike includes, files can only use external files, and they can be files of any type (SCL or AWL code files are recommended)
-- A file given by name only is just copied, without encoding conversion
-- A file with a specified encoding is converted to GBK and saved in the target folder. (GBK makes it easy for Siemens software to import the files)
+- A string item is copied byte for byte, without encoding or line ending conversion
+- An object item may give `IE` (input encoding), `OE` (output encoding) and `line_ending`:
+  - with neither `IE` nor `OE`, the file is copied byte for byte and `line_ending` has no effect (a warning is printed if it is given)
+  - with at least one of `IE` and `OE`, the file is re-encoded: `IE` defaults to `utf8`, `OE` defaults to the CPU's output encoding (`options.OE` of the CPU document: `gbk` on step7 and pcs7, `utf8bom` on portal), and `line_ending` defaults to the CPU's line ending (`options.line_ending` of the CPU document)
 - By default the path is not copied to the target directory; the output folder (assumed here to be `output_dir`) contains only the last file or folder of the path.
+- An item that matches no source file prints a warning and copies nothing.
 
-In most cases you don't need to specify an encoding; just write the file name.
+In most cases you don't need to convert anything; just write the file name.
 
 Assuming the target folder is output_dir:
 
 ```yaml
 files:
 - a/b/c.scl                          # the copied file is `output_dir/c.scl`; only the file is copied
-- ../readme.docx                     # the copied file is `output_dir/readme.docx`; non-text files must be written by name only
+- ../readme.docx                     # the copied file is `output_dir/readme.docx`; non-text files must be copied byte for byte
 - foo/a_folder                       # folder copy, creating the target folder `output_dir/a_folder` containing the files in that folder
 ```
 
@@ -278,17 +281,18 @@ files:
 ```yaml
 files:
 - os//ab/c.scl                       # copies `os/ab/c.scl` to `output_dir/ab/c.scl`
-- ../..//lib/c.scl                   # copies `../lib/c.scl` to `output_dir/lib/c.scl`
+- ../..//lib/c.scl                   # copies `../../lib/c.scl` to `output_dir/lib/c.scl`
 ```
 
 > [!tip] Advanced usage 2
-> You can specify the source file's encoding, so it can be converted to the GBK encoding that Siemens software recognizes
+> You can convert the encoding and line ending of text files, e.g. to the GBK encoding that Step 7 recognizes
 
 ```yaml
 files:
-- filename: myfunc.scl               # the copied file is `output_dir/myfunc.scl`
-  encoding: utf8                     # the file encoding is UTF-8; the copied file is forced to GBK
-- {filename: folder, encoding: gbk}  # encoding attached on one line; this copies the `folder` folder, whose source files are all GBK
+- {filename: legacy.awl, IE: gbk}    # GBK -> the CPU's output encoding
+- filename: new.scl                  # UTF-8 -> GBK, with CRLF line endings
+  OE: gbk
+  line_ending: CRLF
 ```
 
 > [!tip] Advanced usage 3
@@ -296,9 +300,8 @@ files:
 
 ```yaml
 files:
-- lib/*                     # copies all files in the lib directory, excluding subdirectories
-- filename: [lib//**.scl]   # copies all SCL files in the lib directory and its subdirectories
-  encoding: utf8            # all matched files are UTF-8 encoded
+- lib/*                              # copies all files in the lib directory, excluding subdirectories
+- {filename: lib//**/*.scl, OE: gbk} # copies all SCL files in lib and its subdirectories, keeping the paths under lib, converted from UTF-8 to GBK
 ```
 
 Note: the generator does not check file contents for errors, nor does it parse the files.
