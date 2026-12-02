@@ -12,7 +12,7 @@ lifecycle shared by all converters see
 | `src/converters/converter_limit.js` | `platforms = ['step7', 'portal', 'pcs7']`; `NAME = 'Limit_Proc'`, `LOOP_NAME = 'Limit_Loop'`; `is_feature` matches `limit`, `limitcheck` or `LC` case-insensitively |
 | `src/converters/limit.yaml` | Built-in symbols `[{{NAME}}, FB519, ...]`, `[{{LOOP_NAME}}, FC519, ...]` |
 | `src/converters/limit.template` | Instance DBs and the `Limit_Loop` function |
-| `src/converters/analog_common.js` | `make_fake_DB`, `make_limit` (limit-check and scaling keys), shared with `AI` |
+| `src/converters/analog_common.js` | `make_limit` (limit-check and scaling keys), shared with `AI` |
 | `Limit_Proc/` (submodule) | `Limit_Proc(<platform>).scl` |
 
 The feature name is the converter file name (`converter_limit.js`), so
@@ -28,19 +28,19 @@ each YAML item becomes one `LC` object:
 - `location`/`type`/`comment` are strings; `comment` defaults to
   `location + type`.
 - An item with neither `DB` nor `input` is returned as is and not processed.
-- `DB`: a placeholder `{ name }` from `make_fake_DB(DB)` first (needed by the
-  descriptions in `make_limit`), then
+- `DB`:
   `make_s7_expression(DB, { disallow_s7express: true, force: { type: NAME } })`.
 - `input`: `make_s7_expression` with `force: { type: 'REAL' }` — an
   engineering value, unlike the raw `WORD` input of `AI`.
 - `invalid`: `make_s7_expression` with `force: { type: 'BOOL' }`.
-- The limit-check keys are handled by `make_limit(LC, node, document)`
+- The limit-check keys are handled by ``make_limit(LC, node, document, `AI ${comment}`)``
   (see [§2.1](#21-make_limit)).
 
 ### 2.1 `make_limit`
 
 `src/converters/analog_common.js` exports
-`make_limit(item, node, document)`, which writes onto `item`:
+`make_limit(item, node, document, desc)`, which writes onto `item` (`desc`
+prefixes the descriptions of the non-symbol expressions it creates):
 
 - `$zero`/`$span`: `REAL`, defaulting to `DEFAULT_ZERO`/`DEFAULT_SPAN`
   (`0.0`/`100.0`).

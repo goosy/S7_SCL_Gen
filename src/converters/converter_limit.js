@@ -2,7 +2,7 @@ import { make_s7_expression } from "../symbols.js";
 import { context } from '../util.js';
 import { STRING, ensure_value } from '../s7data.js';
 import { posix } from 'node:path';
-import { make_fake_DB, make_limit } from './analog_common.js';
+import { make_limit } from './analog_common.js';
 
 export const platforms = ['step7', 'portal', 'pcs7']; // platforms supported by this feature
 export const NAME = 'Limit_Proc';
@@ -43,7 +43,6 @@ export function initialize_list(area) {
         const input = node.get('input');
         if (!DB && !input) return LC; // Empty item is not processed
 
-        LC.DB = make_fake_DB(DB);
         make_s7_expression(
             node.get('DB', true),
             {
@@ -77,7 +76,7 @@ export function initialize_list(area) {
         ).then(ret => {
             LC.invalid = ret;
         });
-        make_limit(LC, node, document);
+        make_limit(LC, node, document, `AI ${comment}`);
 
         return LC;
     });

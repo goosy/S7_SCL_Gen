@@ -1,10 +1,11 @@
 import { posix } from 'node:path';
-import { make_s7_expression } from "../symbols.js";
-import { INT, STRING, ensure_value } from '../s7data.js';
+import { ensure_value, INT, STRING } from '../s7data.js';
+import { make_s7_expression } from '../symbols.js';
 import { context, elog } from '../util.js';
 import {
-    DEFAULT_OVERFLOW_SP, DEFAULT_SPAN_RAW, DEFAULT_UNDERFLOW_SP, DEFAULT_ZERO_RAW, S7_AI_MAX, S7_AI_MIN,
-    make_fake_DB, make_limit, raw_SP,
+    DEFAULT_OVERFLOW_SP, DEFAULT_SPAN_RAW, DEFAULT_UNDERFLOW_SP, DEFAULT_ZERO_RAW,
+	S7_AI_MAX, S7_AI_MIN,
+    make_limit, raw_SP,
 } from './analog_common.js';
 
 export const platforms = ['step7', 'portal', 'pcs7']; // platforms supported by this feature
@@ -46,7 +47,6 @@ export function initialize_list(area) {
         const input = node.get('input');
         if (!DB && !input) return AI; // Empty AI is not processed
 
-        AI.DB = make_fake_DB(DB);
         make_s7_expression(
             node.get('DB', true),
             {
@@ -74,7 +74,7 @@ export function initialize_list(area) {
         const span_raw = AI.$span_raw.value;
         AI.$overflow_SP = raw_SP(node.get('$overflow_SP') ?? DEFAULT_OVERFLOW_SP, `AI (${comment}) 的 $overflow_SP`, zero_raw, span_raw);
         AI.$underflow_SP = raw_SP(node.get('$underflow_SP') ?? DEFAULT_UNDERFLOW_SP, `AI (${comment}) 的 $underflow_SP`, zero_raw, span_raw);
-        make_limit(AI, node, document);
+        make_limit(AI, node, document, comment);
 
         return AI;
     });

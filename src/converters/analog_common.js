@@ -1,7 +1,5 @@
-import { make_s7_expression } from "../symbols.js";
-import { BOOL, INT, REAL, TIME, ensure_value, nullable_value } from '../s7data.js';
-import { isString } from '../gcl.js';
-import { isSeq } from 'yaml';
+import { BOOL, ensure_value, INT, nullable_value, REAL, TIME } from '../s7data.js';
+import { make_s7_expression } from '../symbols.js';
 import { elog } from '../util.js';
 
 // Raw values of the nominal range of S7 analog modules
@@ -23,20 +21,6 @@ export const DEFAULT_SPAN_RAW = S7_SPAN;
 export const DEFAULT_OVERFLOW_SP = 28000;
 // AI only; the AO default depends on the mode, see MODES in converter_AO.js
 export const DEFAULT_UNDERFLOW_SP = -500;
-
-function get_name(item) {
-    if (typeof item === 'string') return item;
-    if (isSeq(item)) return get_name(item.items[0]);
-    if (Array.isArray(item)) return get_name(item[0]);
-    if (isString(item)) return get_name(item.value);
-    return undefined;
-}
-
-export function make_fake_DB(item) {
-    const name = get_name(item);
-    if (name) return { name };
-    return undefined;
-}
 
 /**
  * Convert yaml node to s7 limit check properties.
@@ -67,9 +51,10 @@ export function make_fake_DB(item) {
  * @param {object} item
  * @param {import('yaml').Node} node
  * @param {import('yaml').Document} document
+ * @param {string} desc prefix of the descriptions of non-symbol expressions
  * @returns {void}
  */
-export function make_limit(item, node, document) {
+export function make_limit(item, node, document, desc) {
     const info = document.gcl.get_pos_info(...node.range);
     item.$zero = nullable_value(REAL, node.get('$zero')) ?? new REAL(DEFAULT_ZERO);
     item.$span = nullable_value(REAL, node.get('$span')) ?? new REAL(DEFAULT_SPAN);
@@ -87,7 +72,7 @@ export function make_limit(item, node, document) {
             {
                 document,
                 force: { type: 'BOOL' },
-                s7_expr_desc: `${item.DB.name} ${enable_str}`,
+                s7_expr_desc: `${desc} ${enable_str}`,
             },
         ).then(ret => {
             item[enable_str] = ret;

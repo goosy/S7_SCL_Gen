@@ -11,7 +11,7 @@
 | `src/converters/converter_limit.js` | `platforms = ['step7', 'portal', 'pcs7']`；`NAME = 'Limit_Proc'`、`LOOP_NAME = 'Limit_Loop'`；`is_feature` 不区分大小写地匹配 `limit`、`limitcheck` 或 `LC` |
 | `src/converters/limit.yaml` | 内置符号 `[{{NAME}}, FB519, ...]`、`[{{LOOP_NAME}}, FC519, ...]` |
 | `src/converters/limit.template` | 背景 DB 与 `Limit_Loop` 函数 |
-| `src/converters/analog_common.js` | 与 `AI` 共用 `make_fake_DB`、`make_limit`（超限判断与量程键） |
+| `src/converters/analog_common.js` | 与 `AI` 共用 `make_limit`（超限判断与量程键） |
 | `Limit_Proc/`（子模块） | `Limit_Proc(<platform>).scl` |
 
 功能名即转换器文件名（`converter_limit.js`），因此无论 GCL 文档用的
@@ -25,19 +25,18 @@
 
 - `location`/`type`/`comment` 为字符串；`comment` 默认为 `location + type`。
 - 既无 `DB` 也无 `input` 的条目原样返回，不做处理。
-- `DB`：先用 `make_fake_DB(DB)` 放一个占位 `{ name }`（`make_limit` 的描述
-  需要它），再
+- `DB`：
   `make_s7_expression(DB, { disallow_s7express: true, force: { type: NAME } })`。
 - `input`：`make_s7_expression`，`force: { type: 'REAL' }`——是工程值，
   不同于 `AI` 的原始值 `WORD` 输入。
 - `invalid`：`make_s7_expression`，`force: { type: 'BOOL' }`。
-- 超限判断键由 `make_limit(LC, node, document)` 处理（见
+- 超限判断键由 ``make_limit(LC, node, document, `AI ${comment}`)`` 处理（见
   [§2.1](#21-make_limit)）。
 
 ### 2.1 `make_limit`
 
-`src/converters/analog_common.js` 导出 `make_limit(item, node, document)`，
-在 `item` 上写入：
+`src/converters/analog_common.js` 导出 `make_limit(item, node, document, desc)`，
+在 `item` 上写入（`desc` 是它所建非符号表达式描述的前缀）：
 
 - `$zero`/`$span`：`REAL`，默认 `DEFAULT_ZERO`/`DEFAULT_SPAN`
   （`0.0`/`100.0`）。
