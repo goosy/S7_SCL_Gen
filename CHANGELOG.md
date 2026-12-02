@@ -6,6 +6,34 @@ the English notes first, followed by the Chinese notes.
 本文件记录各版本的重要改动，从 2.0.1 开始。每个版本先列英文说明，随后是
 中文说明。
 
+## 2.0.2 - 2026-12-02
+
+### Fixes
+
+- Relative paths in `includes` and `files` resolve against the directory of
+  the GCL file they are written in, as the spec states; they were resolved
+  against the GCL folder. Existing configurations are not affected, since
+  only GCL files directly in the GCL folder are loaded.
+
+### Documentation
+
+- The `files` section of the README is rewritten to match the current
+  behavior: encoding conversion uses `IE`/`OE`/`line_ending` (the old
+  `encoding` key is ignored for `files`), `filename` is a single path, and
+  the `//` path-preservation example is corrected.
+
+### 修复
+
+- `includes` 与 `files` 中的相对路径按规格以所在 GCL 文件的目录为基准，
+  以前以 GCL 文件夹为基准。由于只加载 GCL 文件夹顶层的 GCL 文件，现有配置
+  不受影响。
+
+### 文档
+
+- 重写 README 中 `files` 一节，与当前行为一致：编码转换使用
+  `IE`/`OE`/`line_ending`（`files` 不再识别旧的 `encoding` 键），
+  `filename` 只能是单个路径，并更正了 `//` 保留路径的示例。
+
 ## 2.0.1 - 2026-11-21
 
 This is the first official release after 1.20.4. The version number 2.0.0
