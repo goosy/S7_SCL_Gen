@@ -70,7 +70,7 @@ export function initialize_list(area) {
 
         let module_symbol = node.get('module');
         const module_addr = nullable_value(PINT, node.get('module_addr'));
-        assert(module_symbol || module_addr, new SyntaxError(`${CPU.name}:PI 第${index}个模块未提供 module 或 module_addr!`));
+        assert(module_symbol || module_addr, new SyntaxError(`${CPU.name}:PI 第${index + 1}个 module 未提供 module 或 module_addr!`));
         module_symbol ??= [`PI${index + 1}_addr`, `IW${module_addr.value}`];
         make_s7_expression(
             node.get('module') == null ? module_symbol : node.get('module', true),

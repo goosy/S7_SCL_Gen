@@ -71,7 +71,7 @@ list:
 | 报错 | 原因 |
 |---|---|
 | `PI 第n个 module 没有正确定义背景块!` | 缺少 `DB` |
-| `PI 第n个模块未提供 module 或 module_addr!` | 两者都没有 |
+| `PI 第n个 module 未提供 module 或 module_addr!` | 两者都没有 |
 | `PI 第n个 module 没有正确定义专用数据块!` | 缺少 `count_DB` |
 | `PI 的模块(...) 模块地址有误!` | `module` 不是有效的模块地址 |
 | `PI: module... 的类型 "..." 不支持` | `model` 不是 `FM350-2` |
