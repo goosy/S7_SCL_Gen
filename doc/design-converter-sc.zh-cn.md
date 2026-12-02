@@ -95,7 +95,8 @@ DB），其下有一组轮询。全部模块的轮询表与生成器自建的发
 - `send_length`：有 `send_data` 时为其字节数；否则（Modbus 帧）置
   `send_data = null`，`send_length` 为 8（`unit_ID` 1 + `func_code` 1 +
   `address` 2 + `data` 2 + CRC 2），有 `extra_data` 时为
-  `9 + extra_data_length`。
+  `9 + <extra_data 字节数>`（在上述 8 字节外加 `extra_data_length` 1 与
+  `extra_data`）。
 - `poll_index += send_length + 2 + send_length % 2`——2 字节为报文结构
   开头的 `send_bytes`，末尾补齐使下一个报文结构从偶数地址开始。
 
@@ -116,9 +117,11 @@ DB），其下有一组轮询。全部模块的轮询表与生成器自建的发
     时用 `CRC16` 计算）。外部发送块的轮询只输出一行注释，但同样占用
     序号；序号由 `stepper` 在所有模块的所有轮询上连续递增。
   - `BEGIN` 段为每条轮询写入：已配置时 `enable`；`continuous`、
-    `periodicity`；`custom_trigger := FALSE`；已配置时 `timeout`；
+    `periodicity`；`custom_trigger`（取配置值，未配置时为
+    `FALSE`）；已配置时 `timeout`；
     `is_modbus`；`send_DB`/`recv_DB`（块号）、`send_start`、
-    `recv_start`；自建报文另写 `send_bytes := <send_length>` 与报文内容。
+    `recv_start`；自建报文另写 `send_bytes := <send_length>` 与报文内容，
+    `extra_data` 各字节与 `MT` 一样写成 `B#16#<hex>` 字面量。
 - 不生成 `CP34x_Poll` 的背景 DB。
 - `SC_Loop` 支持 `loop_begin`/`loop_end`；每个模块输出
   `// <序号>. <model> <comment>` 注释和一条调用
@@ -141,16 +144,9 @@ DB），其下有一组轮询。全部模块的轮询表与生成器自建的发
 
 当前实现与上述设计有以下偏差：
 
-- `custom_trigger` 已解析，但模板总是写入 `custom_trigger := FALSE`。
-- 功能码 15/16：`extra_data_length` 是 `PINT` 对象，
-  `9 + extra_data_length` 按字符串拼接（4 字节时得到 `94` 而非 `13`），
-  该轮询的 `send_bytes` 与其后各轮询的 `send_start` 都随之出错。
-- 功能码 15/16：模板以 `{{databyte.byteHEX}}` 输出 `extra_data`，但
-  `parse_hex_array` 返回的是字符串，结果为 `undefined`；`MT` 模板用的是
-  `B#16#{{databyte}}`。
 - DB 名合法性与唯一性的检查在 `make_s7_expression(...).then()` 回调中
   `throw`，成为未处理的 Promise 拒绝，转换不会因此停止（与 `MT` 相同）。
 
 ## 7. 测试
 
-`test/sc_test.js` 覆盖：功能名、Modbus 请求报文、`send_data` 原样发送、外部发送块、报文偏移与偶数对齐、`mode`/`enable`/`timeout`、功能码 15/16 的 `extra_data` 声明、`SC_Loop` 调用、`extra_code: FB`、按型号复制的库文件、地址与内置符号，以及型号和发送内容三选一的校验；还覆盖 `module` 符号代替 `module_addr`、两者都缺、缺少 `DB`、`polls` 必须为数组、只支持 step7、`started_addr`/`data` 别名、`is_modbus` 显式标记 `send_data`、各轮询必需键的校验、`extra_code` 原样输出、`extra_code: FB` 调用发送与接收 DB 的 FB 实例及重复调用报错。§6 的前三个已知问题各有一个标为 `todo` 的测试，修复后应能通过；DB 名唯一性的测试标为 `skip`，因为未处理的拒绝即使在 `todo` 下也会使整个测试文件失败。
+`test/sc_test.js` 覆盖：功能名、Modbus 请求报文、`send_data` 原样发送、外部发送块、报文偏移与偶数对齐、`mode`/`enable`/`timeout`、功能码 15/16 的 `extra_data` 声明及其 `send_bytes`、后续报文偏移与字节字面量、`custom_trigger` 设置触发初值、`SC_Loop` 调用、`extra_code: FB`、按型号复制的库文件、地址与内置符号，以及型号和发送内容三选一的校验；还覆盖 `module` 符号代替 `module_addr`、两者都缺、缺少 `DB`、`polls` 必须为数组、只支持 step7、`started_addr`/`data` 别名、`is_modbus` 显式标记 `send_data`、各轮询必需键的校验、`extra_code` 原样输出、`extra_code: FB` 调用发送与接收 DB 的 FB 实例及重复调用报错。§6 中 DB 名唯一性的测试标为 `skip`，因为未处理的拒绝即使在 `todo` 下也会使整个测试文件失败。

@@ -111,7 +111,7 @@ suite('SC polls DB', () => {
         match(scl, /\n {4}sc_0\[1\]\.continuous := FALSE;\n {4}sc_0\[1\]\.periodicity := FALSE;\n/);
     });
 
-    test('custom_trigger sets the initial trigger', { todo: 'the template always writes custom_trigger := FALSE' }, async () => {
+    test('custom_trigger sets the initial trigger', async () => {
         const scl = await render([{ polls: [`${MODBUS}, mode: custom, custom_trigger: true`] }]);
         match(scl, /\n {4}sc_0\[0\]\.custom_trigger := TRUE;\n/);
     });
@@ -124,19 +124,19 @@ suite('SC function codes 15/16', () => {
         match(scl, /\n {4}p0_data\.extra_data_length := B#16#4;\n/);
     });
 
-    test('send_bytes counts extra_data', { todo: '9 + extra_data_length concatenates strings' }, async () => {
+    test('send_bytes counts extra_data', async () => {
         const scl = await render([{ polls: [FC16] }]);
         match(scl, /\n {4}p0_data\.send_bytes := 13;\n/);
     });
 
-    test('later telegrams follow an extra_data telegram', { todo: '9 + extra_data_length concatenates strings' }, async () => {
+    test('later telegrams follow an extra_data telegram', async () => {
         // 2 polls * 16 bytes = 32; 13 bytes + 2 + 1 padding
         const scl = await render([{ polls: [FC16, MODBUS] }]);
         const starts = [...scl.matchAll(/\.send_start := (\d+);/g)].map(m => Number(m[1]));
         deepStrictEqual(starts, [32, 48]);
     });
 
-    test('extra_data bytes are written as byte literals', { todo: 'the template reads byteHEX of a string' }, async () => {
+    test('extra_data bytes are written as byte literals', async () => {
         const scl = await render([{ polls: [FC16] }]);
         match(scl, /\n {4}p0_data\.extra_data\[0\] := B#16#00;\n {4}p0_data\.extra_data\[1\] := B#16#01;\n/);
     });

@@ -104,7 +104,8 @@ without an external send block:
 - `send_length`: the byte count of `send_data` when present; otherwise
   (Modbus frame) `send_data = null` and `send_length` is 8 (`unit_ID` 1 +
   `func_code` 1 + `address` 2 + `data` 2 + CRC 2), or
-  `9 + extra_data_length` with `extra_data`.
+  `9 + <byte count of extra_data>` with `extra_data` (`extra_data_length`
+  1 + `extra_data` added to the 8 bytes above).
 - `poll_index += send_length + 2 + send_length % 2`: the 2 bytes are the
   leading `send_bytes` of the telegram struct, and the padding makes the
   next telegram struct start at an even address.
@@ -128,10 +129,12 @@ template.
     only a comment line but still takes a number; `stepper` numbers all
     polls of all modules consecutively.
   - The `BEGIN` section writes, per poll: `enable` when configured;
-    `continuous`, `periodicity`; `custom_trigger := FALSE`; `timeout` when
+    `continuous`, `periodicity`; `custom_trigger` (its configured value,
+    `FALSE` when not configured); `timeout` when
     configured; `is_modbus`; `send_DB`/`recv_DB` (block numbers),
     `send_start`, `recv_start`; and, for generated telegrams,
-    `send_bytes := <send_length>` and the telegram content.
+    `send_bytes := <send_length>` and the telegram content; `extra_data`
+    bytes are written as `B#16#<hex>` literals, as in `MT`.
 - No `CP34x_Poll` instance DBs are generated.
 - `SC_Loop` supports `loop_begin`/`loop_end`; each module emits a
   `// <n>. <model> <comment>` comment and one call
@@ -154,15 +157,6 @@ to files of the same name under `<output_dir>/`, `IE: 'utf8'`.
 
 The current implementation deviates from the design above:
 
-- `custom_trigger` is parsed, but the template always writes
-  `custom_trigger := FALSE`.
-- Function codes 15/16: `extra_data_length` is a `PINT` object, so
-  `9 + extra_data_length` concatenates strings (`94` instead of `13` for
-  4 bytes), which corrupts that poll's `send_bytes` and the `send_start`
-  of every later poll.
-- Function codes 15/16: the template prints `extra_data` with
-  `{{databyte.byteHEX}}`, but `parse_hex_array` returns strings, so the
-  result is `undefined`; the `MT` template uses `B#16#{{databyte}}`.
 - The DB name identifier and uniqueness checks `throw` inside the
   `make_s7_expression(...).then()` callback, which becomes an unhandled
   promise rejection and does not stop the conversion (as in `MT`).
@@ -172,7 +166,9 @@ The current implementation deviates from the design above:
 `test/sc_test.js` covers: the feature names, the Modbus request telegram,
 `send_data` sent as is, external send blocks, telegram offsets with even
 alignment, `mode`/`enable`/`timeout`, the `extra_data` declaration for
-function codes 15/16, the `SC_Loop` call, `extra_code: FB`, the library
+function codes 15/16 with its `send_bytes`, the offsets of later
+telegrams and the byte literals, `custom_trigger` setting the initial
+trigger, the `SC_Loop` call, `extra_code: FB`, the library
 copied per model, the address and built-in symbols, and the checks on the
 model and the one-of-three send content. It also covers `module` as a
 symbol instead of `module_addr`, both missing, a missing `DB`, `polls`
@@ -180,7 +176,6 @@ being a sequence, step7 being the only platform, the `started_addr`/`data`
 aliases, `is_modbus` marking `send_data` explicitly, the checks on the
 required poll keys, `extra_code` written as is, and `extra_code: FB`
 calling the FB instances of the send and receive DBs, including the error
-for a repeated call. Each of the first three known issues of §6 has a test
-marked `todo`, which should pass once the issue is fixed; the DB name
-uniqueness test is marked `skip`, since its unhandled rejection would fail
-the whole test file even as `todo`.
+for a repeated call. The DB name uniqueness test of §6 is marked `skip`,
+since its unhandled rejection would fail the whole test file even as
+`todo`.

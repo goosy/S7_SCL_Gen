@@ -260,7 +260,7 @@ export function build_list(SC) {
             } else { // poll has unit_ID, func_code, address and data
                 poll.send_data = null;
                 if (poll.extra_data_length) {
-                    poll.send_length = 9 + poll.extra_data_length;
+                    poll.send_length = 9 + poll.extra_data.length;
                 } else {
                     poll.send_length = 8;
                 }

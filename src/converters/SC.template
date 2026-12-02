@@ -67,7 +67,7 @@ BEGIN{{poll_index = stepper(0, 1)}}_
         {{_endif}}_
     {{module_name}}[{{no}}].continuous := {{poll.continuous ? 'TRUE' : 'FALSE'}};
     {{module_name}}[{{no}}].periodicity := {{poll.periodicity ? 'TRUE' : 'FALSE'}};
-    {{module_name}}[{{no}}].custom_trigger := FALSE;
+    {{module_name}}[{{no}}].custom_trigger := {{poll.custom_trigger != null && poll.custom_trigger.value ? 'TRUE' : 'FALSE'}};
         {{_if poll.timeout != null}}_
     {{module_name}}[{{no}}].timeout := {{poll.timeout.value}};
         {{_endif}}_
@@ -91,7 +91,7 @@ BEGIN{{poll_index = stepper(0, 1)}}_
                 {{_if poll.extra_data_length}}_
     p{{poll_index.value}}_data.extra_data_length := {{poll.extra_data_length.byteHEX}};
                     {{_for eno, databyte in poll.extra_data}}_
-    p{{poll_index.value}}_data.extra_data[{{eno}}] := {{databyte.byteHEX}};
+    p{{poll_index.value}}_data.extra_data[{{eno}}] := B#16#{{databyte}};
                     {{_endfor}}_
                 {{_endif // extra_data}}_
             {{_endif // send type}}_
