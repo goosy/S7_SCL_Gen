@@ -268,3 +268,23 @@ suite('AO checks', () => {
         match(error.mock.calls[0].arguments[0], /\$PV 超出限幅范围/);
     });
 });
+
+suite('AO library', () => {
+    test('the AO_Proc library is copied', async () => {
+        for (const platform of ['step7', 'portal', 'pcs7']) {
+            const list = await gen_data({ yaml: make_yaml(platform, ['']) });
+            const copy = list.find(item => item.feature === 'AO' && item.type === 'copy');
+            ok(copy, platform);
+            strictEqual(copy.source, `AO_Proc/AO_Proc(${platform}).scl`);
+            strictEqual(copy.distance, 'T/AO_Proc.scl');
+        }
+    });
+
+    test('built-in symbols are AO_Proc FB515 and AO_Loop FC515', async () => {
+        const list = await gen_data({ yaml: make_yaml('step7', ['']) });
+        const symbols = list.find(item => item.feature === 'symbol').tags.list;
+        const find = name => symbols.find(symbol => symbol.name === name);
+        match(find('AO_Proc')?.address, /^FB\s+515\s*$/);
+        match(find('AO_Loop')?.address, /^FC\s+515\s*$/);
+    });
+});

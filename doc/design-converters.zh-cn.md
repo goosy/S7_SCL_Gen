@@ -94,6 +94,7 @@ Promise 都已完成（见
   [design-pipeline.zh-cn.md §4.1](design-pipeline.zh-cn.md#41-输出编码)），以及
   `options.line_ending`（未指定时为 `CRLF`，作为 `CPU.line_ending` 读取，见
   [design-pipeline.zh-cn.md §4.2](design-pipeline.zh-cn.md#42-输出行尾)）。
+  见 [design-converter-cpu.zh-cn.md](design-converter-cpu.zh-cn.md)。
 - **`AI`/`limit`**：通过 `src/converters/analog_common.js` 中的
   `make_limit()` 共享限值/量程字段的解析，而不是各自重复实现——完整字段列表
   见该文件自身的文档注释。`make_limit` 的描述前缀由调用方传入。
@@ -112,12 +113,19 @@ Promise 都已完成（见
   DB（`MT_polls_DB`/`SC_polls_DB`），字节偏移由程序手动计算
   （`poll_index`，按每条轮询的报文长度递增，并做字对齐）——这些簿记工作
   完全在 `build_list` 中进行，因为它需要先知道整个 CPU 上每条轮询的最终
-  报文长度。
+  报文长度。见 [design-converter-mt.zh-cn.md](design-converter-mt.zh-cn.md)、
+  [design-converter-sc.zh-cn.md](design-converter-sc.zh-cn.md)。
+- **`PI`**：每个模块除背景 DB 外还有一个基于 UDT `FM350-2` 的专用数据块
+  （`count_DB`），由模板定义并写入模块与通道地址。见
+  [design-converter-pi.zh-cn.md](design-converter-pi.zh-cn.md)。
 - **`RP`**：唯一一个实例 DB 名称和复制的库文件不与 `NAME`/`LOOP_NAME`
   常量对应的功能——`RP.FB` 按条目的 `type` 从 `FB_dict` 中逐条选取，而
   `gen_copy_list` 总是同时复制 `CP.scl` 和 `DP.scl`，无论实际用到了哪些
-  类型。
-- **`motor`/`valve`**：参数列表的渲染在 `build_list` 内部根据
-  `document.CPU.platform` 分支（Portal：一次输入+输出合并的位置参数调用；
-  Step 7/PCS7：仅输入参数的调用加上单独的输出赋值语句），而不是把分支
-  推给模板——见各转换器的 `build_list`。
+  类型。见 [design-converter-rp.zh-cn.md](design-converter-rp.zh-cn.md)。
+- **`motor`/`valve`**：命令输出的写法因平台而异（Portal：输入与输出
+  合在一次 FB 调用中；Step 7/PCS7：调用只传输入，再以单独的赋值语句从
+  DB 取输出）。`motor` 在 `build_list` 中拼好参数列表，`valve` 则直接在
+  模板中分支。见 [design-converter-motor.zh-cn.md](design-converter-motor.zh-cn.md)、
+  [design-converter-valve.zh-cn.md](design-converter-valve.zh-cn.md)。
+- **`timer`**：只在 Portal 上生成背景 DB；`PPS` 缺省引用 `CPU` 派生的
+  `Clock_1Hz`。见 [design-converter-timer.zh-cn.md](design-converter-timer.zh-cn.md)。

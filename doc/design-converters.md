@@ -99,6 +99,7 @@ synchronously right after calling it** — only from within pass 2
   [design-pipeline.md §4.1](design-pipeline.md#41-output-encoding)), and
   `options.line_ending` (`CRLF` when unset; read as `CPU.line_ending`, see
   [design-pipeline.md §4.2](design-pipeline.md#42-output-line-ending)).
+  See [design-converter-cpu.md](design-converter-cpu.md).
 - **`AI`/`limit`**: share their limit/scaling-field parsing via
   `make_limit()` in `src/converters/analog_common.js`
   rather than duplicating it — see that file's own docstring for the full
@@ -119,14 +120,25 @@ synchronously right after calling it** — only from within pass 2
   shared struct DB (`MT_polls_DB`/`SC_polls_DB`) with hand-computed byte
   offsets (`poll_index`, advanced by each poll's frame length, word-aligned)
   — this bookkeeping lives entirely in `build_list`, since it requires
-  knowing every poll's final frame length across the whole CPU first.
+  knowing every poll's final frame length across the whole CPU first. See
+  [design-converter-mt.md](design-converter-mt.md) and
+  [design-converter-sc.md](design-converter-sc.md).
+- **`PI`**: besides the instance DB, each module has a dedicated DB
+  (`count_DB`) based on the UDT `FM350-2`, which the template defines with
+  the module and channel addresses. See
+  [design-converter-pi.md](design-converter-pi.md).
 - **`RP`**: the only feature whose instance DB name and copied library file
   aren't parallel to `NAME`/`LOOP_NAME` constants — `RP.FB` is picked per
   item from `FB_dict` based on the item's `type`, and `gen_copy_list` always
   copies both `CP.scl` and `DP.scl` regardless of which types are actually
-  used.
-- **`motor`/`valve`**: parameter-list rendering branches on
-  `document.CPU.platform` inside `build_list` itself (Portal: one combined
-  in+out positional call; Step 7/PCS7: input-only call plus separate output
-  assignment statements) rather than pushing the branching into the
-  template — see each converter's `build_list`.
+  used. See [design-converter-rp.md](design-converter-rp.md).
+- **`motor`/`valve`**: command outputs are written differently per
+  platform (Portal: inputs and outputs in one FB call; Step 7/PCS7: an
+  input-only call plus separate assignment statements reading the outputs
+  from the DB). `motor` builds the parameter lists in `build_list`, while
+  `valve` branches directly in the template. See
+  [design-converter-motor.md](design-converter-motor.md) and
+  [design-converter-valve.md](design-converter-valve.md).
+- **`timer`**: instance DBs are generated only on Portal; `PPS` defaults
+  to the `Clock_1Hz` symbol derived by `CPU`. See
+  [design-converter-timer.md](design-converter-timer.md).

@@ -455,3 +455,79 @@ suite('interlock data initial value and enable', () => {
         match(scl, /"IL_a"\.enable := "IL_b"\.enable;/);
     });
 });
+
+suite('interlock triggers', () => {
+    const LIST = `
+- DB: [IL_a, DB10]
+  input:
+  - {value: '"X".a', trigger: falling}
+  - {value: '"X".b', trigger: change}
+  - {value: '"X".c', trigger: on}
+  - {value: '"X".d', trigger: OFF}
+  - {and: ['"X".e', '"X".f OR "X".g']}
+  output: ['"Y".o']`;
+
+    test('each trigger type builds its condition', async () => {
+        const scl = await render(LIST);
+        match(
+            scl,
+            /\n {4}output := NOT "X"\.a AND "IL_a"\.b_1_fo\n {14}OR "X"\.b XOR "IL_a"\.b_2_fo\n {14}OR "X"\.c\n {14}OR NOT "X"\.d\n {14}OR \("X"\.e AND \("X"\.f OR "X"\.g\)\) AND NOT "IL_a"\.b_5_fo;\n/,
+        );
+    });
+
+    test('only edge triggers get a follower field, maintained after the logic', async () => {
+        const scl = await render(LIST);
+        match(scl, /\n {4}b_1_fo : BOOL ;[^\n]*\n {4}b_2_fo : BOOL ;[^\n]*\n {4}b_5_fo : BOOL ;[^\n]*\nEND_STRUCT;/);
+        doesNotMatch(scl, /b_[34]_fo/);
+        match(scl, /\n\/\/ 输入边沿维护\n"IL_a"\.b_1_fo := "X"\.a;\n"IL_a"\.b_2_fo := "X"\.b;\n"IL_a"\.b_5_fo := "X"\.e AND \("X"\.f OR "X"\.g\);\n/);
+    });
+});
+
+suite('interlock outputs', () => {
+    test('inversion swaps the set value, default overrides the disabled value', async () => {
+        const scl = await render(`
+- DB: [IL_a, DB10]
+  input: ['"X".a']
+  output:
+  - '"Y".n'
+  - {value: '"Y".i', inversion: true}
+  - {value: '"Y".d', default: true}`);
+        match(scl, /\nIF NOT "IL_a"\.enable THEN\n[^\n]*\n {4}"Y"\.n := FALSE;\n {4}"Y"\.i := TRUE;\n {4}"Y"\.d := TRUE;\nELSE\n/);
+        match(scl, /\n {4}IF output THEN\n[^\n]*\n {8}"Y"\.n := TRUE;\n {8}"Y"\.i := FALSE;\n {8}"Y"\.d := TRUE;\n {4}END_IF;\n/);
+    });
+
+    test('extra_code follows the edge maintenance of its group', async () => {
+        const scl = await render(`
+- DB: [IL_a, DB10]
+  input: ['"X".a']
+  output: ['"Y".o']
+  extra_code: '"Z".k := 1;'`);
+        match(scl, /\n"IL_a"\.b_1_fo := "X"\.a;\n\/\/ 附加输出\n"Z"\.k := 1;\n/);
+    });
+});
+
+suite('interlock feature and platforms', () => {
+    test('interlock and il are accepted case-insensitively', async () => {
+        for (const feature of ['interlock', 'Interlock', 'il', 'IL']) {
+            const yaml = make_yaml(`- {DB: [IL_a, DB10], input: ['"X".a'], output: ['"Y".o']}`)
+                .replace('feature: interlock', `feature: ${feature}`);
+            const items = await gen_data({ yaml });
+            ok(items.find(item => item.feature === 'interlock' && item.type === 'convert'), feature);
+        }
+    });
+
+    test('portal DBs disable optimized access, pcs7 is not supported', async (t) => {
+        const list = `- {DB: [IL_a, DB10], input: ['"X".a'], output: ['"Y".o']}`;
+        let items = await gen_data({ yaml: make_yaml(list).replace('platform: step7', 'platform: portal') });
+        const il = items.find(item => item.feature === 'interlock' && item.type === 'convert');
+        const scl = gc(il.tags, il.template);
+        match(scl, /\nDATA_BLOCK "IL_a"\n\{ S7_Optimized_Access := 'FALSE' \}\n/);
+        match(scl, /\nFUNCTION "Interlock_Loop" : VOID\n\{ S7_Optimized_Access := 'TRUE' \}\n/);
+
+        // An unsupported platform is reported and skipped
+        const error = t.mock.method(console, 'error', () => { });
+        items = await gen_data({ yaml: make_yaml(list).replace('platform: step7', 'platform: pcs7') });
+        ok(!items.some(item => item.feature === 'interlock'));
+        strictEqual(error.mock.callCount(), 1);
+    });
+});
