@@ -103,16 +103,10 @@ suite('limit output', () => {
 });
 
 suite('limit checks', () => {
-    test('limits must be ordered', async (t) => {
-        // Pass-1 errors are caught and logged by gen_data, which then stops
-        const log = t.mock.method(console, 'log', () => { });
+    test('limits must be ordered', async () => {
         const items = ['$HH_limit: 1, $H_limit: 2', '$L_limit: 5, $H_limit: 4', '$LL_limit: 3, $L_limit: 2'];
         for (const item of items) {
-            await rejects(render([item]), /limit convert item is missing/, item);
-        }
-        strictEqual(log.mock.callCount(), items.length);
-        for (const call of log.mock.calls) {
-            match(call.arguments[0].message, /定义的限制值有错误/);
+            await rejects(render([item]), /定义的限制值有错误/, item);
         }
     });
 });

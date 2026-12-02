@@ -106,7 +106,8 @@ function parse_DB(document, node, DB_names) {
         edges: [],
     };
     make_s7_expression(
-        DB_name,
+        // the scalar node locates errors; a symbol definition is already added
+        typeof _DB === 'string' ? node.get('DB', true) : DB_name,
         {
             document,
             disallow_s7express: true,
@@ -170,7 +171,7 @@ function parse_DB(document, node, DB_names) {
         if (typeof expression === 'string' || isString(expression) || isSeq(expression)) {
             const ret = { trigger_type, comment };
             make_s7_expression(
-                expression,
+                item, // unwrapped by make_s7_expression, kept for error positions
                 {
                     document,
                     force: { type: 'BOOL' },
@@ -324,7 +325,7 @@ function parse_DB(document, node, DB_names) {
     // biome-ignore lint/suspicious/noDoubleEquals: may be null
     if (enable != undefined) {
         make_s7_expression(
-            enable,
+            node.get('enable', true),
             {
                 document,
                 force: { type: 'BOOL' },
@@ -370,9 +371,8 @@ function parse_DB(document, node, DB_names) {
                     elog(new SyntaxError(`interlock DB:${DB_name} 的 data 项 ${name} 的 $value 无效: ${e.message}`));
                 }
             }
-            const read = item.get('read');
             make_s7_expression(
-                read,
+                item.get('read', true),
                 {
                     document,
                     force: { type },
@@ -382,9 +382,8 @@ function parse_DB(document, node, DB_names) {
             ).then(ret => {
                 data.read = ret;
             });
-            const write = item.get('write');
             make_s7_expression(
-                write,
+                item.get('write', true),
                 {
                     document,
                     force: { type },

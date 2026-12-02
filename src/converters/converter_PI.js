@@ -57,7 +57,7 @@ export function initialize_list(area) {
         const DB = node.get('DB');
         assert(DB, new SyntaxError(`${CPU.name}:PI 第${index + 1}个 module 没有正确定义背景块!`));
         make_s7_expression(
-            DB,
+            node.get('DB', true),
             {
                 document,
                 disallow_s7express: true,
@@ -73,7 +73,7 @@ export function initialize_list(area) {
         assert(module_symbol || module_addr, new SyntaxError(`${CPU.name}:PI 第${index}个模块未提供 module 或 module_addr!`));
         module_symbol ??= [`PI${index + 1}_addr`, `IW${module_addr.value}`];
         make_s7_expression(
-            module_symbol,
+            node.get('module') == null ? module_symbol : node.get('module', true),
             {
                 document,
                 disallow_s7express: true,
@@ -87,7 +87,7 @@ export function initialize_list(area) {
         const count_DB = node.get('count_DB');
         assert(count_DB, new SyntaxError(`${CPU.name}:PI 第${index + 1}个 module 没有正确定义专用数据块!`));
         make_s7_expression(
-            count_DB,
+            node.get('count_DB', true),
             {
                 document,
                 disallow_s7express: true,

@@ -173,32 +173,25 @@ suite('AO checks', () => {
         }
     });
 
-    test('clamp limits must be integers or percentage strings', async (t) => {
-        // Pass-1 errors are caught and logged by gen_data, which then stops
-        const log = t.mock.method(console, 'log', () => { });
+    test('clamp limits must be integers or percentage strings', async () => {
         const items = ['$overflow_SP: 29000.5', '$overflow_SP: abc', '$underflow_SP: \'-5\'', '$overflow_SP: 5%%'];
         for (const item of items) {
-            await rejects(render([item]), /AO convert item is missing/, item);
-        }
-        strictEqual(log.mock.callCount(), items.length);
-        for (const call of log.mock.calls) {
-            const error = call.arguments[0];
-            strictEqual(error.name, 'SyntaxError');
-            match(error.message, /必须是整数原始值或百分比字符串/);
+            await rejects(
+                render([item]),
+                { name: 'SyntaxError', message: /必须是整数原始值或百分比字符串/ },
+                item,
+            );
         }
     });
 
-    test('$mode must be one of the output modes', async (t) => {
-        const log = t.mock.method(console, 'log', () => { });
+    test('$mode must be one of the output modes', async () => {
         const items = ['$mode: 6', '$mode: -1', '$mode: 1.5', '$mode: 4-20', '$mode: true'];
         for (const item of items) {
-            await rejects(render([item]), /AO convert item is missing/, item);
-        }
-        strictEqual(log.mock.callCount(), items.length);
-        for (const call of log.mock.calls) {
-            const error = call.arguments[0];
-            strictEqual(error.name, 'SyntaxError');
-            match(error.message, /必须是以下输出模式之一/);
+            await rejects(
+                render([item]),
+                { name: 'SyntaxError', message: /必须是以下输出模式之一/ },
+                item,
+            );
         }
     });
 

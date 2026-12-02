@@ -104,6 +104,15 @@ YAML value it:
    back to treating it as a raw SCL expression (recorded in
    `cpu.non_symbols` for the end-of-run warning) — unless
    `disallow_s7express` is set, in which case it's a hard error.
+   That error is raised only on `'finished'`, away from the YAML node, so
+   callers pass the YAML scalar node (`map.get(key, true)`) instead of its
+   plain value: `make_s7_expression` unwraps it and puts its file, line and
+   source text in the error message.
+   `make_s7_expression` is not an `async` function: it always returns a
+   `Promise`, but errors found at call time are thrown synchronously, so
+   they reach `parse_conf` instead of becoming unhandled rejections.
+   `parse_conf` does not catch pass-1 errors: `gen_data` rejects before
+   pass 2, and the CLI exits with a non-zero code.
 5. Otherwise (a literal number/boolean, or a string that already looks like
    an SCL expression) wraps it as a plain `{ value, isExpress }` ref object.
 

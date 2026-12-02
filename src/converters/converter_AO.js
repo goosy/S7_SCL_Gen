@@ -63,7 +63,7 @@ export function initialize_list(area) {
         if (!DB) return AO; // An AO without DB is not processed
 
         make_s7_expression(
-            DB,
+            node.get('DB', true),
             {
                 document,
                 disallow_s7express: true,
@@ -72,7 +72,7 @@ export function initialize_list(area) {
             },
         ).then(ret => { AO.DB = ret; });
         make_s7_expression(
-            node.get('PV'),
+            node.get('PV', true),
             {
                 document,
                 force: { type: 'REAL' },
@@ -81,7 +81,7 @@ export function initialize_list(area) {
             },
         ).then(ret => { AO.PV = ret; });
         make_s7_expression(
-            node.get('output'),
+            node.get('output', true),
             {
                 document,
                 force: { type: 'WORD' },

@@ -48,7 +48,7 @@ export function initialize_list(area) {
 
         AI.DB = make_fake_DB(DB);
         make_s7_expression(
-            DB,
+            node.get('DB', true),
             {
                 document,
                 disallow_s7express: true,
@@ -57,7 +57,7 @@ export function initialize_list(area) {
             },
         ).then(ret => { AI.DB = ret; });
         make_s7_expression(
-            input,
+            node.get('input', true),
             {
                 document,
                 force: { type: 'WORD' },

@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { posix } from 'node:path';
-import { isSeq } from 'yaml';
+import { isScalar, isSeq } from 'yaml';
 import { context, multi_sort, pad_right, pad_left, elog } from './util.js';
 import {
     S7HashList, IntHashList, HLError,
     s7addr2foct, foct2S7addr
 } from "./s7data.js";
-import { GCL, isString, get_Seq } from './gcl.js';
+import { GCL, get_Seq } from './gcl.js';
 
 export const BUILDIN_SYMBOLS = await GCL.load(posix.join( // Initialized by converter.js
     import.meta.dirname.replace(/\\/g, '/'),
@@ -560,7 +560,24 @@ function apply_default_force(symbol, options) {
     }
 }
 
-export async function make_s7_expression(value, infos = {}) {
+/**
+ * Resolve a configuration value to a symbol or an S7 expression reference.
+ *
+ * Every return is a Promise, but this is deliberately not an `async`
+ * function. An `async` function turns a `throw` into a rejected Promise, and
+ * converters call this fire-and-forget (`.then(ok)` without await or catch),
+ * so such an error would bypass pass 1 and crash the process as an unhandled
+ * rejection. Catching it at each call site cannot propagate it either, since
+ * `parse_doc` has already returned by then. Thrown synchronously, an error
+ * found at call time goes up the call stack like any other `elog` of a
+ * converter: through `parse_doc` to `parse_conf`, which stops the conversion.
+ * An undefined symbol is only known on `'finished'`; its error is thrown by
+ * the listener inside the synchronous `emit` in `parse_conf`.
+ * @param {*} value_raw plain value, or the YAML node of it to locate errors
+ * @param {object} infos
+ * @returns {Promise<object|undefined>}
+ */
+export function make_s7_expression(value_raw, infos = {}) {
     // Allowed by default: Symbol definition, Symbolic link, S7 expression, Undefined
     const disallow_null = infos.disallow_null === true;
     const disallow_s7express = infos.disallow_s7express === true;
@@ -569,25 +586,40 @@ export async function make_s7_expression(value, infos = {}) {
 
     const { document, s7_expr_desc } = infos;
     const { symbols, async_symbols, non_symbols } = document.CPU;
+    // A YAML scalar node is accepted so that errors can report its position
+    const value = isScalar(value_raw) ? value_raw.value : value_raw;
+
+    // Errors may be raised later on 'finished', so locate the YAML node if it has a range
+    function where() {
+        const range = value_raw?.range;
+        const gcl = document.gcl;
+        return range && gcl ? gcl.get_pos_info(...range) : '';
+    }
+
     // biome-ignore lint/suspicious/noDoubleEquals: it may be null
     if (value == undefined) {
-        if (disallow_null) elog(new Error('不允许空值'));
-        return value;
+        if (disallow_null) elog(new Error(`不允许空值${where()}`));
+        return Promise.resolve(value);
     }
 
     if ((Array.isArray(value) || isSeq(value)) && allow_symbol_def) {
         // If it is a symbol definition, return the converted symbol object.
         const symbol = add_symbol(document, value);
         apply_default_force(symbol, infos);
-        return symbol;
+        return Promise.resolve(symbol);
     }
 
-    const expression = isString(value) ? value.value : value;
+    const expression = value;
 
     function do_s7expr() {
-        if (disallow_s7express) elog(new SyntaxError('不允许非符号 S7 表达式'));
+        if (disallow_s7express) {
+            const reason = typeof expression === 'string'
+                ? `符号 "${expression}" 未定义，且此处不允许非符号 S7 表达式`
+                : '此处不允许非符号 S7 表达式';
+            elog(new SyntaxError(`${reason}${where()}`));
+        }
         const s7expr = ref(expression);
-        if (!s7expr) elog(new SyntaxError('非有效的 S7 表达式'));
+        if (!s7expr) elog(new SyntaxError(`非有效的 S7 表达式${where()}`));
         non_symbols.push({ expression, desc: s7_expr_desc });
         return s7expr;
     }
@@ -597,7 +629,7 @@ export async function make_s7_expression(value, infos = {}) {
         const symbol = symbols.get(expression);
         if (symbol) {
             apply_default_force(symbol, infos); // { force, default}
-            return symbol;
+            return Promise.resolve(symbol);
         }
 
         // If the reference is invalid, an asynchronous assignment is performed
@@ -615,7 +647,7 @@ export async function make_s7_expression(value, infos = {}) {
         async_symbols.push(promise);
         return promise;
     }
-    return do_s7expr(); // Get S7 expression
+    return Promise.resolve(do_s7expr()); // Get S7 expression
 }
 
 const SYMN_LEN = 23;

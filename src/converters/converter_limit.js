@@ -45,7 +45,7 @@ export function initialize_list(area) {
 
         LC.DB = make_fake_DB(DB);
         make_s7_expression(
-            DB,
+            node.get('DB', true),
             {
                 document,
                 disallow_s7express: true,
@@ -56,7 +56,7 @@ export function initialize_list(area) {
             LC.DB = ret;
         });
         make_s7_expression(
-            input,
+            node.get('input', true),
             {
                 document,
                 force: { type: 'REAL' },
@@ -66,9 +66,8 @@ export function initialize_list(area) {
         ).then(ret => {
             LC.input = ret;
         });
-        const invalid = node.get('invalid');
         make_s7_expression(
-            invalid,
+            node.get('invalid', true),
             {
                 document,
                 force: { type: 'BOOL' },

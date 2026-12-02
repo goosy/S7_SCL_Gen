@@ -116,7 +116,7 @@ export function initialize_list(area) {
             `${CPU.name}:MT:conn_${conn.name?.value ?? conn.ID}'s DB is not defined correctly! 没有正确定义DB!`
         ));
         make_s7_expression(
-            DB,
+            node.get('DB', true),
             {
                 document,
                 disallow_s7express: true,
@@ -164,9 +164,8 @@ export function initialize_list(area) {
         conn.R = R ? `R${R}` : '';
         conn.X = X ? `X${X}` : '';
         conn.$interval_time = nullable_value(TIME, node.get('$interval_time'));
-        const interval_time = node.get('interval_time');
         make_s7_expression(
-            interval_time,
+            node.get('interval_time', true),
             {
                 document,
                 force: { type: 'DINT' },
@@ -194,7 +193,7 @@ export function initialize_list(area) {
             const comment = poll.comment.value;
             const recv_DB = item.get('recv_DB');
             make_s7_expression(
-                recv_DB,
+                item.get('recv_DB', true),
                 {
                     document,
                     disallow_s7express: true,
@@ -207,7 +206,7 @@ export function initialize_list(area) {
             const send_DB = item.get('send_DB');
             poll.extra_send_DB = !!send_DB;
             make_s7_expression(
-                send_DB ?? POLLS_NAME,
+                send_DB == null ? POLLS_NAME : item.get('send_DB', true),
                 {
                     document,
                     disallow_s7express: true,

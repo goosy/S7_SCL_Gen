@@ -28,7 +28,7 @@ export function initialize_list(area) {
         if (!DB) elog(new SyntaxError("timer转换必须有DB块!"));
         const comment = timer.comment.value;
         make_s7_expression(
-            DB,
+            node.get('DB', true),
             {
                 document,
                 disallow_s7express: true,
@@ -44,13 +44,13 @@ export function initialize_list(area) {
             force: { type: 'BOOL' },
             s7_expr_desc: `timer ${comment}`,
         };
-        make_s7_expression(node.get('enable'), infos).then(
+        make_s7_expression(node.get('enable', true), infos).then(
             symbol => { timer.enable = symbol; }
         );
-        make_s7_expression(node.get('reset'), infos).then(
+        make_s7_expression(node.get('reset', true), infos).then(
             symbol => { timer.reset = symbol; }
         );
-        make_s7_expression(node.get('PPS') ?? "Clock_1Hz", infos).then(
+        make_s7_expression(node.get('PPS') == null ? "Clock_1Hz" : node.get('PPS', true), infos).then(
             symbol => { timer.PPS = symbol; }
         );
         return timer;

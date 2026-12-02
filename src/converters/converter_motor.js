@@ -29,7 +29,7 @@ export function initialize_list(area) {
         const DB = node.get('DB');
         if (!DB) return motor; // Empty blocks are not processed
         make_s7_expression(
-            DB,
+            node.get('DB', true),
             {
                 document,
                 disallow_s7express: true,
@@ -44,7 +44,7 @@ export function initialize_list(area) {
             const _comment = comment ? `${comment} ${prop}` : '';
             const value = node.get(prop);
             if (value !== undefined) make_s7_expression(
-                value,
+                node.get(prop, true),
                 {
                     document,
                     force: { type: 'BOOL' },

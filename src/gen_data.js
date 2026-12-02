@@ -369,34 +369,31 @@ async function parse_conf({ yaml, filename = 'yaml_string' } = {}) {
         }
         silent || console.log(`\t${filename}`);
     }
-    try {
-        silent || console.log('\nreadding GCL files: 读取配置文件：');
-        if (yaml) {
-            const gcl = new GCL(yaml, {
-                filename,
-                source: yaml,
-            });
-            initialize_gcl(gcl);
-        } else {
-            for (const file of await readdir(work_path)) {
-                if (/^.*\.ya?ml$/i.test(file)) {
-                    const filename = posix.join(work_path, file);
-                    const gcl = await GCL.load(filename);
-                    initialize_gcl(gcl);
-                }
+    // A configuration error rejects here, so the conversion stops before pass 2
+    silent || console.log('\nreadding GCL files: 读取配置文件：');
+    if (yaml) {
+        const gcl = new GCL(yaml, {
+            filename,
+            source: yaml,
+        });
+        initialize_gcl(gcl);
+    } else {
+        for (const file of await readdir(work_path)) {
+            if (/^.*\.ya?ml$/i.test(file)) {
+                const filename = posix.join(work_path, file);
+                const gcl = await GCL.load(filename);
+                initialize_gcl(gcl);
             }
         }
-        for (const doc of docs) {
-            await parse_doc(doc);
-        }
-
-        cpu_list.push(...cpu_pool.values());
-        // wait for all symbols to complete
-        for (const cpu of cpu_list) cpu.symbols.emit('finished');
-        await Promise.all(cpu_list.flatMap(cpu => cpu.async_symbols));
-    } catch (e) {
-        console.log(e);
     }
+    for (const doc of docs) {
+        await parse_doc(doc);
+    }
+
+    cpu_list.push(...cpu_pool.values());
+    // wait for all symbols to complete
+    for (const cpu of cpu_list) cpu.symbols.emit('finished');
+    await Promise.all(cpu_list.flatMap(cpu => cpu.async_symbols));
     return cpu_list;
 }
 

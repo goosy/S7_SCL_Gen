@@ -1,4 +1,4 @@
-import { deepStrictEqual, match, rejects, ok } from "node:assert/strict";
+import { deepStrictEqual, rejects, ok } from "node:assert/strict";
 import { suite, test } from 'node:test';
 import { gen_data } from '../src/gen_data.js';
 import { context } from '../src/util.js';
@@ -116,15 +116,9 @@ suite('MT local_device_id', () => {
     });
 
     test('local_device_id must be an SCL byte literal', async () => {
-        // parse_conf reports errors of the first scan through console.log
-        const original = console.log;
-        const logs = [];
-        console.log = (...args) => logs.push(args.map(String).join(' '));
-        try {
-            await gen_data({ yaml: make_yaml('CPU317-2_PN/DP', ['local_device_id: 0x0F']) });
-        } finally {
-            console.log = original;
-        }
-        match(logs.join('\n'), /SyntaxError: .*"local_device_id: 15"/);
+        await rejects(
+            gen_data({ yaml: make_yaml('CPU317-2_PN/DP', ['local_device_id: 0x0F']) }),
+            { name: 'SyntaxError', message: /"local_device_id: 15"/ },
+        );
     });
 });

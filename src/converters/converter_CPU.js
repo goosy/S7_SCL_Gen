@@ -76,7 +76,7 @@ export function initialize_list(area) {
         if (!block) elog(new SyntaxError(`${CPU.name}-CPU: 转换配置项必须有block!`));
         // S7 function types
         make_s7_expression(
-            block,
+            node.get('block', true),
             {
                 document,
                 disallow_s7express: true,

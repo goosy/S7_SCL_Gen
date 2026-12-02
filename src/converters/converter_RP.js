@@ -44,7 +44,7 @@ export function initialize_list(area) {
         const DB = node.get('DB');
         if (!DB) elog(new SyntaxError("RP转换必须有DB块!"));
         make_s7_expression(
-            DB,
+            node.get('DB', true),
             {
                 document,
                 disallow_s7express: true,
@@ -55,7 +55,7 @@ export function initialize_list(area) {
             RP.DB = symbol;
         });
         make_s7_expression(
-            node.get('input'),
+            node.get('input', true),
             {
                 document,
                 force: { type: 'BOOL' },
@@ -66,7 +66,7 @@ export function initialize_list(area) {
             RP.input = symbol;
         });
         make_s7_expression(
-            node.get('output'),
+            node.get('output', true),
             {
                 document,
                 force: { type: 'BOOL' },

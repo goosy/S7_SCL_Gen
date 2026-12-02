@@ -56,8 +56,8 @@ each YAML item becomes one `LC` object:
   undefined `H`/`L`/`LL` taking the value of the level above it and an
   undefined `HH` the highest defined limit; otherwise
   `elog('定义的限制值有错误 ...')`. The check looks at the limits only, not
-  at `$enable_*`. It runs in pass 1, where `gen_data` catches and logs the
-  error, then stops the conversion.
+  at `$enable_*`. It runs in pass 1; the error rejects `gen_data` and stops
+  the conversion.
 - `$dead_zone`: `REAL` or `undefined`; `$FT_time`: `TIME` or `undefined`.
 
 ## 3. `build_list`

@@ -50,8 +50,8 @@
   `true`。只供 rules 读取，模板从不写入。
 - 限值顺序：已定义的限值须满足 `LL <= L <= H <= HH`，未定义的 `H`/`L`/`LL`
   取其上一级的值，未定义的 `HH` 取已定义的最高一级限值；否则 `elog('定义的限制值有错误 ...')`。只看
-  限值，不看 `$enable_*`。该检查在第一遍扫描中执行，`gen_data` 捕获并
-  记录错误后停止转换。
+  限值，不看 `$enable_*`。该检查在第一遍扫描中执行，出错时 `gen_data`
+  以该错误拒绝，转换停止。
 - `$dead_zone`：`REAL` 或 `undefined`；`$FT_time`：`TIME` 或 `undefined`。
 
 ## 3. `build_list`

@@ -94,6 +94,13 @@ YAML 片段，通过 `GCL.get_pos_info` 获取）。
    （监听 `<name>_added`）完成；或者在所有文档处理完毕后（`'finished'`）
    回退为当作原始 SCL 表达式处理（记录在 `cpu.non_symbols` 中用于运行
    结束时的警告）——除非设置了 `disallow_s7express`，此时为硬错误。
+   该错误要到 `'finished'` 时才抛出，已脱离 YAML 节点，因此调用方传入
+   YAML 标量节点（`map.get(key, true)`）而非其普通值：`make_s7_expression`
+   先解包该节点，并在报错中给出其文件、行号和源码文本。
+   `make_s7_expression` 不是 `async` 函数：它总是返回 `Promise`，但调用时
+   即可发现的错误会同步抛出，传到 `parse_conf`，而不是变成未处理的
+   Promise 拒绝。`parse_conf` 不捕获第 1 遍的错误：`gen_data` 在第 2 遍
+   之前即以该错误拒绝，CLI 以非零退出码结束。
 5. 否则（数字/布尔字面量，或本身就像 SCL 表达式的字符串）将其包装为普通
    的 `{ value, isExpress }` 引用对象。
 

@@ -31,15 +31,12 @@ async function render(list) {
 }
 
 /**
- * Convert a configuration expected to fail in pass 1, return the logged error message
+ * Convert a configuration expected to fail, return the error message
  */
-async function convert_error(t, list) {
-    // Pass-1 errors are caught and logged by gen_data, which then stops
-    const log = t.mock.method(console, 'log', () => { });
-    const items = await gen_data({ yaml: make_yaml(list) });
-    ok(!items?.some(item => item.feature === 'interlock'), 'conversion should fail');
-    strictEqual(log.mock.callCount(), 1);
-    return log.mock.calls[0].arguments[0].message;
+async function convert_error(list) {
+    const error = await gen_data({ yaml: make_yaml(list) }).then(() => null, e => e);
+    ok(error, 'conversion should fail');
+    return error.message;
 }
 
 function count(text, pattern) {
@@ -195,8 +192,8 @@ symbols:
         ok([...WRONGTYPESYMBOLS].some(symbol => symbol.name === 'IL_a'));
     });
 
-    test('a DB must not repeat', async (t) => {
-        const message = await convert_error(t, `
+    test('a DB must not repeat', async () => {
+        const message = await convert_error(`
 - DB: [IL_a, DB10]
   input: ['"X".a']
 - DB: IL_a
@@ -204,8 +201,8 @@ symbols:
         match(message, /DB "IL_a" 重复/);
     });
 
-    test('a DB defined in symbols must not be referenced twice', async (t) => {
-        const message = await convert_error(t, `
+    test('a DB defined in symbols must not be referenced twice', async () => {
+        const message = await convert_error(`
 - DB: IL_a
   input: ['"X".a']
 - DB: IL_a
@@ -215,8 +212,27 @@ symbols:
         match(message, /DB "IL_a" 重复/);
     });
 
-    test('groups exclude DB-level group keys', async (t) => {
-        const message = await convert_error(t, `
+    test('an undefined DB symbol is located and stops the conversion', async () => {
+        const message = await convert_error(`
+- DB: IL_none
+  input: ['"X".a']`);
+        match(message, /符号 "IL_none" 未定义/);
+        match(message, /yaml_string:9:7/);
+    });
+
+    test('an invalid expression is located and stops the conversion', async () => {
+        const message = await convert_error(`
+- DB: [IL_a, DB10]
+  input: ['"X".a']
+  data:
+  - name: x
+    read: {a: 1}`);
+        match(message, /非有效的 S7 表达式/);
+        match(message, /yaml_string:13:11/);
+    });
+
+    test('groups exclude DB-level group keys', async () => {
+        const message = await convert_error(`
 - DB: [IL_a, DB10]
   input: ['"X".a']
   extra_code: '// x'
@@ -227,20 +243,20 @@ symbols:
 
     test('groups must be a non-empty sequence of maps', async (t) => {
         for (const groups of ['[]', '~', '{input: ["\\"X\\".a"]}']) {
-            const message = await convert_error(t, `
+            const message = await convert_error(`
 - DB: [IL_a, DB10]
   groups: ${groups}`);
             match(message, /groups 必须是至少有1项的数组/, groups);
             t.mock.restoreAll();
         }
-        const message = await convert_error(t, `
+        const message = await convert_error(`
 - DB: [IL_a, DB10]
   groups: ['"X".a']`);
         match(message, /groups 项必须是对象/);
     });
 
-    test('every group needs an input', async (t) => {
-        const message = await convert_error(t, `
+    test('every group needs an input', async () => {
+        const message = await convert_error(`
 - DB: [IL_a, DB10]
   groups:
   - input: ['"X".a']
@@ -282,13 +298,13 @@ suite('interlock reset', () => {
 
 suite('interlock names', () => {
     test('names are compared case-insensitively', async (t) => {
-        const message = await convert_error(t, `
+        const message = await convert_error(`
 - DB: [IL_a, DB10]
   data: [reset, Reset]
   input: [reset]`);
         match(message, /name:Reset 重复定义或已保留/);
         t.mock.restoreAll();
-        const enable_message = await convert_error(t, `
+        const enable_message = await convert_error(`
 - DB: [IL_a, DB10]
   data: [Enable]
   input: ['"X".a']`);
@@ -307,7 +323,7 @@ suite('interlock names', () => {
 
     test('enable is not allowed in input, reset and output', async (t) => {
         for (const group of ['input: [enable]', 'input: [\'"X".a\']\n  reset: [Enable]', 'input: [\'"X".a\']\n  output: [enable]']) {
-            const message = await convert_error(t, `
+            const message = await convert_error(`
 - DB: [IL_a, DB10]
   ${group}`);
             match(message, /不能使用 enable/, group);
@@ -315,8 +331,8 @@ suite('interlock names', () => {
         }
     });
 
-    test('a data item that is not BOOL cannot be used as a boolean', async (t) => {
-        const message = await convert_error(t, `
+    test('a data item that is not BOOL cannot be used as a boolean', async () => {
+        const message = await convert_error(`
 - DB: [IL_a, DB10]
   data: [{name: level, type: INT}]
   input: [level]`);
@@ -325,29 +341,29 @@ suite('interlock names', () => {
 });
 
 suite('interlock input and output checks', () => {
-    test('trigger must be a known type', async (t) => {
-        const message = await convert_error(t, `
+    test('trigger must be a known type', async () => {
+        const message = await convert_error(`
 - DB: [IL_a, DB10]
   input: [{value: '"X".a', trigger: rise}]`);
         match(message, /trigger:rise 无效/);
     });
 
-    test('an input object needs value or and', async (t) => {
-        const message = await convert_error(t, `
+    test('an input object needs value or and', async () => {
+        const message = await convert_error(`
 - DB: [IL_a, DB10]
   input: [{trigger: on}]`);
         match(message, /input 对象必须有 value 或 and 属性/);
     });
 
-    test('and items must be values', async (t) => {
-        const message = await convert_error(t, `
+    test('and items must be values', async () => {
+        const message = await convert_error(`
 - DB: [IL_a, DB10]
   input: [{and: ['"X".a', {value: '"X".b'}]}]`);
         match(message, /and 列表的每一项/);
     });
 
-    test('an output object needs value', async (t) => {
-        const message = await convert_error(t, `
+    test('an output object needs value', async () => {
+        const message = await convert_error(`
 - DB: [IL_a, DB10]
   input: ['"X".a']
   output: [{inversion: true}]`);
@@ -365,8 +381,8 @@ suite('interlock input and output checks', () => {
         match(scl, /IF "X"\.inputs THEN/);
     });
 
-    test('inputs is not allowed in a group reset', async (t) => {
-        const message = await convert_error(t, `
+    test('inputs is not allowed in a group reset', async () => {
+        const message = await convert_error(`
 - DB: [IL_a, DB10]
   input: ['"X".a']
   reset: [NOT inputs]`);
@@ -416,7 +432,7 @@ suite('interlock data initial value and enable', () => {
 
     test('an invalid $value is an error', async (t) => {
         for (const data of ['{name: n, type: INT, $value: 40000}', '{name: n, type: BYTE, $value: 256}', '{name: n, $value: maybe}']) {
-            const message = await convert_error(t, `
+            const message = await convert_error(`
 - DB: [IL_a, DB10]
   data: [${data}]
   input: ['"X".a']`);

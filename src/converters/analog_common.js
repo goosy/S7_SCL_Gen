@@ -83,7 +83,7 @@ export function make_limit(item, node, document) {
         item[$enable_str] = ensure_value(BOOL, node.get($enable_str) ?? item[$limit_str] != null);
         // as ex: item.enable_HH
         make_s7_expression(
-            node.get(enable_str),
+            node.get(enable_str, true),
             {
                 document,
                 force: { type: 'BOOL' },

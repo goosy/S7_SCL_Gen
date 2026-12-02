@@ -1,4 +1,4 @@
-import { match, ok, rejects, strictEqual } from "node:assert/strict";
+import { match, ok, rejects } from "node:assert/strict";
 import { suite, test } from 'node:test';
 import { convert as gc } from 'gooplate';
 import { gen_data } from '../src/gen_data.js';
@@ -77,26 +77,19 @@ suite('AI overflow and underflow setpoints', () => {
 });
 
 suite('AI checks', () => {
-    test('setpoints must be integers or percentage strings', async (t) => {
-        // Pass-1 errors are caught and logged by gen_data, which then stops
-        const log = t.mock.method(console, 'log', () => { });
+    test('setpoints must be integers or percentage strings', async () => {
         const items = ['$overflow_SP: 28000.5', '$overflow_SP: abc', '$underflow_SP: \'-5\'', '$overflow_SP: 5%%'];
         for (const item of items) {
-            await rejects(render([item]), /AI convert item is missing/, item);
-        }
-        strictEqual(log.mock.callCount(), items.length);
-        for (const call of log.mock.calls) {
-            const error = call.arguments[0];
-            strictEqual(error.name, 'SyntaxError');
-            match(error.message, /AI \(TIT\d\) 的 \$(over|under)flow_SP .* 必须是整数原始值或百分比字符串/);
+            await rejects(
+                render([item]),
+                { name: 'SyntaxError', message: /AI \(TIT\d\) 的 \$(over|under)flow_SP .* 必须是整数原始值或百分比字符串/ },
+                item,
+            );
         }
     });
 
-    test('a percentage beyond INT is an error', async (t) => {
-        const log = t.mock.method(console, 'log', () => { });
-        await rejects(render(['$overflow_SP: 200%']), /AI convert item is missing/);
-        strictEqual(log.mock.callCount(), 1);
-        match(log.mock.calls[0].arguments[0].message, /超出 INT 范围/);
+    test('a percentage beyond INT is an error', async () => {
+        await rejects(render(['$overflow_SP: 200%']), /超出 INT 范围/);
     });
 
     test('setpoints must not reach the non-measurement markers', async () => {

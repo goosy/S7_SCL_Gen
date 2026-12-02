@@ -71,7 +71,7 @@ export function initialize_list(area) {
         assert(module_symbol || module_addr, new SyntaxError(`${CPU.name}:SC:module(${comment}) 未提供 module 或 module_addr!`));
         module_symbol ??= [`CP${index + 1}_addr`, `IW${module_addr.value}`];
         make_s7_expression(
-            module_symbol,
+            node.get('module') == null ? module_symbol : node.get('module', true),
             {
                 document,
                 disallow_s7express: true,
@@ -85,7 +85,7 @@ export function initialize_list(area) {
         const DB = node.get('DB');
         assert(DB, new SyntaxError(`${CPU.name}:SC 第${index + 1}个 module 没有正确定义背景块!`));
         make_s7_expression(
-            DB,
+            node.get('DB', true),
             {
                 document,
                 disallow_s7express: true,
@@ -121,7 +121,7 @@ export function initialize_list(area) {
             const comment = poll.comment.value;
             const recv_DB = item.get('recv_DB');
             make_s7_expression(
-                recv_DB,
+                item.get('recv_DB', true),
                 {
                     document,
                     disallow_s7express: true,
@@ -142,7 +142,7 @@ export function initialize_list(area) {
             const send_DB = item.get('send_DB');
             poll.extra_send_DB = send_DB != null;
             make_s7_expression(
-                send_DB ?? POLLS_NAME,
+                send_DB == null ? POLLS_NAME : item.get('send_DB', true),
                 {
                     document,
                     disallow_s7express: true,
