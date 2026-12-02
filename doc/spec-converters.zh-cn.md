@@ -24,7 +24,8 @@
 - 平台：`step7`、`portal`、`pcs7`。
 - `device`：固定列表中的某个西门子 CPU 型号字符串（见
   `src/converters/converter_CPU.js` 中的 `devices`）；它会影响内置符号的
-  默认值（例如在 CPU31x 上 `GET`/`PUT` 映射到 `SFB14`/`SFB15`），以及
+  默认值（例如 `GET`/`PUT` 在 S7-400 上为 `SFB14`/`SFB15`，在 S7-300
+  （CPU31x）上为 `FB14`/`FB15`），以及
   （对 `MT` 而言）`TCON` 中使用的通信设备 ID。
 - `list` 条目各需一个 `block`（`OB` 或 `FC` 符号）和一个 `code` 字符串
   （块体的原始 SCL 语句）；`title` 可选（仅 `OB`）。

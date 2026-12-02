@@ -25,7 +25,8 @@ plus a place to declare arbitrary custom `OB`/`FC` blocks built from raw SCL.
 - Platforms: `step7`, `portal`, `pcs7`.
 - `device`: one of a fixed list of Siemens CPU model strings (see
   `devices` in `src/converters/converter_CPU.js`); affects built-in symbol
-  defaults (e.g. `GET`/`PUT` map to `SFB14`/`SFB15` on CPU31x) and (for `MT`)
+  defaults (e.g. `GET`/`PUT` map to `SFB14`/`SFB15` on S7-400 and to
+  `FB14`/`FB15` on S7-300, i.e. CPU31x) and (for `MT`)
   the communication-device ID used in `TCON`.
 - `list` items each need a `block` (an `OB` or `FC` symbol) and a `code`
   string (raw SCL statements for the block body); `title` is optional (`OB`
