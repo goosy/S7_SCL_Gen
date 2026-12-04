@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import {
     Document, parseAllDocuments,
-    isMap, isSeq, isAlias, isScalar,
+    isMap, isAlias, isScalar,
     LineCounter,
     visit,
 } from 'yaml';
-import { read_file } from './util.js';
-import { STRING, nullable_value } from './s7data.js';
+import { STRING } from './s7data.js';
+import { ensure_config, read_file } from './util.js';
 
 function merge(document) {
     visit(document, {
@@ -65,7 +65,7 @@ export function get_Seq(doc, nodename) {
  */
 function get_cpu_and_feature(document) {
     let error = null;
-    const name = nullable_value(STRING, document.get('name'))?.value;
+    const name = ensure_config(document, document, 'name', STRING, undefined)?.value;
     if (name) {
         if (!/^[a-zA-Z][a-zA-Z0-9_]*-[a-zA-Z]+$/.test(name)) return {
             cpu_name: '',

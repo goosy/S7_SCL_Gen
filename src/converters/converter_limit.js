@@ -1,6 +1,6 @@
 import { make_s7_expression } from "../symbols.js";
-import { context } from '../util.js';
-import { STRING, ensure_value } from '../s7data.js';
+import { context, ensure_config } from '../util.js';
+import { STRING } from '../s7data.js';
 import { posix } from 'node:path';
 import { make_limit } from './analog_common.js';
 
@@ -22,9 +22,9 @@ export function is_feature(name) {
 export function initialize_list(area) {
     const document = area.document;
     area.list = area.list.map(node => {
-        const location = ensure_value(STRING, node.get('location') ?? '').value;
-        const type = ensure_value(STRING, node.get('type') ?? '').value;
-        const comment = ensure_value(STRING, node.get('comment') ?? location + type).value;
+        const location = ensure_config(document, node, 'location', STRING, '').value;
+        const type = ensure_config(document, node, 'type', STRING, '').value;
+        const comment = ensure_config(document, node, 'comment', STRING, location + type).value;
         const LC = {
             node,
             location,

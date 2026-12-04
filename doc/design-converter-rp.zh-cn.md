@@ -23,9 +23,8 @@
 的逐条目骨架，每个 YAML 条目成为一个 `RP` 对象：
 
 - `comment`：`STRING`，默认 `信号近期有变化`。
-- `type`：必填 `STRING`（`require_config`），须是 `FB_dict` 的键，否则
-  `elog('<CPU>:RP (<comment>) 的类型 "<type>" 不支持')`。`RP.FB` 由
-  `FB_dict` 查得：
+- `type`：必填 `STRING`，须是 `FB_dict` 的键，否则 `elog('<CPU>:RP (<comment>) 的类型 "<type>" 不支持')`。
+  `RP.FB` 由 `FB_dict` 查得：
 
   | `type` | `RP.FB` | `IncludeFallingEdge` |
   |---|---|---|
@@ -39,12 +38,10 @@
 - `DB` 为必填项：缺失时 `elog('RP转换必须有DB块!')`。
   `make_s7_expression(DB, { disallow_s7express: true, force: { type: RP.FB } })`——
   背景 DB 的类型逐条取 `RP.FB`，而不是固定的 `NAME`。
-- `input` 通过 `require_config` 设为必填；`input`、`output` 都以
-  `make_s7_expression` 及 `force: { type: 'BOOL' }` 解析，允许 S7
-  表达式。`output` 仍为可选项。
-- `$PT`：`ensure_value(TIME, $time ?? 0)`，所以总有值。
-- 运行期时长输入 `PT` 尚未实现（代码中留有 `@TODO`），`RP.PT` 始终为
-  `undefined`。
+- `input` 必填；`output` 仍为可选项。
+  `input`、`output` 都以 `make_s7_expression` 及 `force: { type: 'BOOL' }` 解析，允许 S7 表达式。
+- `$PT`：取 `$time`（`TIME`），默认 `0`，所以总有值。
+- 运行期时长输入 `PT` 尚未实现（代码中留有 `@TODO`），`RP.PT` 始终为 `undefined`。
 
 ## 3. `build_list`
 

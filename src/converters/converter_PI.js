@@ -6,8 +6,8 @@
 
 import assert from 'node:assert/strict';
 import { posix } from 'node:path';
-import { context, elog } from '../util.js';
-import { STRING, PINT, PDINT, ensure_value, nullable_value } from '../s7data.js';
+import { context, elog, ensure_config } from '../util.js';
+import { STRING, PINT, PDINT } from '../s7data.js';
 import { make_s7_expression } from '../symbols.js';
 
 export const platforms = ['step7']; // platforms supported by this feature
@@ -40,8 +40,8 @@ export function initialize_list(area) {
     area.list = area.list.map((node, index) => {
         const module = {
             node,
-            comment: new STRING(node.get('comment') ?? ''),
-            model: ensure_value(STRING, node.get('model') ?? FM3502_CNT_NAME), // Currently only supports FM350-2
+            comment: ensure_config(document, node, 'comment', STRING, ''),
+            model: ensure_config(document, node, 'model', STRING, FM3502_CNT_NAME), // Currently only supports FM350-2
         };
 
         const comment = module.comment.value;
@@ -69,7 +69,7 @@ export function initialize_list(area) {
         });
 
         let module_symbol = node.get('module');
-        const module_addr = nullable_value(PINT, node.get('module_addr'));
+        const module_addr = ensure_config(document, node, 'module_addr', PINT, undefined);
         assert(module_symbol || module_addr, new SyntaxError(`${CPU.name}:PI 第${index + 1}个 module 未提供 module 或 module_addr!`));
         module_symbol ??= [`PI${index + 1}_addr`, `IW${module_addr.value}`];
         make_s7_expression(

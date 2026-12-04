@@ -1,7 +1,7 @@
 import { posix } from 'node:path';
 import { is_assignable, make_s7_expression } from '../symbols.js';
-import { context, elog, require_config } from '../util.js';
-import { STRING, ensure_value, TIME } from '../s7data.js';
+import { context, elog, ensure_config } from '../util.js';
+import { STRING, TIME } from '../s7data.js';
 
 export const platforms = ['step7', 'portal', 'pcs7']; // platforms supported by this feature
 export const CP_NAME = 'CP';
@@ -33,9 +33,9 @@ export function initialize_list(area) {
     area.list = area.list.map(node => {
         const RP = {
             node,
-            comment: new STRING(node.get('comment') ?? '信号近期有变化')
+            comment: ensure_config(document, node, 'comment', STRING, '信号近期有变化')
         };
-        RP.type = ensure_value(STRING, require_config(document, node, 'type'));
+        RP.type = ensure_config(document, node, 'type', STRING);
         const comment = RP.comment.value;
         if (!Object.keys(FB_dict).includes(RP.type?.value)) {
             elog(new SyntaxError(`${document.CPU.name}:RP (${comment}) 的类型 "${RP.type}" 不支持`));
@@ -54,7 +54,7 @@ export function initialize_list(area) {
         ).then(symbol => {
             RP.DB = symbol;
         });
-        require_config(document, node, 'input');
+        ensure_config(document, node, 'input');
         make_s7_expression(
             node.get('input', true),
             {
@@ -80,9 +80,9 @@ export function initialize_list(area) {
         if (RP.type.value === 'onDPulse' || RP.type.value === 'changeDPulse') {
             RP.IncludeFallingEdge = RP.type.value === 'changeDPulse';
         }
-        RP.$PT = ensure_value(TIME, node.get('$time') ?? 0);
+        RP.$PT = ensure_config(document, node, '$time', TIME, 0);
         // @TODO Add symbol input for PT at runtime
-        // RP.PT = ensure_value(TIME, node.get('time') ?? 0);
+        // RP.PT = ensure_config(document, node, 'time', TIME, 0);
 
         return RP;
     });

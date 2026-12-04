@@ -25,7 +25,7 @@ Follows the per-item skeleton of
 each YAML item becomes an `RP` object:
 
 - `comment`: `STRING`, default `信号近期有变化`.
-- `type`: required `STRING` (`require_config`), must be a key of `FB_dict`, otherwise
+- `type`: required `STRING`, must be a key of `FB_dict`, otherwise
   `elog('<CPU>:RP (<comment>) 的类型 "<type>" 不支持')`. `RP.FB` comes from
   `FB_dict`:
 
@@ -41,10 +41,10 @@ each YAML item becomes an `RP` object:
 - `DB` is required: when missing, `elog('RP转换必须有DB块!')`.
   `make_s7_expression(DB, { disallow_s7express: true, force: { type: RP.FB } })`:
   the instance DB type is `RP.FB` per item, not a fixed `NAME`.
-- `input` is required through `require_config`; `input`, `output` use
+- `input` is required; `output` remains optional. Both are resolved by
   `make_s7_expression` with `force: { type: 'BOOL' }`, S7 expressions
-  allowed. `output` remains optional.
-- `$PT`: `ensure_value(TIME, $time ?? 0)`, so it always has a value.
+  allowed.
+- `$PT`: `$time` as `TIME`, default `0`, so it always has a value.
 - A run-time duration input `PT` is not implemented yet (the code has a
   `@TODO`); `RP.PT` is always `undefined`.
 

@@ -77,7 +77,7 @@ DB 重名检查，对每个 `list` 项调用 `parse_DB(document, node, DB_names)
   字等存储区（如 `M10.0`）时，`force` 当场报类型不兼容；地址是 FB/FC 等
   块时，其类型本就是自身，`force` 拦不住，由 `build_list` 的 DB 块检查
   报错（§5）。
-- `DB.comment`：`list` 项的 `comment`（`nullable_value(STRING)`），可为空。
+- `DB.comment`：`list` 项的 `comment`（`STRING`），可为空。
 
 ### 3.2 值的解析：`parse_IL_expression`
 
@@ -105,7 +105,7 @@ DB 重名检查，对每个 `list` 项调用 `parse_DB(document, node, DB_names)
   `make_s7_expression(enable, { force: { type: 'BOOL' } })` →
   `fields.enable.read`。它必须是可赋值的地址，在 `build_list` 中检查
   （§5）。
-- `$enable`：`nullable_value(BOOL, ...)`，存在时设置
+- `$enable`：可选 `BOOL`，存在时设置
   `fields.enable.init` 为 `'TRUE'`/`'FALSE'`（默认 `'TRUE'`）。
 
 ### 3.4 group 的划分
@@ -123,9 +123,9 @@ DB 重名检查，对每个 `list` 项调用 `parse_DB(document, node, DB_names)
 
 `parse_group` 读取：
 
-- `comment`：`nullable_value(STRING, ...)?.value`，可为空；简写形式下不读取。
+- `comment`：`STRING` 的值，可为空；简写形式下不读取。
   为空时在 `build_list` 中取 DB 注释（§5）。
-- `extra_code`：`nullable_value(STRING, ...)?.value`。
+- `extra_code`：可选 `STRING` 的值。
 - `input`/`reset`/`output`：见 §3.6–§3.8。
 
 ### 3.5 `data`
@@ -134,8 +134,7 @@ DB 重名检查，对每个 `list` 项调用 `parse_DB(document, node, DB_names)
 
 - 字符串简写：`{ name: <Scalar>, s7_m_c: true }`（`name` 保存的是 YAML
   Scalar 节点本身，依赖其 `toString()` 拼接）。
-- 映射：`name`（必填，经 `require_config` 校验后
-  `ensure_value(STRING)`）、`comment`、`type`
+- 映射：`name`（必填 `STRING`）、`comment`、`type`
   （`is_common_type` 通过时采用，否则为 `BOOL`）、`read`/`write`（均以
   `force: { type }` 调用 `make_s7_expression`）、`$value`（初值，见下）。
 - `$value`：不为空时按 `type` 的大写查 `INIT_FORMATTERS`，转换为 SCL 字面量
@@ -189,8 +188,7 @@ DB 重名检查，对每个 `list` 项调用 `parse_DB(document, node, DB_names)
 - 简写：`parse_IL_expression(item)`。
 - 映射：`comment`、`value`（`parse_IL_expression`，结果为空时 `elog`）、
   `reset`（`conv_rest(reset, true)`）。
-- `inversion`：`ensure_value(BOOL, ... ?? false)`；`default`：
-  `nullable_value(BOOL, ...)`。
+- `inversion`：`BOOL`，默认 `false`；`default`：可选 `BOOL`。
 - 派生三个字面量：`setvalue = inversion ? 'FALSE' : 'TRUE'`，
   `resetvalue = inversion.toString()`，`defaultvalue` 为 `default`
   （若给出）否则等于 `resetvalue`。

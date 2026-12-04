@@ -1,7 +1,7 @@
 import { posix } from 'node:path';
-import { ensure_value, INT, STRING } from '../s7data.js';
+import { INT, STRING } from '../s7data.js';
 import { make_s7_expression } from '../symbols.js';
-import { context, elog } from '../util.js';
+import { context, elog, ensure_config } from '../util.js';
 import {
     DEFAULT_OVERFLOW_SP, DEFAULT_SPAN_RAW, DEFAULT_UNDERFLOW_SP, DEFAULT_ZERO_RAW,
 	S7_AI_MAX, S7_AI_MIN,
@@ -26,9 +26,9 @@ export function is_feature(name) {
 export function initialize_list(area) {
     const document = area.document;
     area.list = area.list.map(node => {
-        const location = ensure_value(STRING, node.get('location') ?? '').value;
-        const type = ensure_value(STRING, node.get('type') ?? '').value;
-        const comment = ensure_value(STRING, node.get('comment') ?? location + type).value;
+        const location = ensure_config(document, node, 'location', STRING, '').value;
+        const type = ensure_config(document, node, 'type', STRING, '').value;
+        const comment = ensure_config(document, node, 'comment', STRING, location + type).value;
         const AI = {
             node,
             location,
@@ -67,8 +67,8 @@ export function initialize_list(area) {
         ).then(ret => { AI.input = ret; });
 
         // Raw keys are always written to the instance DB, defaults included
-        AI.$zero_raw = new INT(node.get('$zero_raw') ?? DEFAULT_ZERO_RAW);
-        AI.$span_raw = new INT(node.get('$span_raw') ?? DEFAULT_SPAN_RAW);
+        AI.$zero_raw = ensure_config(document, node, '$zero_raw', INT, DEFAULT_ZERO_RAW);
+        AI.$span_raw = ensure_config(document, node, '$span_raw', INT, DEFAULT_SPAN_RAW);
         // Percentages are relative to the raw range
         const zero_raw = AI.$zero_raw.value;
         const span_raw = AI.$span_raw.value;

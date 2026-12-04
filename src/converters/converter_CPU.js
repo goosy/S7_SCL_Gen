@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { posix } from 'node:path';
 import { convert } from 'gooplate';
 import { add_symbols, make_s7_expression } from '../symbols.js';
-import { STRING, nullable_value } from '../s7data.js';
-import { context, elog } from '../util.js';
+import { STRING } from '../s7data.js';
+import { context, elog, ensure_config } from '../util.js';
 
 export const NAME = 'CPU';
 export const platforms = ['step7', 'portal', 'pcs7']; // platforms supported by this feature
@@ -60,7 +60,7 @@ export function initialize_list(area) {
         ];
         add_symbols(document, symbols);
     }
-    CPU.device = nullable_value(STRING, document.get('device'))?.value ?? 'CPU31x-2_PN/DP';
+    CPU.device = ensure_config(document, document, 'device', STRING, DEFAULT_DEVICE).value;
     if (CPU?.device?.startsWith("CPU31")) {
         // Modify the built-in symbol GET PUT of 300CPU
         const symbols = [
@@ -70,7 +70,7 @@ export function initialize_list(area) {
         add_symbols(document, symbols);
     }
     area.list = area.list.map(node => {
-        const FN = { node, comment: new STRING(node.get('comment') ?? '') };
+        const FN = { node, comment: ensure_config(document, node, 'comment', STRING, '') };
         const comment = FN.comment.value;
         const block = node.get('block');
         if (!block) elog(new SyntaxError(`${CPU.name}-CPU: 转换配置项必须有block!`));
@@ -85,8 +85,8 @@ export function initialize_list(area) {
         ).then(ret => {
             FN.block = ret;
         });
-        FN.title = nullable_value(STRING, node.get('title'));
-        FN.code = new STRING(node.get('code') ?? '');
+        FN.title = ensure_config(document, node, 'title', STRING, undefined);
+        FN.code = ensure_config(document, node, 'code', STRING, '');
         return FN;
     });
 }

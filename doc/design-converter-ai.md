@@ -54,7 +54,7 @@ or `undefined`:
   recognized first, because `Integer`'s `parseInt` would silently read
   `'105%'` as `105`.
 - A number must be an integer, otherwise `elog`; it is the raw value itself.
-- The result goes through `ensure_value(INT, ...)`; beyond INT it fails with
+- The result is converted to `INT`; beyond INT it fails with
   `SyntaxError('... 超出 INT 范围')`.
 
 `AO` calls it without the last two arguments (i.e. `0`/`27648`), so both

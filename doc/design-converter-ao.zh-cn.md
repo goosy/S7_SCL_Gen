@@ -42,11 +42,11 @@
   `INT`，不传 `zero_raw`/`span_raw`（即 `0`/`27648`），所以 `%` 字符串取
   `Math.round(27648 * pct / 100)`，双极性下同样成立。格式与 INT 范围校验
   见 [design-converter-ai.zh-cn.md §2.1](design-converter-ai.zh-cn.md#21-raw_sp)。
-- `$PV`：`nullable_value(REAL, ...)`，并记录 `AO.explicit_PV`（`$PV` 是否
+- `$PV`：可选 `REAL`，并记录 `AO.explicit_PV`（`$PV` 是否
   显式配置）供范围检查使用。缺省时取原始值 `0` 对应的工程值
   `zero + (0 - cat.raw_zero) * (span - zero) / (27648 - cat.raw_zero)`
   （此处完成，因为都是静态值；双极性时即 `(zero + span) / 2`）。
-- `extra_code`：`nullable_value(STRING, ...)?.value`，与 `interlock` 相同。
+- `extra_code`：可选 `STRING` 的值，与 `interlock` 相同。
 
 `MODES` 是本模块按 `mode` 下标排列的表，每项为
 `{ name, raw_zero, raw_min, def_low }`，取值与 `AO_Proc` 0.2 的常量一致，

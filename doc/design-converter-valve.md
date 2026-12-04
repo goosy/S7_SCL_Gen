@@ -32,7 +32,7 @@ each YAML item becomes a `valve` object:
   only when configured, `make_s7_expression` with
   `force: { type: 'BOOL' }`, default comment `<comment> <key>`, S7
   expressions allowed. Output keys are not checked for assignability.
-- Static parameters all use `nullable_value` and are `undefined` when not
+- Static parameters are all optional and are `undefined` when not
   configured: `$zero_raw`/`$span_raw`/`$overflow_SP`/`$underflow_SP` are
   `INT`, `$FT_zone` is `REAL`, `$action_time`/`$signal_time` are `TIME`.
   Unlike `AI`, there are no filled-in defaults, no `%` notation and no

@@ -1,6 +1,6 @@
-import { BOOL, ensure_value, INT, nullable_value, REAL, TIME } from '../s7data.js';
+import { BOOL, INT, REAL, TIME } from '../s7data.js';
 import { make_s7_expression } from '../symbols.js';
-import { elog } from '../util.js';
+import { elog, ensure_config } from '../util.js';
 
 // Raw values of the nominal range of S7 analog modules
 export const S7_ZERO = 0;
@@ -56,16 +56,16 @@ export const DEFAULT_UNDERFLOW_SP = -500;
  */
 export function make_limit(item, node, document, desc) {
     const info = document.gcl.get_pos_info(...node.range);
-    item.$zero = nullable_value(REAL, node.get('$zero')) ?? new REAL(DEFAULT_ZERO);
-    item.$span = nullable_value(REAL, node.get('$span')) ?? new REAL(DEFAULT_SPAN);
+    item.$zero = ensure_config(document, node, '$zero', REAL, DEFAULT_ZERO);
+    item.$span = ensure_config(document, node, '$span', REAL, DEFAULT_SPAN);
     for (const limit of ['HH', 'H', 'L', 'LL']) {
         const enable_str = `enable_${limit}`;
         const $enable_str = `$${enable_str}`;
         const $limit_str = `$${limit}_limit`;
         // as ex: item.$HH_limit
-        item[$limit_str] = nullable_value(REAL, node.get($limit_str));
+        item[$limit_str] = ensure_config(document, node, $limit_str, REAL, undefined);
         // as ex: item.$enable_HH
-        item[$enable_str] = ensure_value(BOOL, node.get($enable_str) ?? item[$limit_str] != null);
+        item[$enable_str] = ensure_config(document, node, $enable_str, BOOL, item[$limit_str] != null);
         // as ex: item.enable_HH
         make_s7_expression(
             node.get(enable_str, true),
@@ -82,7 +82,7 @@ export function make_limit(item, node, document, desc) {
     for (const alarm of ['AH', 'WH', 'WL', 'AL']) {
         const $enable_str = `$enable_${alarm}`;
         // as ex: item.$enable_AH
-        item[$enable_str] = ensure_value(BOOL, node.get($enable_str) ?? true);
+        item[$enable_str] = ensure_config(document, node, $enable_str, BOOL, true);
     }
     // limitation validity check
     const HH = item.$HH_limit ?? item.$H_limit ?? item.$L_limit ?? item.$LL_limit;
@@ -91,8 +91,8 @@ export function make_limit(item, node, document, desc) {
     const LL = item.$LL_limit ?? L;
     if (H > HH || L > H || LL > L)
         elog(`the values of limitation were wrong 定义的限制值有错误\n${info}`);
-    item.$dead_zone = nullable_value(REAL, node.get('$dead_zone'));
-    item.$FT_time = nullable_value(TIME, node.get('$FT_time'));
+    item.$dead_zone = ensure_config(document, node, '$dead_zone', REAL, undefined);
+    item.$FT_time = ensure_config(document, node, '$FT_time', TIME, undefined);
 }
 
 const PERCENT_RE = /^\s*([+-]?\d+(\.\d+)?)\s*%\s*$/;
@@ -120,5 +120,9 @@ export function raw_SP(value, desc, zero_raw = S7_ZERO, span_raw = S7_SPAN) {
     } else if (!Number.isInteger(value)) {
         elog(format_error);
     }
-    return ensure_value(INT, raw, new SyntaxError(`${desc} "${value}" 超出 INT 范围`));
+    try {
+        return new INT(raw);
+    } catch {
+        elog(new SyntaxError(`${desc} "${value}" 超出 INT 范围`));
+    }
 }

@@ -10,7 +10,7 @@ export {
     prepare_dir, copy_file, read_file, write_file,
     compare, multi_sort, get_object_prop,
     pad_left, pad_right, fixed_hex, parse_hex_array,
-    elog, require_config,
+    elog, ensure_config,
 };
 
 const module_path = posix.join(import.meta.dirname.replace(/\\/g, '/').replace(/\\/g, '/'), "..");
@@ -54,21 +54,43 @@ function elog(msg) {
 }
 
 /**
- * Return a required item from a YAML mapping, or report a configuration error
- * at the containing mapping when the item is absent.
+ * Read a configuration item from a YAML mapping, checked and converted.
+ * A missing or null item is replaced by the default value.
  *
- * @param {import('yaml').Document} document
- * @param {import('yaml').YAMLMap} node
- * @param {string} key
- * @returns {*}
+ * The item is required if the `default_value` argument is not written at all.
+ * An explicit `undefined` makes it optional without default, so a trailing
+ * `undefined` in a call must not be removed.
+ *
+ * @template T
+ * @param {import('yaml').Document} document the document of the node, to locate errors
+ * @param {import('yaml').YAMLMap|import('yaml').Document} node the mapping holding the item
+ * @param {string|string[]} key the key, or alternative keys: the first one with a value is used
+ * @param {new(value: any) => T} [type] S7 data type of the item, the raw value is returned if omitted
+ * @param {*} [default_value] value of a missing item, converted to the type unless undefined or null
+ * @returns {T|*}
  */
-function require_config(document, node, key) {
-    const value = node.get(key);
-    // biome-ignore lint/suspicious/noDoubleEquals: null is also an omitted value
-    if (value != undefined) return value;
-    const range = node.range;
-    const position = range ? document.gcl.get_pos_info(...range) : '';
-    elog(new SyntaxError(`缺少必填配置项 "${key}"${position}`));
+function ensure_config(document, node, key, type, default_value) {
+    // biome-ignore lint/complexity/noArguments: tells an omitted default value from undefined
+    const required = arguments.length < 5;
+    const keys = [key].flat();
+    const where = range => range && document.gcl ? document.gcl.get_pos_info(...range) : '';
+
+    const found = keys.find(name => node.get(name) != null);
+    if (found === undefined) {
+        if (required) {
+            const names = keys.map(name => `"${name}"`).join(' 或 ');
+            elog(new SyntaxError(`缺少必填配置项 ${names}${where(node.range)}`));
+        }
+        return type && default_value != null ? new type(default_value) : default_value;
+    }
+
+    const value = node.get(found);
+    if (!type) return value;
+    try {
+        return new type(value);
+    } catch (e) {
+        elog(new SyntaxError(`配置项 "${found}" 有误: ${e.message}${where(node.get(found, true)?.range)}`));
+    }
 }
 
 async function prepare_dir(dir) {

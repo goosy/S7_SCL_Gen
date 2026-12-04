@@ -50,8 +50,7 @@
   `Math.round(zero_raw + pct * (span_raw - zero_raw) / 100)`。必须先识别
   `%`，因为 `Integer` 用 `parseInt` 会把 `'105%'` 静默解析为 `105`。
 - 数字须为整数，否则 `elog`；原样作为原始值。
-- 结果经 `ensure_value(INT, ...)`，超出 INT 时以
-  `SyntaxError('... 超出 INT 范围')` 报错。
+- 结果转换为 `INT`，超出 INT 时以 `SyntaxError('... 超出 INT 范围')` 报错。
 
 `AO` 调用时不传后两个参数（即 `0`/`27648`），所以两者的 `%` 写法共用同一
 公式。所有错误都发生在第 1 遍，由 `gen_data` 捕获并记录后停止转换。

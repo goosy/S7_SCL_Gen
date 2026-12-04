@@ -29,7 +29,7 @@
   `close_action`/`open_action`/`stop_action`/`control_action`（输出）：
   仅在已配置时 `make_s7_expression`，`force: { type: 'BOOL' }`，默认注释
   `<comment> <键名>`，允许 S7 表达式。输出键的可赋值性目前不做检查。
-- 静态参数均用 `nullable_value`，未配置时为 `undefined`：
+- 静态参数均为可选项，未配置时为 `undefined`：
   `$zero_raw`/`$span_raw`/`$overflow_SP`/`$underflow_SP` 为 `INT`，
   `$FT_zone` 为 `REAL`，`$action_time`/`$signal_time` 为 `TIME`。
   与 `AI` 不同，这里不补默认值、不支持 `%` 写法，也不做量程校验——

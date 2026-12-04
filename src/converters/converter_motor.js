@@ -1,6 +1,6 @@
 import { make_s7_expression } from '../symbols.js';
-import { BOOL, STRING, nullable_value, TIME } from '../s7data.js';
-import { context, pad_right } from '../util.js';
+import { BOOL, STRING, TIME } from '../s7data.js';
+import { context, pad_right, ensure_config } from '../util.js';
 import { posix } from 'node:path';
 
 export const platforms = ['step7', 'portal']; // platforms supported by this feature
@@ -23,7 +23,7 @@ export function initialize_list(area) {
     area.list = area.list.map(node => {
         const motor = {
             node,
-            comment: new STRING(node.get('comment') ?? '')
+            comment: ensure_config(document, node, 'comment', STRING, '')
         };
         const comment = motor.comment.value;
         const DB = node.get('DB');
@@ -58,8 +58,8 @@ export function initialize_list(area) {
         ['enable', 'run', 'error', 'remote'].forEach(make_bool_s7s);
         ['run_action', 'start_action', 'stop_action', 'estop_action'].forEach(make_bool_s7s);
 
-        motor.$stateless = nullable_value(BOOL, node.get('$stateless'));
-        motor.$over_time = nullable_value(TIME, node.get('$over_time'));
+        motor.$stateless = ensure_config(document, node, '$stateless', BOOL, undefined);
+        motor.$over_time = ensure_config(document, node, '$over_time', TIME, undefined);
 
         return motor;
     });

@@ -84,13 +84,33 @@ Promise 都已完成（见
 **转换器绝不能在调用 `make_s7_expression` 之后立刻同步读取其结果**——
 只能在第 2 遍（`build_list`）或之后读取。
 
-### 必填配置
+### 读取配置项
+
+配置项统一用 `src/util.js` 的
+`ensure_config(document, node, key, type, default_value)` 读取，它同时完成
+存在性检查与类型转换：
+
+- `key`：键名，或备用键名的数组，取第一个有值的键。值为 `null` 视为缺失。
+- `type`：`src/s7data.js` 的数据类型，返回该类型的实例；省略时不检查类型，
+  返回原始值。
+- `default_value`：**不写这个参数即为必填**；写了则可选，缺失时取所写的值，
+  并转换为 `type`（`undefined`、`null` 原样返回）。可选且无默认值时写
+  `undefined`，此时末尾的 `undefined` 不能省略，函数以 `arguments.length`
+  区分两者。
+
+```js
+ensure_config(document, node, 'port', PINT);                      // required
+ensure_config(document, node, '$FT_time', TIME, undefined);       // optional
+ensure_config(document, node, 'try_times', PINT, TRY_TIMES);      // with default
+ensure_config(document, node, ['started_addr', 'address'], PINT); // alternative keys
+```
+
+缺少必填项或类型不符时抛出 `SyntaxError`，给出键名与位置，不支持自定义错误
+信息。既不检查类型又不必填的项，直接用 `node.get(key)` 读取。
 
 每个转换器都必须在第 1 遍校验每个必填配置项，不得等到模板或第 2 遍代码读取
-该项。映射中的必填项使用 `require_config(document, node, key)`：它以
-`SyntaxError` 拒绝，并给出键名和所在 YAML 条目的位置。可选项保持不校验，以
-维持其文档规定的省略行为。条件必填项（例如互斥的轮询格式）可以沿用已有的
-显式校验，但也必须在第 1 遍失败。
+该项。条件必填项（例如互斥的轮询格式）可以另加显式校验，但也必须在第 1 遍
+失败。
 
 ## 4. 值得注意的各功能差异
 

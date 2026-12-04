@@ -254,12 +254,12 @@ suite('SC poll keys', () => {
 
     test('required poll keys', async () => {
         const cases = [
-            [`recv_DB: R1, ${MODBUS}`, /recv_start 必须提供/, true],
-            ['send_DB: S1', /send_start 必须提供/],
-            ['unit_ID: 1, address: 0, length: 2', /func_code 必须提供/],
-            ['unit_ID: 1, func_code: 3, length: 2', /address 或 started_addr 必须有一个/],
-            ['unit_ID: 1, func_code: 3, address: 0', /data 或 length 必须有一个/],
-            ['unit_ID: 1, func_code: 15, address: 0, length: 2', /extra_data configuration item must be present/],
+            [`recv_DB: R1, ${MODBUS}`, /缺少必填配置项 "recv_start"/, true],
+            ['send_DB: S1', /缺少必填配置项 "send_start"/],
+            ['unit_ID: 1, address: 0, length: 2', /缺少必填配置项 "func_code"/],
+            ['unit_ID: 1, func_code: 3, length: 2', /缺少必填配置项 "started_addr" 或 "address"/],
+            ['unit_ID: 1, func_code: 3, address: 0', /缺少必填配置项 "data" 或 "length"/],
+            ['unit_ID: 1, func_code: 15, address: 0, length: 2', /缺少必填配置项 "extra_data"/],
             [`${MODBUS}, is_modbus: false`, /is_modbus 只能为真/],
         ];
         for (const [poll, message, no_recv_start] of cases) {

@@ -1,8 +1,8 @@
 import { posix } from 'node:path';
+import { INT, REAL, STRING } from '../s7data.js';
 import { is_assignable, make_s7_expression } from '../symbols.js';
-import { INT, REAL, STRING, ensure_value, nullable_value } from '../s7data.js';
-import { context, elog } from '../util.js';
-import { DEFAULT_OVERFLOW_SP, DEFAULT_SPAN, DEFAULT_ZERO, S7_AO_MAX, S7_SPAN, raw_SP } from './analog_common.js';
+import { context, elog, ensure_config } from '../util.js';
+import { DEFAULT_OVERFLOW_SP, DEFAULT_SPAN, DEFAULT_ZERO, raw_SP, S7_AO_MAX, S7_SPAN } from './analog_common.js';
 
 export const platforms = ['step7', 'portal', 'pcs7']; // platforms supported by this feature
 export const NAME = 'AO_Proc';
@@ -57,7 +57,7 @@ function mode_of(value, desc) {
 export function initialize_list(area) {
     const document = area.document;
     area.list = area.list.map(node => {
-        const comment = ensure_value(STRING, node.get('comment') ?? '').value;
+        const comment = ensure_config(document, node, 'comment', STRING, '').value;
         const AO = { node, comment };
         const DB = node.get('DB');
         if (!DB) return AO; // An AO without DB is not processed
@@ -93,18 +93,18 @@ export function initialize_list(area) {
         // These keys are always written to the instance DB, defaults included
         AO.$mode = mode_of(node.get('$mode') ?? DEFAULT_MODE, `AO (${comment}) 的 $mode`);
         AO.cat = MODES[AO.$mode.value];
-        AO.$zero = new REAL(node.get('$zero') ?? DEFAULT_ZERO);
-        AO.$span = new REAL(node.get('$span') ?? DEFAULT_SPAN);
+        AO.$zero = ensure_config(document, node, '$zero', REAL, DEFAULT_ZERO);
+        AO.$span = ensure_config(document, node, '$span', REAL, DEFAULT_SPAN);
         AO.$overflow_SP = raw_SP(node.get('$overflow_SP') ?? DEFAULT_OVERFLOW_SP, `AO (${comment}) 的 $overflow_SP`);
         AO.$underflow_SP = raw_SP(node.get('$underflow_SP') ?? AO.cat.def_low, `AO (${comment}) 的 $underflow_SP`);
-        const $PV = nullable_value(REAL, node.get('$PV'));
+        const $PV = ensure_config(document, node, '$PV', REAL, undefined);
         AO.explicit_PV = $PV !== undefined;
         // $PV defaults to the engineering value of raw 0, the zero signal of the
         // mode: zero for unipolar, the range midpoint for bipolar
         const zero = AO.$zero.value;
         const span = AO.$span.value;
         AO.$PV = $PV ?? new REAL(zero + (0 - AO.cat.raw_zero) * (span - zero) / (S7_SPAN - AO.cat.raw_zero));
-        AO.extra_code = nullable_value(STRING, node.get('extra_code'))?.value;
+        AO.extra_code = ensure_config(document, node, 'extra_code', STRING, undefined)?.value;
 
         return AO;
     });

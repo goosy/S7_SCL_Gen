@@ -95,7 +95,7 @@ parses the DB, `enable`/`$enable` and `data`, then the groups;
   with an incompatible type; when it is an FB/FC or similar block, whose
   type is already itself, the `force` cannot catch it and the DB block
   check of `build_list` rejects it (§5).
-- `DB.comment`: the `list` item's `comment` (`nullable_value(STRING)`), may
+- `DB.comment`: the `list` item's `comment` (`STRING`), may
   be empty.
 
 ### 3.2 Value resolution: `parse_IL_expression`
@@ -127,7 +127,7 @@ group, `data_dict` already holds all data items of the DB by then.
   `false` included), `make_s7_expression(enable, { force: { type: 'BOOL' } })`
   → `fields.enable.read`. It must be an assignable address, checked in
   `build_list` (§5).
-- `$enable`: `nullable_value(BOOL, ...)`; when present, sets
+- `$enable`: optional `BOOL`; when present, sets
   `fields.enable.init` to `'TRUE'`/`'FALSE'` (default `'TRUE'`).
 
 ### 3.4 Splitting into groups
@@ -146,9 +146,9 @@ plus `comment`. The `list` item's `comment` is always the DB comment.
 
 `parse_group` reads:
 
-- `comment`: `nullable_value(STRING, ...)?.value`, may be empty; not read in
+- `comment`: the value of a `STRING`, may be empty; not read in
   the shorthand form. When empty, `build_list` takes the DB comment (§5).
-- `extra_code`: `nullable_value(STRING, ...)?.value`.
+- `extra_code`: the value of an optional `STRING`.
 - `input`/`reset`/`output`: see §3.6–§3.8.
 
 ### 3.5 `data`
@@ -158,8 +158,7 @@ plus `comment`. The `list` item's `comment` is always the DB comment.
 
 - String shorthand: `{ name: <Scalar>, s7_m_c: true }` (`name` holds the
   YAML Scalar node itself and relies on its `toString()` when concatenated).
-- Map: `name` (required through `require_config`, then
-  `ensure_value(STRING)`), `comment`, `type` (used
+- Map: `name` (required `STRING`), `comment`, `type` (used
   when `is_common_type` accepts it, otherwise `BOOL`), `read`/`write` (both
   via `make_s7_expression` with `force: { type }`), `$value` (initial
   value, see below).
@@ -221,8 +220,7 @@ future SCL parser.
 - Shorthand: `parse_IL_expression(item)`.
 - Map: `comment`, `value` (`parse_IL_expression`, `elog` on an empty
   result), `reset` (`conv_rest(reset, true)`).
-- `inversion`: `ensure_value(BOOL, ... ?? false)`; `default`:
-  `nullable_value(BOOL, ...)`.
+- `inversion`: `BOOL`, default `false`; `default`: optional `BOOL`.
 - Three literals are derived: `setvalue = inversion ? 'FALSE' : 'TRUE'`,
   `resetvalue = inversion.toString()`, and `defaultvalue` is `default` when
   given, otherwise `resetvalue`.

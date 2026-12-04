@@ -1,9 +1,9 @@
 import { posix } from 'node:path';
 import { make_s7_expression, add_symbol, is_common_type, is_assignable } from '../symbols.js';
-import { BOOL, INT, PINT, DINT, PDINT, REAL, STRING, ensure_value, nullable_value } from '../s7data.js';
+import { BOOL, INT, PINT, DINT, PDINT, REAL, STRING } from '../s7data.js';
 import { isString } from '../gcl.js';
 import { isMap, isSeq } from 'yaml';
-import { context, elog, require_config } from '../util.js';
+import { context, elog, ensure_config } from '../util.js';
 
 export const platforms = ['step7', 'portal']; // platforms supported by this feature
 export const LOOP_NAME = 'Interlock_Loop';
@@ -101,7 +101,7 @@ function parse_DB(document, node, DB_names) {
     const DB = {
         node,
         name: DB_name,
-        comment: nullable_value(STRING, node.get('comment'))?.value,
+        comment: ensure_config(document, node, 'comment', STRING, undefined)?.value,
         fields, data_dict,
         interlocks: [],
         edges: [],
@@ -223,10 +223,10 @@ function parse_DB(document, node, DB_names) {
         // A missing comment falls back to the DB comment in build_list
         const comment = is_shorthand
             ? undefined
-            : nullable_value(STRING, group_node.get('comment'))?.value;
+            : ensure_config(document, group_node, 'comment', STRING, undefined)?.value;
         const interlock = {
             node: group_node,
-            extra_code: nullable_value(STRING, group_node.get('extra_code'))?.value,
+            extra_code: ensure_config(document, group_node, 'extra_code', STRING, undefined)?.value,
             comment
         };
 
@@ -243,11 +243,11 @@ function parse_DB(document, node, DB_names) {
             });
             if (!input) {
                 if (!isMap(item)) elog(new SyntaxError(`interlock的input项${item}输入错误，必须是input对象、data项名称、S7符号或SCL表达式`));
-                const trigger_type = nullable_value(STRING, item.get('trigger'))?.value.toLowerCase() ?? 'rising';
+                const trigger_type = ensure_config(document, item, 'trigger', STRING, 'rising').value.toLowerCase();
                 if (!TRIGGER_TYPES.includes(trigger_type)) {
                     elog(new SyntaxError(`interlock DB:${DB_name} 的 input 项 trigger:${trigger_type} 无效，只能是 ${TRIGGER_TYPES.join('、')}!`));
                 }
-                const comment = new STRING(item.get('comment') ?? '').value;
+                const comment = ensure_config(document, item, 'comment', STRING, '').value;
                 const and = item.get('and');
                 const value = item.get('value');
                 if (and) {
@@ -288,7 +288,7 @@ function parse_DB(document, node, DB_names) {
                 if (!isMap(item)) {
                     elog(new SyntaxError('interlock 的 output 项必须是output对象、data项名称、S7符号或SCL表达式!'));
                 }
-                const comment = new STRING(item.get('comment') ?? '').value;
+                const comment = ensure_config(document, item, 'comment', STRING, '').value;
                 const value = item.get('value');
                 output = parse_IL_expression(value, {
                     s7_expr_desc: `interlock DB:${DB_name} output.value`,
@@ -301,17 +301,15 @@ function parse_DB(document, node, DB_names) {
             /**
              * @type {BOOL}
              */
-            const inversion = ensure_value(
-                BOOL,
-                (isMap(item) && item.get('inversion')) ?? false
-            );
+            const inversion = isMap(item)
+                ? ensure_config(document, item, 'inversion', BOOL, false)
+                : new BOOL(false);
             /**
-             * @type {BOOL|null}
+             * @type {BOOL|undefined}
              */
-            const defaultvalue = nullable_value(
-                BOOL,
-                isMap(item) && item.get('default')
-            );
+            const defaultvalue = isMap(item)
+                ? ensure_config(document, item, 'default', BOOL, undefined)
+                : undefined;
             output.setvalue = inversion.value ? 'FALSE' : 'TRUE';
             output.resetvalue = inversion.toString();
             output.defaultvalue = defaultvalue == null
@@ -336,9 +334,9 @@ function parse_DB(document, node, DB_names) {
             fields.enable.read = ret;
         });
     }
-    const $enable = nullable_value(BOOL, node.get('$enable'))?.value;
+    const $enable = ensure_config(document, node, '$enable', BOOL, undefined);
     if ($enable !== undefined) {
-        fields.enable.init = $enable ? 'TRUE' : 'FALSE';
+        fields.enable.init = $enable.toString();
     }
 
     // All data is parsed before any group, so every group can reference it
@@ -353,9 +351,9 @@ function parse_DB(document, node, DB_names) {
                 s7_m_c: true
             };
         } else if (isMap(item)) {
-            name = ensure_value(STRING, require_config(document, item, 'name'));
-            const comment = ensure_value(STRING, item.get('comment') ?? '').value;
-            let type = nullable_value(STRING, item.get('type'))?.value;
+            name = ensure_config(document, item, 'name', STRING);
+            const comment = ensure_config(document, item, 'comment', STRING, '').value;
+            let type = ensure_config(document, item, 'type', STRING, undefined)?.value;
             type = is_common_type(type) ? type : 'BOOL';
             data = {
                 name,

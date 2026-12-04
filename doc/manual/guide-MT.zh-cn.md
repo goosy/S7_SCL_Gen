@@ -187,7 +187,7 @@ list:
 | `DB name "..." is not unique!` | 两个连接使用了同一个 DB |
 | `配置项"host: ..."有误` / `IP地址越界` | IP 格式错误 |
 | `配置项"polls"必须为数组且个数大于0!` | 缺少 `polls` |
-| `配置项 send_DB 或 unit_ID 必须有一个!` | 轮询既没有外部发送块也没有请求参数 |
-| `When the function code is 15 or 16, the extra_data ...` | 15/16 功能码缺少 `extra_data` |
+| `缺少必填配置项 "unit_ID"` | 轮询既没有外部发送块也没有请求参数 |
+| `缺少必填配置项 "extra_data"` | 15/16 功能码缺少 `extra_data` |
 | `指定的通信设备号"..."不存在！` | `device`/`rack`/`xslot` 组合不在第 4 节的表中 |
 | `DB "..." is called repeatedly!` | 多个轮询对同一背景块使用了 `extra_code: FB` |

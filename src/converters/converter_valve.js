@@ -1,7 +1,7 @@
 import { posix } from 'node:path';
 import { make_s7_expression } from '../symbols.js';
-import { INT, REAL, STRING, TIME, nullable_value } from '../s7data.js';
-import { context } from '../util.js';
+import { INT, REAL, STRING, TIME } from '../s7data.js';
+import { context, ensure_config } from '../util.js';
 
 export const platforms = ['step7', 'pcs7', 'portal']; // platforms supported by this feature
 export const NAME = 'Valve_Proc';
@@ -22,7 +22,7 @@ export function initialize_list(area) {
     area.list = area.list.map(node => {
         const valve = {
             node,
-            comment: new STRING(node.get('comment') ?? '')
+            comment: ensure_config(document, node, 'comment', STRING, '')
         };
         const comment = valve.comment.value;
         const DB = node.get('DB');
@@ -68,13 +68,13 @@ export function initialize_list(area) {
             });
         }
 
-        valve.$zero_raw = nullable_value(INT, node.get('$zero_raw'));
-        valve.$span_raw = nullable_value(INT, node.get('$span_raw'));
-        valve.$overflow_SP = nullable_value(INT, node.get('$overflow_SP'));
-        valve.$underflow_SP = nullable_value(INT, node.get('$underflow_SP'));
-        valve.$FT_zone = nullable_value(REAL, node.get('$FT_zone'));
-        valve.$action_time = nullable_value(TIME, node.get('$action_time'));
-        valve.$signal_time = nullable_value(TIME, node.get('$signal_time'));
+        valve.$zero_raw = ensure_config(document, node, '$zero_raw', INT, undefined);
+        valve.$span_raw = ensure_config(document, node, '$span_raw', INT, undefined);
+        valve.$overflow_SP = ensure_config(document, node, '$overflow_SP', INT, undefined);
+        valve.$underflow_SP = ensure_config(document, node, '$underflow_SP', INT, undefined);
+        valve.$FT_zone = ensure_config(document, node, '$FT_zone', REAL, undefined);
+        valve.$action_time = ensure_config(document, node, '$action_time', TIME, undefined);
+        valve.$signal_time = ensure_config(document, node, '$signal_time', TIME, undefined);
 
         return valve;
     });

@@ -32,9 +32,9 @@ Modbus 轮询。全部连接的轮询表与生成器自建的请求报文打包�
   DB 名称同时用作 `MT_polls_DB` 中该连接轮询数组的成员名，因此 `build_list`
   检查它是合法标识符（`/^[\p{L}_][\p{L}\p{N}_]*$/u`）。名称是否重复由流水线
   检查（见 [design-pipeline.zh-cn.md §3](design-pipeline.zh-cn.md#3-两遍处理)）。
-- `host`：必填，经 `require_config` 校验；数组时以 `.` 连接，否则取字符串；须为点分四段数字，每段
+- `host`：必填；数组时以 `.` 连接，否则取字符串；须为点分四段数字，每段
   `< 256`。结果存为 `conn.host`（字符串）与 `conn.IP`（4 个 `PINT`）。
-- `port`：必填 `PINT`，第 1 遍以 `require_config` 校验后，第 2 遍才读取
+- `port`：必填 `PINT`，第 1 遍校验后，第 2 遍才读取
   `conn.port.value`。
 - `local_device_id`：配置时须匹配 `/^B#16#[0-9A-F]{1,2}$/i`，原样保存。
 - `device`：`STRING` 值或 `undefined`；`rack`、`xslot`（旧键名 `XSlot`）

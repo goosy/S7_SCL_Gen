@@ -1,6 +1,8 @@
-import { strictEqual, deepStrictEqual } from "node:assert/strict";
+import { strictEqual, deepStrictEqual, throws } from "node:assert/strict";
 import { suite, test } from 'node:test';
-import { compare, get_object_prop, multi_sort, get_template, pad_left, pad_right } from '../src/util.js';
+import { GCL } from '../src/gcl.js';
+import { INT, STRING } from '../src/s7data.js';
+import { compare, ensure_config, get_object_prop, multi_sort, get_template, pad_left, pad_right } from '../src/util.js';
 
 const test_template = `# 联校调试记录
 
@@ -122,5 +124,50 @@ suite('util test', () => {
     });
     test('get_template test', async () => {
         strictEqual(await get_template('test/template.md'), test_template);
+    });
+});
+
+suite('ensure_config', () => {
+    const gcl = new GCL(`name: AS1-AI
+list:
+- {count: 5, empty: , text: abc, second: 2}
+`);
+    const document = gcl.documents[0];
+    const node = document.get('list').items[0];
+
+    test('an existing item is converted to the type', () => {
+        const count = ensure_config(document, node, 'count', INT, 1);
+        strictEqual(count instanceof INT, true);
+        strictEqual(count.value, 5);
+        strictEqual(ensure_config(document, node, 'count'), 5); // no type: raw value
+    });
+
+    test('a missing or null item takes the default value', () => {
+        for (const key of ['missing', 'empty']) {
+            strictEqual(ensure_config(document, node, key, STRING, '').value, '');
+            strictEqual(ensure_config(document, node, key, INT, undefined), undefined);
+            strictEqual(ensure_config(document, node, key, INT, null), null);
+        }
+    });
+
+    test('without the default value argument the item is required', () => {
+        for (const key of ['missing', 'empty']) {
+            throws(
+                () => ensure_config(document, node, key, INT),
+                { name: 'SyntaxError', message: new RegExp(`缺少必填配置项 "${key}".*位置:.*:3:3`, 's') },
+            );
+        }
+    });
+
+    test('the first alternative key with a value is used', () => {
+        strictEqual(ensure_config(document, node, ['empty', 'second', 'count'], INT).value, 2);
+        throws(() => ensure_config(document, node, ['a', 'b'], INT), /缺少必填配置项 "a" 或 "b"/);
+    });
+
+    test('a value of the wrong type is a located error naming the key', () => {
+        throws(
+            () => ensure_config(document, node, 'text', INT, undefined),
+            { name: 'SyntaxError', message: /配置项 "text" 有误.*位置:.*:3:29.*代码: `abc`/s },
+        );
     });
 });

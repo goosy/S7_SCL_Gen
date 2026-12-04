@@ -4,10 +4,9 @@ import { isSeq } from 'yaml';
 import { make_s7_expression } from '../symbols.js';
 import {
     BOOL, PINT, STRING, TIME,
-    nullable_value, ensure_value,
     IntHashList,
 } from '../s7data.js';
-import { context, fixed_hex, parse_hex_array, elog, require_config } from '../util.js';
+import { context, fixed_hex, parse_hex_array, elog, ensure_config } from '../util.js';
 
 export const platforms = ['step7']; // platforms supported by this feature
 export const NAME = 'MT_Poll';
@@ -106,9 +105,9 @@ export function initialize_list(area) {
     area.list = area.list.map(node => {
         const conn = {
             node,
-            ID: nullable_value(PINT, node.get('ID')),
-            name: nullable_value(STRING, node.get('name')),
-            comment: new STRING(node.get('comment') ?? '')
+            ID: ensure_config(document, node, 'ID', PINT, undefined),
+            name: ensure_config(document, node, 'name', STRING, undefined),
+            comment: ensure_config(document, node, 'comment', STRING, '')
         };
         const comment = conn.comment.value;
         const DB = node.get('DB');
@@ -128,21 +127,21 @@ export function initialize_list(area) {
         });
 
         // host IP
-        let host = require_config(document, node, 'host');
-        host = isSeq(host) ? host.items.join('.') : ensure_value(STRING, host).value;
+        const host_seq = node.get('host');
+        const host = isSeq(host_seq) ? host_seq.items.join('.') : ensure_config(document, node, 'host', STRING).value;
         assert(
             /^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host),
             new SyntaxError(`配置项"host: ${host}"有误，必须提供IP地址，可以是数组形式!`)
         );
         conn.host = host;
-        conn.port = ensure_value(PINT, require_config(document, node, 'port'));
+        conn.port = ensure_config(document, node, 'port', PINT);
         conn.IP = host.split('.').map(part => {
-            const ip = ensure_value(PINT, part);
+            const ip = new PINT(part);
             assert(ip.value < 256, new SyntaxError(`配置项"host: ${host}"的IP地址越界!`));
             return ip;
         });
         // local_device_id takes precedence over device, rack and xslot
-        const local_device_id = nullable_value(STRING, node.get('local_device_id'))?.value;
+        const local_device_id = ensure_config(document, node, 'local_device_id', STRING, undefined)?.value;
         if (local_device_id != null) {
             assert(
                 /^B#16#[0-9A-F]{1,2}$/i.test(local_device_id),
@@ -150,12 +149,12 @@ export function initialize_list(area) {
             );
             conn.local_device_id = local_device_id;
         }
-        conn.device = nullable_value(STRING, node.get('device'))?.value;
-        const R = nullable_value(PINT, node.get('rack'));
-        const X = nullable_value(PINT, node.get('xslot') ?? node.get('XSlot'));
+        conn.device = ensure_config(document, node, 'device', STRING, undefined)?.value;
+        const R = ensure_config(document, node, 'rack', PINT, undefined);
+        const X = ensure_config(document, node, ['xslot', 'XSlot'], PINT, undefined);
         conn.R = R ? `R${R}` : '';
         conn.X = X ? `X${X}` : '';
-        conn.$interval_time = nullable_value(TIME, node.get('$interval_time'));
+        conn.$interval_time = ensure_config(document, node, '$interval_time', TIME, undefined);
         make_s7_expression(
             node.get('interval_time', true),
             {
@@ -172,18 +171,15 @@ export function initialize_list(area) {
         assert(isSeq(polls), SyntaxError(`配置项"polls"必须为数组且个数大于0!`));
         conn.polls = polls.items.map(item => {
             const poll = {
-                enable: nullable_value(BOOL, item.get('enable')),
-                custom_trigger: nullable_value(BOOL, item.get('custom_trigger')),
-                comment: ensure_value(STRING, item.get('comment') ?? ''),
-                recv_start: ensure_value(PINT, item.get('recv_start'),
-                    'recv_start must be gaven and be a positive integer!\n' +
-                    '配置项 recv_start 必须提供并且是一个正整数!'
-                ),
-                extra_code: nullable_value(STRING, item.get('extra_code')),
-                try_times: ensure_value(PINT, item.get('try_times') ?? TRY_TIMES),
+                enable: ensure_config(document, item, 'enable', BOOL, undefined),
+                custom_trigger: ensure_config(document, item, 'custom_trigger', BOOL, undefined),
+                comment: ensure_config(document, item, 'comment', STRING, ''),
+                recv_start: ensure_config(document, item, 'recv_start', PINT),
+                extra_code: ensure_config(document, item, 'extra_code', STRING, undefined),
+                try_times: ensure_config(document, item, 'try_times', PINT, TRY_TIMES),
             };
             const comment = poll.comment.value;
-            require_config(document, item, 'recv_DB');
+            ensure_config(document, item, 'recv_DB');
             make_s7_expression(
                 item.get('recv_DB', true),
                 {
@@ -210,32 +206,17 @@ export function initialize_list(area) {
 
             if (poll.extra_send_DB) {
                 // When there is an external send block, send_start must be present
-                poll.send_start = ensure_value(PINT, item.get('send_start'),
-                    'when an external send block is present, send_start must be gaven and be a positive integer!\n' +
-                    '当指定外部发送块时，配置项 send_start 必须提供并且是一个正整数!'
-                );
+                poll.send_start = ensure_config(document, item, 'send_start', PINT);
             } else {
                 // When there is no external send block
                 // the unit_ID, func_code, started_addr and data must be present
-                poll.unit_ID = ensure_value(PINT, item.get('unit_ID'),
-                    'Either send_DB or unit_ID must be present! and unit_ID must be a positive integer!\n' +
-                    '配置项 send_DB 或 unit_ID 必须有一个! unit_ID 必须是一个正整数!'
-                );
-                poll.func_code = ensure_value(PINT, item.get('func_code'),
-                    'when send_DB is present, func_code must be gaven and be a positive integer!\n' +
-                    '当指定 send_DB 时，配置项 func_code 必须提供并且是一个正整数!'
-                );
-                poll.address = ensure_value(PINT, item.get('started_addr') ?? item.get('address'),
-                    'The configuration item address or started_addr must have one!配置项 address 或 started_addr 必须有一个!'
-                );
-                poll.data = ensure_value(PINT, item.get('data') ?? item.get('length'),
-                    'The configuration item data or length must have one!配置项 data 或 length 必须有一个!'
-                );
+                poll.unit_ID = ensure_config(document, item, 'unit_ID', PINT);
+                poll.func_code = ensure_config(document, item, 'func_code', PINT);
+                poll.address = ensure_config(document, item, ['started_addr', 'address'], PINT);
+                poll.data = ensure_config(document, item, ['data', 'length'], PINT);
                 const func_code = poll.func_code.value;
                 if (func_code === 15 || func_code === 16) {
-                    const extra_data = ensure_value(STRING, item.get('extra_data'),
-                        'When the function code is 15 or 16, the extra_data configuration item must be present!',
-                    );
+                    const extra_data = ensure_config(document, item, 'extra_data', STRING);
                     poll.extra_data = parse_hex_array(extra_data.value,
                         `"extra_data:${extra_data}"\n\textra_data must be a space-separated hexadecimal string\n\t必须是一个由空格分隔的16进制字符串`
                     );

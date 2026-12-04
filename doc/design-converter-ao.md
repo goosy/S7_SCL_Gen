@@ -45,13 +45,13 @@ each YAML item becomes one `AO` object:
   becomes `Math.round(27648 * pct / 100)`, bipolar included. For the format
   and INT range checks see
   [design-converter-ai.md §2.1](design-converter-ai.md#21-raw_sp).
-- `$PV`: `nullable_value(REAL, ...)`, and `AO.explicit_PV` (whether `$PV`
+- `$PV`: optional `REAL`, and `AO.explicit_PV` (whether `$PV`
   was configured explicitly) is recorded for the range check. When omitted
   it is the engineering value of raw `0`,
   `zero + (0 - cat.raw_zero) * (span - zero) / (27648 - cat.raw_zero)`
   (done here, since all are static values; `(zero + span) / 2` for
   bipolar).
-- `extra_code`: `nullable_value(STRING, ...)?.value`, as in `interlock`.
+- `extra_code`: the value of an optional `STRING`, as in `interlock`.
 
 `MODES` is the module's table indexed by `mode`, each entry being
 `{ name, raw_zero, raw_min, def_low }`, with values matching the constants of

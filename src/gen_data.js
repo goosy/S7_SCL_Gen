@@ -13,9 +13,9 @@ import {
 import {
     context,
     read_file, write_file,
-    pad_left, pad_right, fixed_hex, elog
+    pad_left, pad_right, fixed_hex, elog, ensure_config
 } from './util.js';
-import { nullable_value, STRING, IntHashList } from "./s7data.js";
+import { STRING, IntHashList } from "./s7data.js";
 
 /**
  * @typedef {import('yaml').Document} Document - YAML Document
@@ -285,8 +285,8 @@ export async function parse_doc(document) {
         throw new Error('attributes must be a Map! 属性必须为对象');
     }
     const attributes = attributes_node?.toJSON() ?? {};
-    const loop_begin = nullable_value(STRING, document.get('loop_begin'))?.value;
-    const loop_end = nullable_value(STRING, document.get('loop_end'))?.value;
+    const loop_begin = ensure_config(document, document, 'loop_begin', STRING, undefined)?.value;
+    const loop_end = ensure_config(document, document, 'loop_end', STRING, undefined)?.value;
     const includes = await parse_includes(document.get('includes'), gcl_base_dir(document.gcl), {
         ...attributes,
         cpu_name: cpu.name, feature,

@@ -88,15 +88,38 @@ synchronously. **A converter must never read a `make_s7_expression` result
 synchronously right after calling it** — only from within pass 2
 (`build_list`) or later.
 
-### Required configuration
+### Reading configuration items
+
+Configuration items are read with
+`ensure_config(document, node, key, type, default_value)` of `src/util.js`,
+which checks for presence and converts the type in one step:
+
+- `key`: the key, or an array of alternative keys, of which the first one with
+  a value is used. A `null` value counts as missing.
+- `type`: a data type of `src/s7data.js`, an instance of which is returned.
+  When omitted, the type is not checked and the raw value is returned.
+- `default_value`: **the item is required if this argument is not written**.
+  Otherwise it is optional, and a missing item takes the written value,
+  converted to `type` (`undefined` and `null` are returned as is). Write
+  `undefined` for an optional item without default; this trailing `undefined`
+  must not be dropped, since the function tells the two apart by
+  `arguments.length`.
+
+```js
+ensure_config(document, node, 'port', PINT);                      // required
+ensure_config(document, node, '$FT_time', TIME, undefined);       // optional
+ensure_config(document, node, 'try_times', PINT, TRY_TIMES);      // with default
+ensure_config(document, node, ['started_addr', 'address'], PINT); // alternative keys
+```
+
+A missing required item or a wrong type raises a `SyntaxError` with the key and
+its position; custom error messages are not supported. An item that is neither
+type-checked nor required is read directly with `node.get(key)`.
 
 Every converter must validate each required configuration item during pass 1,
-before any template or pass-2 code can read it. Use
-`require_config(document, node, key)` for a required mapping item: it rejects
-with a `SyntaxError` that names the key and locates the containing YAML item.
-Keep optional items unvalidated so their documented omission behavior remains
-unchanged. Conditional requirements (for example, mutually exclusive poll
-formats) may use their existing explicit checks, but must still fail in pass 1.
+before any template or pass-2 code can read it. Conditional requirements (for
+example, mutually exclusive poll formats) may add explicit checks, but must
+still fail in pass 1.
 
 ## 4. Notable per-feature deviations
 

@@ -36,10 +36,10 @@ Each YAML item becomes a `conn` object:
   `MT_polls_DB`, so `build_list` checks that it is a valid identifier
   (`/^[\p{L}_][\p{L}\p{N}_]*$/u`). Its uniqueness is checked by the pipeline
   (see [design-pipeline.md §3](design-pipeline.md#3-two-pass-processing)).
-- `host`: required through `require_config`; a sequence is joined with `.`, otherwise the string is taken; it
+- `host`: required; a sequence is joined with `.`, otherwise the string is taken; it
   must be four dot-separated numbers, each `< 256`. Stored as `conn.host`
   (string) and `conn.IP` (four `PINT`s).
-- `port`: required `PINT`, validated in pass 1 with `require_config` before
+- `port`: required `PINT`, validated in pass 1 before
   pass 2 reads `conn.port.value`.
 - `local_device_id`: when configured, must match
   `/^B#16#[0-9A-F]{1,2}$/i`, and is stored verbatim.
