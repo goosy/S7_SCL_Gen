@@ -57,6 +57,8 @@ TIA Portal 或 PCS7 的 SCL（Structured Control Language，结构化控制语�
 | [design-rules-engine.zh-cn.md](design-rules-engine.zh-cn.md) | 后处理规则引擎：模式匹配与动作 |
 | [design-converters.zh-cn.md](design-converters.zh-cn.md) | 转换器插件接口、模板引擎约定以及各功能的实现说明 |
 | `design-converter-<feature>.zh-cn.md` | 单个功能转换器的详细实现说明（按需提供，由 design-converters 的对应条目链接） |
+| [design-testing.zh-cn.md](design-testing.zh-cn.md) | 测试的组织方式与 `example/` 快照测试 |
+| [process-testing.zh-cn.md](process-testing.zh-cn.md) | 修改后的回归检查流程 |
 
 需求与行为属于 `spec*.md`；内部机制与算法属于 `design*.md`（见
 `d:/codes/AGENTS.md`）。代码生成只能依据这些文档——若文档对某一点有歧义
@@ -83,10 +85,9 @@ TIA Portal 或 PCS7 的 SCL（Structured Control Language，结构化控制语�
   `src/converters/` 的内容重新生成 `src/converter.js` 和
   `src/symbols_buildin.yaml`。见
   [design-pipeline.zh-cn.md §5](design-pipeline.zh-cn.md#5-构建时自生成)。
-- **测试**：`node --test` 运行 `test/` 下的全部测试（`node:test`、
-  `node:assert/strict`）。测试会转换 `example/` GCL 目录，并与固定样例
-  比对或检查产出的任务列表——`example/` 既是文档示例也是回归测试样例，
-  因此其配置文件与期望输出必须与转换器保持同步。
+- **测试**：`node --test`。`example/` 既是文档示例也是回归测试样例，它的全部
+  产出都必须有回归测试。见 [design-testing.zh-cn.md](design-testing.zh-cn.md) 与
+  [process-testing.zh-cn.md](process-testing.zh-cn.md)。
 
 ## 5. 外部依赖
 

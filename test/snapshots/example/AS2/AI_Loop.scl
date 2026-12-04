@@ -1,0 +1,147 @@
+﻿// 本代码由 S7_SCL_SRC_GEN 自动生成。author: goosy.jo@gmail.com
+// 配置文件: AI.yaml
+// 摘要: 57ba1b25a269a93e4a4783b73b5f0e28
+
+// AI背景块: 来油入口压力
+DATA_BLOCK "PIT001"
+{ S7_Optimized_Access := 'FALSE' }
+AUTHOR : Goosy
+FAMILY : GooLib
+"AI_Proc"
+BEGIN
+    enable_HH := TRUE;
+    enable_H := TRUE;
+    enable_L := TRUE;
+    enable_LL := TRUE;
+    zero_raw := 0;
+    span_raw := 27648;
+    overflow_SP := 28000;
+    underflow_SP := -500;
+    zero := 0.0;
+    span := 2.0;
+    HH_limit := 2.5;
+    H_limit := 2.0;
+    L_limit := -0.05;
+    LL_limit := -0.1;
+    dead_zone := 0.05;
+    FT_time := L#3000;
+END_DATA_BLOCK
+
+// AI背景块: 泵进口压力
+DATA_BLOCK "PIT002"
+{ S7_Optimized_Access := 'FALSE' }
+AUTHOR : Goosy
+FAMILY : GooLib
+"AI_Proc"
+BEGIN
+    enable_HH := TRUE;
+    enable_H := TRUE;
+    enable_L := TRUE;
+    enable_LL := FALSE;
+    zero_raw := 0;
+    span_raw := 27648;
+    overflow_SP := 28000;
+    underflow_SP := -500;
+    zero := -0.2;
+    span := 2.6;
+    HH_limit := 2.5;
+    H_limit := 2.0;
+    L_limit := -0.05;
+    dead_zone := 0.01;
+END_DATA_BLOCK
+
+// AI背景块: 泵进口温度
+DATA_BLOCK "TIT001"
+{ S7_Optimized_Access := 'FALSE' }
+AUTHOR : Goosy
+FAMILY : GooLib
+"AI_Proc"
+BEGIN
+    enable_HH := FALSE;
+    enable_H := FALSE;
+    enable_L := FALSE;
+    enable_LL := TRUE;
+    zero_raw := 0;
+    span_raw := 27648;
+    overflow_SP := 28000;
+    underflow_SP := -500;
+    zero := -40.0;
+    span := 80.0;
+    LL_limit := 25.0;
+    FT_time := L#180000;
+END_DATA_BLOCK
+
+// AI背景块: 气温温度
+DATA_BLOCK "TIT002"
+{ S7_Optimized_Access := 'FALSE' }
+AUTHOR : Goosy
+FAMILY : GooLib
+"AI_Proc"
+BEGIN
+    enable_HH := FALSE;
+    enable_H := FALSE;
+    enable_L := FALSE;
+    enable_LL := FALSE;
+    zero_raw := 0;
+    span_raw := 27648;
+    overflow_SP := 28000;
+    underflow_SP := -500;
+    zero := 0.0;
+    span := 100.0;
+END_DATA_BLOCK
+
+// AI背景块: 1#储罐液位
+DATA_BLOCK "LIT0101"
+{ S7_Optimized_Access := 'FALSE' }
+AUTHOR : Goosy
+FAMILY : GooLib
+"AI_Proc"
+BEGIN
+    enable_HH := FALSE;
+    enable_H := FALSE;
+    enable_L := FALSE;
+    enable_LL := FALSE;
+    zero_raw := 0;
+    span_raw := 27648;
+    overflow_SP := 28000;
+    underflow_SP := -500;
+    zero := 0.0;
+    span := 10.0;
+END_DATA_BLOCK
+
+// AI背景块: 占位
+DATA_BLOCK "LIT0102"
+{ S7_Optimized_Access := 'FALSE' }
+AUTHOR : Goosy
+FAMILY : GooLib
+"AI_Proc"
+BEGIN
+    enable_HH := FALSE;
+    enable_H := FALSE;
+    enable_L := FALSE;
+    enable_LL := FALSE;
+    zero_raw := 0;
+    span_raw := 27648;
+    overflow_SP := 28000;
+    underflow_SP := -500;
+    zero := 0.0;
+    span := 100.0;
+END_DATA_BLOCK
+
+
+// 主循环调用
+FUNCTION "AI_Loop" : VOID
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+BEGIN
+// 这里的代码将在 AI_Loop 循环开始时执行
+
+"PIT001"(AI := "AI01-02"); // 来油入口压力
+"PIT002"(AI := "AI01-01"); // 泵进口压力
+"TIT001"(AI := "AI01-03", enable_LL := pump1.run_state); // 泵进口温度
+"TIT002"(AI := "M485-1"); // 气温温度
+"LIT0101"(AI := "RecvDB".Tank1); // 1#储罐液位
+// 占位
+
+// 这里的代码将在 AI_Loop 循环结束时执行
+END_FUNCTION

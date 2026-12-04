@@ -1,0 +1,55 @@
+﻿// 本代码由 S7_SCL_SRC_GEN 自动生成。author: goosy.jo@gmail.com
+// 配置文件: timer.yaml
+// 摘要: 33fd6f191e734a20438f18cb233fb07d
+
+// timer背景块: 泵运行时间
+DATA_BLOCK "pump_runtime"
+{ S7_Optimized_Access := 'FALSE' }
+AUTHOR : Goosy
+FAMILY : GooLib
+"Timer_Proc"
+BEGIN
+END_DATA_BLOCK
+
+// timer背景块: 信号发送器
+DATA_BLOCK "signal_timer"
+{ S7_Optimized_Access := 'FALSE' }
+AUTHOR : Goosy
+FAMILY : GooLib
+"Timer_Proc"
+BEGIN
+END_DATA_BLOCK
+
+// timer背景块: 风机运行时间
+DATA_BLOCK "fan_runtime"
+{ S7_Optimized_Access := 'FALSE' }
+AUTHOR : Goosy
+FAMILY : GooLib
+"Timer_Proc"
+BEGIN
+END_DATA_BLOCK
+
+// 主循环调用
+FUNCTION "Timer_Loop" : VOID
+{ S7_Optimized_Access := 'TRUE' }
+// 计时主循环
+BEGIN
+// 这里的代码将在 Timer_Loop 循环开始时执行
+
+// 泵运行时间
+"pump_runtime"(
+    enable := "DI04-01",
+    reset := NOT "DI04-01",
+    PPS := "DI04-02");
+
+// 信号发送器
+"signal_timer"(
+    enable := "sender".work_flag,
+    PPS := GPS.PPS);
+
+// 风机运行时间
+"fan_runtime"(
+    PPS := Clock_1Hz);
+
+// 这里的代码将在 Timer_Loop 循环结束时执行
+END_FUNCTION

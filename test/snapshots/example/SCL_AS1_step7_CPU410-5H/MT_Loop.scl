@@ -1,0 +1,185 @@
+// 本代码由 S7_SCL_SRC_GEN 自动生成。author: goosy.jo@gmail.com
+// 配置文件: MT.yaml
+// 摘要: a20f9ec41a6af56173c10bba0a23e3cc
+
+DATA_BLOCK "conn_flow" "MT_Poll" // 192.168.10.10:502 智能流量计
+BEGIN
+    TCON_Parameters.block_length := W#16#40;     //固定为64
+    TCON_Parameters.id := W#16#0001;             //连接ID 每个连接必须不一样！
+    TCON_Parameters.connection_type := B#16#11;  //连接类型 11H=TCP/IP native, 12H=ISO on TCP, 13H=UDP, 01=TCP/IP comp
+    TCON_Parameters.active_est := TRUE;          //是否主动（本功能调用必须为TRUE）
+    TCON_Parameters.local_device_id := B#16#18;  //CPU410-5H R1 X8
+    TCON_Parameters.local_tsap_id_len := B#16#0;
+    TCON_Parameters.rem_subnet_id_len := B#16#0;
+    TCON_Parameters.rem_staddr_len := B#16#4;
+    TCON_Parameters.rem_tsap_id_len := B#16#2;
+    TCON_Parameters.next_staddr_len := B#16#0;
+    TCON_Parameters.rem_staddr[1] := B#16#C0;    //IP1 192
+    TCON_Parameters.rem_staddr[2] := B#16#A8;    //IP2 168
+    TCON_Parameters.rem_staddr[3] := B#16#0A;    //IP3 10
+    TCON_Parameters.rem_staddr[4] := B#16#0A;    //IP4 10
+    TCON_Parameters.rem_tsap_id[1] := B#16#01;   //PortH 502
+    TCON_Parameters.rem_tsap_id[2] := B#16#F6;   //PortL
+    TCON_Parameters.spare := W#16#0;             //固定为0
+    interval_time := L#1000;
+END_DATA_BLOCK
+
+DATA_BLOCK "MT_polls_DB"
+TITLE = "轮询定义"
+VERSION : 0.0
+STRUCT
+    conn_flow : ARRAY  [0 .. 4] OF // ===== 轮询列表 192.168.10.10:502 智能流量计
+    STRUCT
+        enable         : BOOL := TRUE; // 允许本poll通讯
+        timeout        : BOOL ;        // 本 poll 通讯超时
+        continuous     : BOOL := TRUE; // 保留 
+        periodicity    : BOOL := TRUE; // 自动周期性触发询问，默认为TRUE，为 FALSE 时由下方手动触发
+        is_modbus      : BOOL := TRUE; // 保留 以与其它轮询保持一致
+        custom_trigger : BOOL ;        // 手动触发询问
+        request        : BOOL ;        // 保留
+        request_fo     : BOOL ;        // 保留
+        try_times      : INT := 10;    // 最多询问失败次数，超过该次数标记该设备数据无效
+        send_DB        : INT ;         // 发送DB，为0时为本块
+        send_start     : INT ;         // 发送DB起始地址
+        recv_DB        : INT ;         // 接收数据块号
+        recv_start     : INT ;         // 接收数据块起始地址
+        status         : WORD ;        // 状态
+        wait_count     : INT ;         // 等待计时
+    END_STRUCT ;
+    p0_data : STRUCT
+        MBAP_seq : WORD ;              // 事务号 PLC自动填写
+        MBAP_protocol : WORD ;         // 必须为0
+        MBAP_length : WORD  := W#16#6; // 长度，对读命令，通常为6
+        unit_ID : BYTE ;               // 设备号，不关心的情况下可以填0
+        func_code : BYTE ;             // modbus功能号
+        address : WORD ;               // 起始地址
+        data : WORD ;                  // 数据，对 05 06 功能码来说为写入值，对其它功能码来说为长度
+    END_STRUCT;
+    p1_data : STRUCT
+        MBAP_seq : WORD ;              // 事务号 PLC自动填写
+        MBAP_protocol : WORD ;         // 必须为0
+        MBAP_length : WORD  := W#16#6; // 长度，对读命令，通常为6
+        unit_ID : BYTE ;               // 设备号，不关心的情况下可以填0
+        func_code : BYTE ;             // modbus功能号
+        address : WORD ;               // 起始地址
+        data : WORD ;                  // 数据，对 05 06 功能码来说为写入值，对其它功能码来说为长度
+    END_STRUCT;
+    p2_data : STRUCT
+        MBAP_seq : WORD ;              // 事务号 PLC自动填写
+        MBAP_protocol : WORD ;         // 必须为0
+        MBAP_length : WORD  := W#16#6; // 长度，对读命令，通常为6
+        unit_ID : BYTE ;               // 设备号，不关心的情况下可以填0
+        func_code : BYTE ;             // modbus功能号
+        address : WORD ;               // 起始地址
+        data : WORD ;                  // 数据，对 05 06 功能码来说为写入值，对其它功能码来说为长度
+        extra_data_length : BYTE;      // 额外数据长度
+        extra_data : ARRAY  [0 .. 3] OF BYTE;    //额外数据
+    END_STRUCT;
+    p3_data : STRUCT
+        MBAP_seq : WORD ;              // 事务号 PLC自动填写
+        MBAP_protocol : WORD ;         // 必须为0
+        MBAP_length : WORD  := W#16#6; // 长度，对读命令，通常为6
+        unit_ID : BYTE ;               // 设备号，不关心的情况下可以填0
+        func_code : BYTE ;             // modbus功能号
+        address : WORD ;               // 起始地址
+        data : WORD ;                  // 数据，对 05 06 功能码来说为写入值，对其它功能码来说为长度
+        extra_data_length : BYTE;      // 额外数据长度
+        extra_data : ARRAY  [0 .. 2] OF BYTE;    //额外数据
+    END_STRUCT;
+END_STRUCT ;
+BEGIN
+    // conn0 --- 192.168.10.10:502 智能流量计
+    // poll 0: 读取过程值
+    conn_flow[0].periodicity := TRUE;
+    conn_flow[0].try_times := 10;
+    conn_flow[0].send_DB := 901;
+    conn_flow[0].send_start := 80;
+    conn_flow[0].recv_DB := 802;
+    conn_flow[0].recv_start := 0;
+    // send data
+    p0_data.MBAP_protocol := W#16#0;
+    p0_data.MBAP_length := W#16#6;
+    p0_data.unit_ID := B#16#1;
+    p0_data.func_code := B#16#4;
+    p0_data.address := W#16#0;
+    p0_data.data := W#16#1C;
+    // poll 1: 循环写1个参数值
+    conn_flow[1].enable := FALSE;
+    conn_flow[1].periodicity := TRUE;
+    conn_flow[1].try_times := 20;
+    conn_flow[1].send_DB := 901;
+    conn_flow[1].send_start := 92;
+    conn_flow[1].recv_DB := 803;
+    conn_flow[1].recv_start := 0;
+    // send data
+    p1_data.MBAP_protocol := W#16#0;
+    p1_data.MBAP_length := W#16#6;
+    p1_data.unit_ID := B#16#6;
+    p1_data.func_code := B#16#6;
+    p1_data.address := W#16#10;
+    p1_data.data := W#16#28;
+    // poll 2: 非循环写多个参数值
+    conn_flow[2].periodicity := FALSE;
+    conn_flow[2].custom_trigger := FALSE;
+    conn_flow[2].try_times := 10;
+    conn_flow[2].send_DB := 901;
+    conn_flow[2].send_start := 104;
+    conn_flow[2].recv_DB := 803;
+    conn_flow[2].recv_start := 8;
+    // send data
+    p2_data.MBAP_protocol := W#16#0;
+    p2_data.MBAP_length := W#16#B;
+    p2_data.unit_ID := B#16#1;
+    p2_data.func_code := B#16#10;
+    p2_data.address := W#16#11;
+    p2_data.data := W#16#2;
+    p2_data.extra_data_length := B#16#4;
+    p2_data.extra_data[0] := B#16#42;
+    p2_data.extra_data[1] := B#16#FF;
+    p2_data.extra_data[2] := B#16#33;
+    p2_data.extra_data[3] := B#16#33;
+    // poll 3: 非循环写布尔值，用于控制
+    conn_flow[3].periodicity := FALSE;
+    conn_flow[3].custom_trigger := FALSE;
+    conn_flow[3].try_times := 10;
+    conn_flow[3].send_DB := 901;
+    conn_flow[3].send_start := 122;
+    conn_flow[3].recv_DB := 803;
+    conn_flow[3].recv_start := 7;
+    // send data
+    p3_data.MBAP_protocol := W#16#0;
+    p3_data.MBAP_length := W#16#A;
+    p3_data.unit_ID := B#16#1;
+    p3_data.func_code := B#16#F;
+    p3_data.address := W#16#42;
+    p3_data.data := W#16#14;
+    p3_data.extra_data_length := B#16#3;
+    p3_data.extra_data[0] := B#16#3A;
+    p3_data.extra_data[1] := B#16#5B;
+    p3_data.extra_data[2] := B#16#80;
+    // poll 4: 通过 modbutTCP 的远程 IO
+    conn_flow[4].periodicity := FALSE;
+    conn_flow[4].custom_trigger := TRUE;
+    conn_flow[4].try_times := 10;
+    conn_flow[4].send_DB := 804;
+    conn_flow[4].send_start := 26;
+    conn_flow[4].recv_DB := 804;
+    conn_flow[4].recv_start := 0;
+
+END_DATA_BLOCK
+
+// 调用
+FUNCTION "MT_Loop" : VOID
+// 这里的代码将在 MT_Loop 循环开始时执行
+
+// 192.168.10.10:502 智能流量计
+"MT_Poll"."conn_flow" (
+    interval_time := "flow_interval",
+    data := "MT_polls_DB".conn_flow);
+"JS_flow"."Flow01"(); // 读取过程值
+"FB_write"."Flow01_paras"(); // 循环写1个参数值
+// 远程 IO 的控制
+"FB_IO"."remote_IO"(enable := "reading");
+
+// 这里的代码将在 MT_Loop 循环结束时执行
+END_FUNCTION

@@ -1,0 +1,26 @@
+// 本代码由 S7_SCL_SRC_GEN 自动生成。author: goosy.jo@gmail.com
+// 配置文件: timer.yaml
+// 摘要: 33fd6f191e734a20438f18cb233fb07d
+// 主循环调用
+FUNCTION "Timer_Loop" : VOID
+// 计时主循环
+BEGIN
+// 这里的代码将在 Timer_Loop 循环开始时执行
+
+// 泵运行时间
+"Timer_Proc"."pump_runtime"(
+    enable := "DI04-01",
+    reset := NOT "DI04-01",
+    PPS := "DI04-02");
+
+// 信号发送器
+"Timer_Proc"."signal_timer"(
+    enable := "sender".work_flag,
+    PPS := GPS.PPS);
+
+// 风机运行时间
+"Timer_Proc"."fan_runtime"(
+    PPS := "Clock_1Hz");
+
+// 这里的代码将在 Timer_Loop 循环结束时执行
+END_FUNCTION

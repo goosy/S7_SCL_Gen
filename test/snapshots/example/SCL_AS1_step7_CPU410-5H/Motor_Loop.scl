@@ -1,0 +1,63 @@
+// 本代码由 S7_SCL_SRC_GEN 自动生成。author: goosy.jo@gmail.com
+// 配置文件: motor.yaml
+// 摘要: 63db8593184797e8276f71a76a0561f2
+
+// motor背景块: A电机
+DATA_BLOCK "PUMP-001A"
+AUTHOR : Goosy
+FAMILY : GooLib
+"Motor_Proc"
+BEGIN
+    stateless := FALSE;
+    over_time := L#1000;
+END_DATA_BLOCK
+
+// motor背景块: B电机
+DATA_BLOCK "PUMP-001B"
+AUTHOR : Goosy
+FAMILY : GooLib
+"Motor_Proc"
+BEGIN
+END_DATA_BLOCK
+
+// motor背景块: C电机
+DATA_BLOCK "PUMP-001C"
+AUTHOR : Goosy
+FAMILY : GooLib
+"Motor_Proc"
+BEGIN
+    stateless := TRUE;
+END_DATA_BLOCK
+
+
+// 主循环调用
+FUNCTION "Motor_Loop" : VOID
+BEGIN
+// 这里的代码将在 Motor_Loop 循环开始时执行
+
+// A电机
+"Motor_Proc"."PUMP-001A"(
+    remote       := "DI05-04",
+    enable_run   := "DI05-01",
+    run          := "DI05-02",
+    error        := "DI05-03");
+"DO05-01" := "PUMP-001A".run_coil;
+"DO05-02" := "PUMP-001A".start_coil;
+"DO05-03" := "PUMP-001A".stop_coil;
+"DO05-04" := "PUMP-001A".E_stop_coil;
+
+// B电机
+"Motor_Proc"."PUMP-001B"(
+    remote       := "DI05-08",
+    enable_run   := "DI05-05",
+    run          := "DI05-06",
+    error        := "DI05-07");
+"DO05-05" := "PUMP-001B".start_coil;
+"DO05-06" := "PUMP-001B".stop_coil;
+
+// C电机
+"Motor_Proc"."PUMP-001C"();
+"DO05-08" := "PUMP-001C".run_coil;
+
+// 这里的代码将在 Motor_Loop 循环结束时执行
+END_FUNCTION

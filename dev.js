@@ -19,7 +19,8 @@ if (no_copy) context.no_copy = no_copy;
 const silent = argv.silent;
 if (silent) context.silent = silent;
 process.chdir('./example');
-context.work_path = process.cwd().replace(/\\/g, '/');
+// A relative path keeps the output identical to test/snapshots/example/
+context.work_path = '.';
 await convert();
 if (!no_convert) console.log("\nconverted all YAML to SCL!");
 

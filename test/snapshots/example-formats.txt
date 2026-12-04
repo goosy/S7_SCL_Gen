@@ -1,0 +1,50 @@
+AS2/AI_Loop.scl: utf8 BOM CRLF
+AS2/AI_Proc.scl: utf8 BOM CRLF
+AS2/AO_Loop.scl: utf8 BOM CRLF
+AS2/AO_Proc.scl: utf8 BOM CRLF
+AS2/CP.scl: utf8 BOM CRLF
+AS2/CPU.scl: utf8 BOM CRLF
+AS2/DP.scl: utf8 BOM CRLF
+AS2/Interlock_Loop.scl: utf8 BOM CRLF
+AS2/Limit_Loop.scl: utf8 BOM CRLF
+AS2/Limit_Proc.scl: utf8 BOM CRLF
+AS2/Motor_Loop.scl: utf8 BOM CRLF
+AS2/Motor_Proc.scl: utf8 BOM CRLF
+AS2/RP_Loop.scl: utf8 BOM CRLF
+AS2/Timer_Loop.scl: utf8 BOM CRLF
+AS2/Timer_Proc.scl: utf8 BOM CRLF
+AS2/Valve_Loop.scl: utf8 BOM CRLF
+AS2/Valve_Proc.scl: utf8 BOM CRLF
+AS2/example/A101.scl: utf8 LF
+AS2/example/FXGasFlow.scl: utf8 LF
+AS2/example/JSFlow.scl: utf8 LF
+AS2/example/PE.scl: utf8 LF
+AS2/symbols.sdf: utf8 BOM CRLF
+OS/alarms.csv: utf8 CRLF
+SCL_AS1_step7_CPU410-5H/AI_Loop.scl: gbk CRLF
+SCL_AS1_step7_CPU410-5H/AI_Proc.scl: ascii CRLF
+SCL_AS1_step7_CPU410-5H/AO_Loop.scl: gbk CRLF
+SCL_AS1_step7_CPU410-5H/AO_Proc.scl: ascii CRLF
+SCL_AS1_step7_CPU410-5H/CP.scl: gbk CRLF
+SCL_AS1_step7_CPU410-5H/CP340_Poll.scl: ascii CRLF
+SCL_AS1_step7_CPU410-5H/CP341_Poll.scl: ascii CRLF
+SCL_AS1_step7_CPU410-5H/CRC16.awl: ascii CRLF
+SCL_AS1_step7_CPU410-5H/DP.scl: gbk CRLF
+SCL_AS1_step7_CPU410-5H/Interlock_Loop.scl: gbk CRLF
+SCL_AS1_step7_CPU410-5H/Limit_Loop.scl: gbk CRLF
+SCL_AS1_step7_CPU410-5H/Limit_Proc.scl: ascii CRLF
+SCL_AS1_step7_CPU410-5H/MT_Loop.scl: gbk CRLF
+SCL_AS1_step7_CPU410-5H/MT_Poll.scl: gbk CRLF
+SCL_AS1_step7_CPU410-5H/Motor_Loop.scl: gbk CRLF
+SCL_AS1_step7_CPU410-5H/Motor_Proc.scl: gbk CRLF
+SCL_AS1_step7_CPU410-5H/PI_Loop.scl: gbk CRLF
+SCL_AS1_step7_CPU410-5H/PI_Proc.scl: gbk CRLF
+SCL_AS1_step7_CPU410-5H/README.zh-cn.md: utf8 LF
+SCL_AS1_step7_CPU410-5H/RP_Loop.scl: gbk CRLF
+SCL_AS1_step7_CPU410-5H/SC_Loop.scl: gbk CRLF
+SCL_AS1_step7_CPU410-5H/Timer_Loop.scl: gbk CRLF
+SCL_AS1_step7_CPU410-5H/Timer_Proc.scl: ascii CRLF
+SCL_AS1_step7_CPU410-5H/Valve_Loop.scl: gbk CRLF
+SCL_AS1_step7_CPU410-5H/Valve_Proc.scl: gbk CRLF
+SCL_AS1_step7_CPU410-5H/main.scl: gbk CRLF
+SCL_AS1_step7_CPU410-5H/symbols.asc: gbk CRLF

@@ -1,0 +1,91 @@
+// 本代码由 S7_SCL_SRC_GEN 自动生成。author: goosy.jo@gmail.com
+// 配置文件: RP.yaml
+// 摘要: fe2c4ea590ee70de5a84d9f57343cf40
+
+// RP背景块: 溢出延时报警
+DATA_BLOCK "overflow"
+{ S7_m_c := 'true' }
+AUTHOR:Goosy
+FAMILY:GooLib
+"TON"
+BEGIN
+    PT := TIME#3M; // 脉冲时长
+END_DATA_BLOCK
+
+// RP背景块: 风扇延时关闭
+DATA_BLOCK "resetFan"
+{ S7_m_c := 'true' }
+AUTHOR:Goosy
+FAMILY:GooLib
+"TOF"
+BEGIN
+    PT := TIME#1H; // 脉冲时长
+END_DATA_BLOCK
+
+// RP背景块: 烘干延时
+DATA_BLOCK "drywork"
+{ S7_m_c := 'true' }
+AUTHOR:Goosy
+FAMILY:GooLib
+"TP"
+BEGIN
+    PT := TIME#10M; // 脉冲时长
+END_DATA_BLOCK
+
+// RP背景块: 涨潮退潮通知
+DATA_BLOCK "tidenotice"
+{ S7_m_c := 'true' }
+AUTHOR:Goosy
+FAMILY:GooLib
+"CP"
+BEGIN
+    PT := TIME#1H; // 脉冲时长
+END_DATA_BLOCK
+
+// RP背景块: 声控灯光
+DATA_BLOCK "on_sound_light"
+{ S7_m_c := 'true' }
+AUTHOR:Goosy
+FAMILY:GooLib
+"DP"
+BEGIN
+    PT := TIME#2M; // 脉冲时长
+    IncludeFallingEdge := false; // 是否包含下降沿
+END_DATA_BLOCK
+
+// RP背景块: 泵状态屏蔽联锁
+DATA_BLOCK "pumpCD"
+{ S7_m_c := 'true' }
+AUTHOR:Goosy
+FAMILY:GooLib
+"DP"
+BEGIN
+    PT := TIME#5M; // 脉冲时长
+    IncludeFallingEdge := true; // 是否包含下降沿
+END_DATA_BLOCK
+
+// 主循环调用
+FUNCTION "RP_Loop" : VOID
+// 主循环
+BEGIN
+// 这里的代码将在 RP_Loop 循环开始时执行
+
+"TON"."overflow"(IN := "overflowsignal"); // 溢出延时报警
+"OFAlarm" := "overflow".Q;
+
+"TOF"."resetFan"(IN := "OFAlarm"); // 风扇延时关闭
+"FanStop" := "resetFan".Q;
+
+"TP"."drywork"(IN := "onfetch"); // 烘干延时
+"dryon" := "drywork".Q;
+
+"CP"."tidenotice"(IN := "tidesignal"); // 涨潮退潮通知
+"turnonsound" := "tidenotice".Q;
+
+"DP"."on_sound_light"(IN := "onsound"); // 声控灯光
+"lighton" := "on_sound_light".Q;
+
+"DP"."pumpCD"(IN := "pump_run"); // 泵状态屏蔽联锁
+
+// 这里的代码将在 RP_Loop 循环结束时执行
+END_FUNCTION

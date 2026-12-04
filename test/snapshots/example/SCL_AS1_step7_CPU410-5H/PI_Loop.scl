@@ -1,0 +1,29 @@
+// 本代码由 S7_SCL_SRC_GEN 自动生成。author: goosy.jo@gmail.com
+// 配置文件: PI.yaml
+// 摘要: 9b2c37c6770810690bb63a62b24b5c8b
+
+// FM350-2专用数据块"PI01_CNT"
+DATA_BLOCK "PI01_CNT" "FM350-2"
+BEGIN
+    MOD_ADR := W#16#3E0; // FM350-2模块地址
+    CH_ADR := DW#16#1F00; // 通道地址，即模块地址乘8
+END_DATA_BLOCK
+
+// FM350-2专用数据块"PI02_CNT"
+DATA_BLOCK "PI02_CNT" "FM350-2"
+BEGIN
+    MOD_ADR := W#16#3F0; // FM350-2模块地址
+    CH_ADR := DW#16#1F80; // 通道地址，即模块地址乘8
+END_DATA_BLOCK
+
+// 主调用
+FUNCTION "PI_Loop" : VOID
+// 这里的代码将在 PI_Loop 循环开始时执行
+
+// 1. FM350-2 模块1
+"PI_Proc"."PI_01"(DB_NO := 31); // DB_NO指向"PI01_CNT"
+// 2. FM350-2 模块2
+"PI_Proc"."PI_02"(DB_NO := 33); // DB_NO指向"PI02_CNT"
+
+// 这里的代码将在 PI_Loop 循环结束时执行
+END_FUNCTION

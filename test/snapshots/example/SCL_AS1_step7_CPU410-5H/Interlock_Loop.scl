@@ -1,0 +1,219 @@
+// 本代码由 S7_SCL_SRC_GEN 自动生成。author: goosy.jo@gmail.com
+// 配置文件: interlock.yaml
+// 摘要: e914d430db52ef367d084b5919534ff7
+
+// 声光报警
+DATA_BLOCK "IL_ESDBTN"
+{ S7_m_c := 'true' }
+AUTHOR:Goosy
+FAMILY:GooLib
+STRUCT
+    enable {S7_m_c := 'true'} : BOOL := TRUE ; // 允许报警或连锁
+    test {S7_m_c := 'true'} : BOOL ; // 
+    reset {S7_m_c := 'true'} : BOOL ; // 
+    output {S7_m_c := 'true'} : BOOL ; // 
+    EBTN {S7_m_c := 'true'} : BOOL ; // 人工报警按钮
+    GIA001 {S7_m_c := 'true'} : BOOL ; // 可燃气报警
+    SL {S7_m_c := 'true'} : BOOL ; // 声光报警DO
+    b_1_fo : BOOL ; // 用于检测b_1上升沿的追随变量
+    b_2_fo : BOOL ; // 用于检测b_2上升沿的追随变量
+    b_3_fo : BOOL ; // 用于检测b_3上升沿的追随变量
+END_STRUCT;
+BEGIN
+END_DATA_BLOCK
+
+// 外输泵房间联锁
+DATA_BLOCK "IL_pump"
+{ S7_m_c := 'true' }
+AUTHOR:Goosy
+FAMILY:GooLib
+STRUCT
+    enable {S7_m_c := 'true'} : BOOL := TRUE ; // 允许报警或连锁
+    output {S7_m_c := 'true'} : BOOL ; // 启动声光报警器输出
+    test {S7_m_c := 'true'} : BOOL ; // 
+    reset {S7_m_c := 'true'} : BOOL ; // 
+    stop {S7_m_c := 'true'} : BOOL ; // 外输泵停止状态
+    temperature {S7_m_c := 'true'} : INT := 10 ; // 温度高
+    lubrication_work {S7_m_c := 'true'} : BOOL ; // 外输泵润滑系统工作状态
+    PowerReady {S7_m_c := 'true'} : BOOL ; // 高压到位
+    b_1_fo : BOOL ; // 用于检测b_1上升沿的追随变量
+    b_2_fo : BOOL ; // 用于检测b_2上升沿的追随变量
+    b_3_fo : BOOL ; // 用于检测b_3上升沿的追随变量
+    b_4_fo : BOOL ; // 用于检测b_4上升沿的追随变量
+    b_5_fo : BOOL ; // 用于检测b_5上升沿的追随变量
+    b_6_fo : BOOL ; // 用于检测b_6上升沿的追随变量
+    b_7_fo : BOOL ; // 用于检测b_7上升沿的追随变量
+    b_10_fo : BOOL ; // 用于检测b_10上升沿的追随变量
+END_STRUCT;
+BEGIN
+END_DATA_BLOCK
+
+// 事件播报
+DATA_BLOCK "IL_sound"
+{ S7_m_c := 'true' }
+AUTHOR:Goosy
+FAMILY:GooLib
+STRUCT
+    enable {S7_m_c := 'true'} : BOOL := FALSE ; // 允许报警或连锁
+    play {S7_m_c := 'true'} : BOOL ; // 广播设备播放
+    stop {S7_m_c := 'true'} : BOOL ; // 广播设备停止
+    WCounter_signal {S7_m_c := 'true'} : BOOL ; // 计件器检测
+    comfirm {S7_m_c := 'true'} : BOOL ; // 人工确认
+    RSTSWT {S7_m_c := 'true'} : BOOL ; // 人工停播旋钮
+    b_1_fo : BOOL ; // 用于检测b_1上升沿的追随变量
+    b_3_fo : BOOL ; // 用于检测b_3上升沿的追随变量
+END_STRUCT;
+BEGIN
+END_DATA_BLOCK
+
+
+FUNCTION "Interlock_Loop" : VOID
+// 联锁保护主循环
+VAR_TEMP
+    reset : BOOL ; // 复位
+    output : BOOL ; // 输出
+END_VAR
+BEGIN
+// 这里的代码将在 Interlock_Loop 循环开始时执行
+
+// ===== DB "IL_ESDBTN": 声光报警
+// 读入
+"IL_ESDBTN".EBTN := "DI02-17";
+"IL_ESDBTN".GIA001 := "DI02-18";
+// 声光报警
+reset := "IL_ESDBTN".reset;
+IF NOT "IL_ESDBTN".enable THEN
+    // 联锁输出默认值
+    "IL_ESDBTN".output := FALSE;
+    "IL_ESDBTN".SL := FALSE;
+ELSIF reset THEN
+    // 复位联锁输出
+    "IL_ESDBTN".output := FALSE;
+    "IL_ESDBTN".SL := FALSE;
+ELSE
+    output := "IL_ESDBTN".test AND NOT "IL_ESDBTN".b_1_fo
+              OR "IL_ESDBTN".EBTN AND NOT "IL_ESDBTN".b_2_fo
+              OR "IL_ESDBTN".GIA001 AND NOT "IL_ESDBTN".b_3_fo;
+    IF output THEN
+        // 置位联锁输出
+        "IL_ESDBTN".output := TRUE;
+        "IL_ESDBTN".SL := TRUE;
+    END_IF;
+END_IF;
+// 输入边沿维护
+"IL_ESDBTN".b_1_fo := "IL_ESDBTN".test;
+"IL_ESDBTN".b_2_fo := "IL_ESDBTN".EBTN;
+"IL_ESDBTN".b_3_fo := "IL_ESDBTN".GIA001;
+// reset 项复位
+"IL_ESDBTN".reset := FALSE;
+// 写出
+"DO04-01" := "IL_ESDBTN".SL;
+
+// ===== DB "IL_pump": 外输泵房间联锁
+// 读入
+"IL_pump".enable := "IL_ESDBTN".enable;
+"IL_pump".stop := NOT "DI02-15";
+"IL_pump".temperature := "pump485".TIT-1201;
+"IL_pump".lubrication_work := "DI02-09";
+"IL_pump".PowerReady := DI02-12;
+// 外输泵房间联锁
+reset := "IL_pump".reset
+         OR "DI02-13"
+         OR Alarm_SL.reset;
+IF NOT "IL_pump".enable THEN
+    // 联锁输出默认值
+    "IL_pump".output := FALSE;
+    "DO04-02" := FALSE;
+    IL_ESDBTN.test := FALSE;
+ELSIF reset THEN
+    // 复位联锁输出
+    "IL_pump".output := FALSE;
+    "DO04-02" := FALSE;
+    IL_ESDBTN.test := FALSE;
+ELSE
+    output := "IL_pump".test AND NOT "IL_pump".b_1_fo
+              OR "DI02-11" AND NOT "IL_pump".b_2_fo
+              OR "DI02-14" AND NOT "IL_pump".b_3_fo
+              OR "PIT-1201".HH_flag AND NOT "IL_pump".b_4_fo
+              OR IL_pump.temperature > 100 AND NOT "IL_pump".b_5_fo
+              OR NOT "IL_pump".lubrication_work AND "IL_pump".b_6_fo
+              OR "DI02-10" AND NOT "IL_pump".b_7_fo
+              OR ("IL_pump".WCS_work XOR MOT0101.run)
+              OR NOT "IL_pump".PowerReady
+              OR (LIT0205A.LL_flag AND LIT0205B.LL_flag) AND NOT "IL_pump".b_10_fo;
+    IF output THEN
+        // 置位联锁输出
+        "IL_pump".output := TRUE;
+        "DO04-02" := TRUE;
+        IL_ESDBTN.test := TRUE;
+    END_IF;
+    IF "IL_pump".stop THEN
+        "DO04-02" := FALSE;
+    END_IF;
+    IF NOT output THEN
+        IL_ESDBTN.test := FALSE;
+    END_IF;
+END_IF;
+// 输入边沿维护
+"IL_pump".b_1_fo := "IL_pump".test;
+"IL_pump".b_2_fo := "DI02-11";
+"IL_pump".b_3_fo := "DI02-14";
+"IL_pump".b_4_fo := "PIT-1201".HH_flag;
+"IL_pump".b_5_fo := IL_pump.temperature > 100;
+"IL_pump".b_6_fo := "IL_pump".lubrication_work;
+"IL_pump".b_7_fo := "DI02-10";
+"IL_pump".b_10_fo := LIT0205A.LL_flag AND LIT0205B.LL_flag;
+// reset 项复位
+"IL_pump".reset := FALSE;
+// 写出
+"DO04-03" := "IL_pump".output;
+"WCS".temperature := "IL_pump".temperature;
+
+// ===== DB "IL_sound": 事件播报
+// 读入
+"IL_sound".WCounter_signal := "DI02-16";
+"IL_sound".comfirm := "DI02-20";
+"IL_sound".RSTSWT := "DI02-19";
+// 广播启动
+IF NOT "IL_sound".enable THEN
+    // 联锁输出默认值
+    "IL_sound".play := FALSE;
+ELSE
+    output := "IL_sound".WCounter_signal AND NOT "IL_sound".b_1_fo
+              OR ("IL_sound".comfirm AND "WCounter".fix);
+    IF output THEN
+        // 置位联锁输出
+        "IL_sound".play := TRUE;
+    END_IF;
+END_IF;
+// 输入边沿维护
+"IL_sound".b_1_fo := "IL_sound".WCounter_signal;
+// 附加输出
+// 记录播报次数
+IF "IL_sound".play AND NOT "WCounter".follower THEN
+    "WCounter".count := "WCounter".count + 1;
+END_IF;
+"WCounter".follower := "IL_sound".play;
+// 广播停止
+IF NOT "IL_sound".enable THEN
+    // 联锁输出默认值
+    "IL_sound".stop := FALSE;
+ELSE
+    output := "IL_sound".RSTSWT AND NOT "IL_sound".b_3_fo;
+    IF output THEN
+        // 置位联锁输出
+        "IL_sound".stop := FALSE;
+    END_IF;
+    IF "IL_sound".comfirm THEN
+        "IL_sound".stop := TRUE;
+    END_IF;
+END_IF;
+// 输入边沿维护
+"IL_sound".b_3_fo := "IL_sound".RSTSWT;
+// reset 项复位
+// 写出
+"DO04-04" := "IL_sound".play;
+"DO04-06" := "IL_sound".stop;
+
+// 这里的代码将在 Interlock_Loop 循环结束时执行
+END_FUNCTION

@@ -1,5 +1,8 @@
 * text=auto eol=lf
 
+# Raw copies of the generated files, with their own encodings and line endings
+test/snapshots/example/** -text -whitespace
+
 # Binary files
 *.png binary
 *.jpg binary

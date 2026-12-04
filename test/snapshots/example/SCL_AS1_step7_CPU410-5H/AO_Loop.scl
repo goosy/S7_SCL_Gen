@@ -1,0 +1,105 @@
+// 本代码由 S7_SCL_SRC_GEN 自动生成。author: goosy.jo@gmail.com
+// 配置文件: AO.yaml
+// 摘要: d6861f70c8206b1201a6f4e6fe87669f
+
+// AO背景块: 1#外输泵频率控制
+DATA_BLOCK "SC-0101"
+AUTHOR : Goosy
+FAMILY : GooLib
+"AO_Proc"
+BEGIN
+    PV := 0.0;
+    mode := 0;
+    zero := 0.0;
+    span := 50.0;
+    overflow_SP := 28000;
+    underflow_SP := -500;
+END_DATA_BLOCK
+
+// AO背景块: 调节阀开度控制
+DATA_BLOCK "FV-0201"
+AUTHOR : Goosy
+FAMILY : GooLib
+"AO_Proc"
+BEGIN
+    PV := 0.0;
+    mode := 0;
+    zero := 0.0;
+    span := 100.0;
+    overflow_SP := 28000;
+    underflow_SP := -500;
+END_DATA_BLOCK
+
+// AO背景块: 反向输出示例
+DATA_BLOCK "PV-0301"
+AUTHOR : Goosy
+FAMILY : GooLib
+"AO_Proc"
+BEGIN
+    PV := 50.0;
+    mode := 0;
+    zero := 100.0;
+    span := 0.0;
+    overflow_SP := 24883;
+    underflow_SP := 2765;
+END_DATA_BLOCK
+
+// AO背景块: 仅由HMI操作
+DATA_BLOCK "SC-0401"
+AUTHOR : Goosy
+FAMILY : GooLib
+"AO_Proc"
+BEGIN
+    PV := 0.0;
+    mode := 0;
+    zero := 0.0;
+    span := 100.0;
+    overflow_SP := 28000;
+    underflow_SP := -500;
+END_DATA_BLOCK
+
+// AO背景块: 双极性输出示例
+DATA_BLOCK "SV-0501"
+AUTHOR : Goosy
+FAMILY : GooLib
+"AO_Proc"
+BEGIN
+    PV := 0.0;
+    mode := 4;
+    zero := -100.0;
+    span := 100.0;
+    overflow_SP := 29030;
+    underflow_SP := -29030;
+END_DATA_BLOCK
+
+
+// 主循环调用
+FUNCTION "AO_Loop" : VOID
+BEGIN
+// 这里的代码将在 AO_Loop 循环开始时执行
+
+// 1#外输泵频率控制
+IF NOT "Pump1".remote THEN // 就地时频率跟随
+  "SC-0101".PV := "SIT-0101".PV;
+END_IF;
+"AO_Proc"."SC-0101"();
+"AO01-01" := "SC-0101".AO;
+
+// 调节阀开度控制
+"FV-0201".PV := "PID-0201".LMN;
+"AO_Proc"."FV-0201"();
+"AO01-02" := "FV-0201".AO;
+
+// 反向输出示例
+"AO_Proc"."PV-0301"();
+"AO01-03" := "PV-0301".AO;
+
+// 仅由HMI操作
+"AO_Proc"."SC-0401"();
+
+// 双极性输出示例
+"AO_Proc"."SV-0501"();
+"AO01-05" := "SV-0501".AO;
+
+// 这里的代码将在 AO_Loop 循环结束时执行
+END_FUNCTION

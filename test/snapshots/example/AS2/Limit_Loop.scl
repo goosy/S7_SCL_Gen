@@ -1,0 +1,69 @@
+﻿// 本代码由 S7_SCL_SRC_GEN 自动生成。author: goosy.jo@gmail.com
+// 配置文件: limit.yaml
+// 摘要: 666097fe30732c121571b9e65d2edd30
+
+// Limit_Proc 背景块：1#储罐液位
+DATA_BLOCK "LIT001"
+{ S7_Optimized_Access := 'FALSE' }
+AUTHOR : Goosy
+FAMILY : GooLib
+"Limit_Proc"
+BEGIN
+    enable_HH := TRUE;
+    enable_H := TRUE;
+    enable_L := FALSE;
+    enable_LL := TRUE;
+    zero := 0.0;
+    span := 14.0;
+    HH_limit := 12.5;
+    H_limit := 12.0;
+    LL_limit := 3.0;
+    dead_zone := 0.2;
+    FT_time := L#10000;
+END_DATA_BLOCK
+
+// Limit_Proc 背景块：泵进口温度
+DATA_BLOCK "TIT0102"
+{ S7_Optimized_Access := 'FALSE' }
+AUTHOR : Goosy
+FAMILY : GooLib
+"Limit_Proc"
+BEGIN
+    enable_HH := FALSE;
+    enable_H := FALSE;
+    enable_L := FALSE;
+    enable_LL := FALSE;
+    zero := 0.0;
+    span := 100.0;
+    LL_limit := 0.2;
+END_DATA_BLOCK
+
+// Limit_Proc 背景块：保留
+DATA_BLOCK "reserve"
+{ S7_Optimized_Access := 'FALSE' }
+AUTHOR : Goosy
+FAMILY : GooLib
+"Limit_Proc"
+BEGIN
+    enable_HH := FALSE;
+    enable_H := FALSE;
+    enable_L := FALSE;
+    enable_LL := FALSE;
+    zero := 0.0;
+    span := 100.0;
+END_DATA_BLOCK
+
+
+// 主循环调用
+FUNCTION "Limit_Loop" : VOID
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+BEGIN
+// 这里的代码将在 Limit_Loop 循环开始时执行
+
+"LIT001"(PV := "tank485".TIT0102, invalid := "tank485".invalid); // 1#储罐液位
+"TIT0102"(PV := "TIT0102_R", enable_HH := "pump485".run_state); // 泵进口温度
+"reserve"(); // 保留
+
+// 这里的代码将在 Limit_Loop 循环结束时执行
+END_FUNCTION

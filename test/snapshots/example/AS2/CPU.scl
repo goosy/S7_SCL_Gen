@@ -1,0 +1,19 @@
+﻿// 本代码由 S7_SCL_SRC_GEN 自动生成。author: goosy.jo@gmail.com
+// 配置文件: CPU.yml
+// 摘要: b5504ee94c92abe946cecafaf7c7e741
+
+DATA_BLOCK "PE0201"
+{ S7_Optimized_Access := 'FALSE' }
+AUTHOR:Goosy
+FAMILY:GooLib
+STRUCT
+  U_VFD {S7_m_c := 'true'}: INT ;       // 506 变频器电压
+  I_VFD {S7_m_c := 'true'}: INT ;       // 507 变频器电流
+  Ua {S7_m_c := 'true'}: INT ;          // 511 AA_电压
+  Ub {S7_m_c := 'true'}: INT ;          // 512 BB_电压
+  Uc {S7_m_c := 'true'}: INT ;          // 513 CC_电压
+  error {S7_m_c := 'true'}: INT ;       // 515 故障代码
+END_STRUCT;
+BEGIN
+END_DATA_BLOCK
+

@@ -1,0 +1,107 @@
+﻿// 本代码由 S7_SCL_SRC_GEN 自动生成。author: goosy.jo@gmail.com
+// 配置文件: valve.yaml
+// 摘要: b52d1a4559ec30f6b5aa2dcae319edc7
+
+// valve 背景块: A阀门 2DO回路，开与关都是得电动作、失电停止
+DATA_BLOCK "MGV-1201A"
+{ S7_Optimized_Access := 'FALSE' }
+AUTHOR : Goosy
+FAMILY : GooLib
+"Valve_Proc"
+BEGIN
+    AI := W#16#8000;
+    FT_zone := 0.8;
+    action_time := L#10000;
+    signal_time := L#1000;
+END_DATA_BLOCK
+
+// valve 背景块: B阀门 3DO回路，开与关信号会执行机构自保持，故必须有停止信号
+DATA_BLOCK "MGV-1201B"
+{ S7_Optimized_Access := 'FALSE' }
+AUTHOR : Goosy
+FAMILY : GooLib
+"Valve_Proc"
+BEGIN
+    AI := W#16#8000;
+END_DATA_BLOCK
+
+// valve 背景块: C阀门 1DO回路
+DATA_BLOCK "MGV-1201C"
+{ S7_Optimized_Access := 'FALSE' }
+AUTHOR : Goosy
+FAMILY : GooLib
+"Valve_Proc"
+BEGIN
+    AI := W#16#8000;
+    remote := TRUE;
+END_DATA_BLOCK
+
+// valve 背景块: D阀门 最简用例
+DATA_BLOCK "MGV-1201D"
+{ S7_Optimized_Access := 'FALSE' }
+AUTHOR : Goosy
+FAMILY : GooLib
+"Valve_Proc"
+BEGIN
+    AI := W#16#8000;
+    remote := TRUE;
+END_DATA_BLOCK
+
+
+// 主循环调用
+FUNCTION "Valve_Loop" : VOID
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+VAR CONSTANT
+    S7_ZERO : Int := 0;
+    S7_SPAN : Int := 27648;
+    S7_AI_MIN : Int := -32768;
+    S7_AI_MIN_WORD : Word := WORD#16#8000;
+    S7_AI_MAX : Int := 32767;
+    S7_AI_MAX_WORD : Word := WORD#16#7FFF;
+    STOP_STATUS : Word := WORD#16#0000;
+    CLOSE_STATUS : Word := WORD#16#0001;
+    OPEN_STATUS : Word := WORD#16#0002;
+    STOPPING_STATUS : Word := WORD#16#0004;
+    CLOSING_STATUS : Word := WORD#16#0008;
+    OPENNING_STATUS : Word := WORD#16#0010;
+    POSITION_STATUS : Word := WORD#16#0020;
+END_VAR
+BEGIN
+// 这里的代码将在 Valve_Loop 循环开始时执行
+
+// A阀门 2DO回路，开与关都是得电动作、失电停止
+"MGV-1201A"(
+    AI := "AI11-01",
+    CP := "DI01-01",
+    OP := "DI01-02",
+    error := "DI01-03",
+    remote := "DI01-04",
+    close_action => "DO01-01",
+    open_action => "DO01-02");
+
+// B阀门 3DO回路，开与关信号会执行机构自保持，故必须有停止信号
+"MGV-1201B"(
+    AI := #S7_AI_MIN_WORD,
+    CP := "DI01-05",
+    OP := "DI01-06",
+    error := "DI01-07" and "DI01-08",
+    remote := true,
+    close_action => "DO02-01",
+    open_action => "DO02-02",
+    stop_action => "DO02-03");
+
+// C阀门 1DO回路
+"MGV-1201C"(
+    AI := "AI11-02",
+    CP := "DI02-01",
+    OP := "DI02-02",
+    control_action => "DO02-04");
+
+// D阀门 最简用例
+"MGV-1201D"(
+    AI := #S7_AI_MIN_WORD,
+    close_action => "DO01-03");
+
+// 这里的代码将在 Valve_Loop 循环结束时执行
+END_FUNCTION

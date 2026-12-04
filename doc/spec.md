@@ -59,6 +59,8 @@ Out of scope:
 | [design-rules-engine.md](design-rules-engine.md) | The post-processing rules engine: pattern matching and actions |
 | [design-converters.md](design-converters.md) | The converter plugin interface, the template engine convention, and per-feature implementation notes |
 | `design-converter-<feature>.md` | Detailed implementation of a single feature converter (provided as needed, linked from the matching entry in design-converters) |
+| [design-testing.md](design-testing.md) | How the tests are organized, and the snapshot test of `example/` |
+| [process-testing.md](process-testing.md) | The regression check to do after a change |
 
 Requirements and behavior belong in `spec*.md`; internal mechanics and
 algorithms belong in `design*.md` (see `d:/codes/AGENTS.md`). Code generation
@@ -89,11 +91,10 @@ point, resolve the ambiguity with the maintainer before writing code.
   regenerates `src/converter.js` and `src/symbols_buildin.yaml` from the
   contents of `src/converters/`. See
   [design-pipeline.md §5](design-pipeline.md#5-build-time-self-generation).
-- **Tests**: `node --test` runs everything under `test/` (`node:test`,
-  `node:assert/strict`). Tests convert the `example/` GCL folder and compare
-  against fixtures / check the emitted task list — `example/` is both the
-  documentation sample and a regression fixture, so its config files and
-  expected outputs must stay in sync with the converters.
+- **Tests**: `node --test`. `example/` is both the documentation sample and a
+  regression fixture; all of its output must be covered by a regression test.
+  See [design-testing.md](design-testing.md) and
+  [process-testing.md](process-testing.md).
 
 ## 5. External dependencies
 
