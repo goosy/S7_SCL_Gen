@@ -40,8 +40,7 @@
    第 2 遍读取 `CPU.device` 作为连接 `device` 的缺省值。
 3. **`list`**：每个条目成为一个 `FN` 对象：
    - `comment`：`STRING`，默认空串。
-   - `block` 为必填项，缺失时 `elog('<CPU>-CPU: 转换配置项必须有block!')`；
-     以 `make_s7_expression(block, { disallow_s7express: true })` 解析，
+   - `block` 为必填项；以 `make_s7_expression(block, { disallow_s7express: true })` 解析，
      不强制类型。
    - `title`：`STRING` 或 `undefined`；`code`：`STRING`，默认空串。
 

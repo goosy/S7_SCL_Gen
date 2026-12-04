@@ -32,16 +32,16 @@ DB），其下有一组轮询。全部模块的轮询表与生成器自建的发
   DB 类型为 `CP341_Poll`；`CP340` 置 `options.has_CP340`，类型为
   `CP340_Poll`；其它值
   `elog('<CPU>:SC:module<comment> 的类型 "<model>" 不支持')`。
-- 模块地址：`module` 与 `module_addr`（`PINT`）至少有一个（`assert`）。
+- 模块地址：`module` 与 `module_addr`（`PINT`）至少有一个。
   未给 `module` 时以 `[CP<index+1>_addr, IW<module_addr>]` 新建符号；
   两种情况都以 `force: { type: 'WORD' }`、默认注释
   `HW module address` 解析，不允许 S7 表达式。
-- `DB` 为必填项（`assert`）：`make_s7_expression`，
+- `DB` 为必填项：`make_s7_expression`，
   `disallow_s7express: true`，`force: { type: <上面的类型> }`。DB 名称
   同时用作 `SC_polls_DB` 中该模块轮询数组的成员名，因此 `build_list` 检查它
   是合法标识符。名称是否重复由流水线检查（见
   [design-pipeline.zh-cn.md §3](design-pipeline.zh-cn.md#3-两遍处理)）。
-- `polls` 须为序列（`assert`），每项见 §2.2。
+- `polls` 为必填项，须为序列（`assert`），每项见 §2.2。
 
 ### 2.2 轮询
 

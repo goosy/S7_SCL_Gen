@@ -206,12 +206,12 @@ suite('SC module keys', () => {
 
     test('module or module_addr is required', async () => {
         const yaml = make_yaml([{ polls: [MODBUS] }]).replace('  module_addr: 288\n', '');
-        await rejects(gen_data({ yaml }), /未提供 module 或 module_addr/);
+        await rejects(gen_data({ yaml }), /缺少必填配置项 "module" 或 "module_addr"/);
     });
 
     test('DB is required', async () => {
         const yaml = make_yaml([{ polls: [MODBUS] }]).replace('- DB: [sc_0, DB11]\n  module_addr', '- module_addr');
-        await rejects(gen_data({ yaml }), /没有正确定义背景块/);
+        await rejects(gen_data({ yaml }), /缺少必填配置项 "DB"/);
     });
 
     test('module DB names must be unique', async () => {

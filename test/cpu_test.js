@@ -92,7 +92,7 @@ suite('CPU checks', () => {
     });
 
     test('a block is required and must be an OB or FC', async () => {
-        await rejects(render("list:\n- {code: ''}"), /转换配置项必须有block/);
+        await rejects(render("list:\n- {code: ''}"), /缺少必填配置项 "block"/);
         await rejects(render("symbols:\n- [Data, DB10]\nlist:\n- {block: Data, code: ''}"), /block必须是一个 OB 或 FC 符号/);
     });
 });

@@ -24,14 +24,14 @@ its position in `list`:
   also sets `options.has_FM3502 = true`, and the instance DB type is
   `NAME`), otherwise
   `elog('<CPU>: PI: module<comment> 的类型 "<model>" 不支持')`.
-- `DB` is required (`assert`):
+- `DB` is required:
   `make_s7_expression(DB, { disallow_s7express: true, force: { type: NAME } })`.
 - Module address: at least one of `module` and `module_addr` (`PINT`)
-  (`assert`). Without `module`, a new symbol
+  is required. Without `module`, a new symbol
   `[PI<index+1>_addr, IW<module_addr>]` is created; either way it resolves
   with `force: { type: 'WORD' }`, default comment `HW module address`, no
   S7 expressions.
-- `count_DB` is required (`assert`): `make_s7_expression` with
+- `count_DB` is required: `make_s7_expression` with
   `force: { type: FM3502_CNT_NAME }`, i.e. a shared DB based on the UDT
   `FM350-2`.
 

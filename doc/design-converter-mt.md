@@ -30,7 +30,7 @@ Each YAML item becomes a `conn` object:
 
 - `ID`: `PINT` or `undefined`; `name`: `STRING` or `undefined` (used only
   in error messages); `comment`: `STRING`, default empty.
-- `DB` is required (`assert`):
+- `DB` is required:
   `make_s7_expression(DB, { disallow_s7express: true, force: { type: NAME } })`.
   The DB name is also the member name of this connection's poll array in
   `MT_polls_DB`, so `build_list` checks that it is a valid identifier
@@ -49,7 +49,7 @@ Each YAML item becomes a `conn` object:
 - `$interval_time`: `TIME` or `undefined`; `interval_time`:
   `make_s7_expression` with `force: { type: 'DINT' }`, S7 expressions
   allowed.
-- `polls` must be a sequence (`assert`); each item is described in §2.2.
+- `polls` is required and must be a sequence (`assert`); each item is described in §2.2.
 
 ### 2.2 Polls
 

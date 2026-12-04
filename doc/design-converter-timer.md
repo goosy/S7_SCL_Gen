@@ -21,8 +21,7 @@ Follows the per-item skeleton of
 each YAML item becomes a `timer` object:
 
 - `comment`: `STRING`, default empty.
-- `DB` is required: when missing, `elog('timer转换必须有DB块!')` stops the
-  conversion.
+- `DB` is required:
   `make_s7_expression(DB, { disallow_s7express: true, force: { type: NAME } })`.
 - `enable`, `reset`: `make_s7_expression` with `force: { type: 'BOOL' }`,
   S7 expressions allowed (described as `timer <comment>`); `undefined`

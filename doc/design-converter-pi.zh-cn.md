@@ -22,13 +22,13 @@
 - `model`：`STRING`，默认 `FM350-2`；只接受 `FM350-2`（同时置
   `options.has_FM3502 = true`，背景 DB 类型取 `NAME`），否则
   `elog('<CPU>: PI: module<comment> 的类型 "<model>" 不支持')`。
-- `DB` 为必填项（`assert`）：
+- `DB` 为必填项：
   `make_s7_expression(DB, { disallow_s7express: true, force: { type: NAME } })`。
-- 模块地址：`module` 与 `module_addr`（`PINT`）至少有一个（`assert`）。
+- 模块地址：`module` 与 `module_addr`（`PINT`）至少有一个。
   未给 `module` 时以 `[PI<index+1>_addr, IW<module_addr>]` 新建符号；
   两种情况都以 `force: { type: 'WORD' }`、默认注释 `HW module address`
   解析，不允许 S7 表达式。
-- `count_DB` 为必填项（`assert`）：`make_s7_expression`，
+- `count_DB` 为必填项：`make_s7_expression`，
   `force: { type: FM3502_CNT_NAME }`，即一个基于 UDT `FM350-2` 的共享 DB。
 
 ## 3. `build_list`

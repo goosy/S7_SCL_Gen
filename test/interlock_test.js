@@ -261,6 +261,13 @@ symbols:
   groups:
   - input: ['"X".a']
   - output: ['"X".o']`);
+        match(message, /缺少必填配置项 "input"/);
+    });
+
+    test('input must not be empty', async () => {
+        const message = await convert_error(`
+- DB: [IL_a, DB10]
+  input: []`);
         match(message, /input_list必须有1项以上/);
     });
 });
@@ -361,7 +368,7 @@ suite('interlock input and output checks', () => {
         const message = await convert_error(`
 - DB: [IL_a, DB10]
   input: [{trigger: on}]`);
-        match(message, /input 对象必须有 value 或 and 属性/);
+        match(message, /缺少必填配置项 "and" 或 "value"/);
     });
 
     test('and items must be values', async () => {
@@ -376,7 +383,7 @@ suite('interlock input and output checks', () => {
 - DB: [IL_a, DB10]
   input: ['"X".a']
   output: [{inversion: true}]`);
-        match(message, /output 对象必须有 value 属性/);
+        match(message, /缺少必填配置项 "value"/);
     });
 
     test('inputs in an output reset is replaced, even in parentheses', async () => {

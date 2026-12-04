@@ -391,9 +391,9 @@ b_<n>_fo      BOOL                    边沿追随变量，每个边沿类输入
 
 | 报错 / 现象 | 原因 |
 |---|---|
-| `interlock转换必须有DB块!` | list 项缺少 `DB` |
+| `缺少必填配置项 "DB"` | list 项缺少 `DB` |
 | 警告"配置文件中以下符号用户定义的类型有误" | DB 符号定义了类型（如某个 FB），联锁 DB 必须是全局 DB，转换器已按全局 DB 处理 |
-| `interlock的input_list必须有1项以上!` | `input` 缺失或为空（`groups` 的每一组也需要） |
+| `缺少必填配置项 "input"` / `interlock的input_list必须有1项以上!` | `input` 缺失 / 为空（`groups` 的每一组也需要） |
 | `interlock 的 DB "xxx" 重复！` | 同一个 DB 出现在多个 list 项中，应改用 `groups` |
 | `… 有 groups 时，不能在 DB 层设置 …` | 写了 `groups`，又在 DB 层写了 `input`/`reset`/`output`/`extra_code` |
 | `interlock 的 groups 必须是至少有1项的数组!` / `interlock 的 groups 项必须是对象!` | `groups` 为空或格式错误 |
@@ -402,9 +402,9 @@ b_<n>_fo      BOOL                    边沿追随变量，每个边沿类输入
 | `… 中不能使用 enable!` | 在 input、reset 或 output 中写了 `enable` |
 | `… 类型为 INT，不能用作布尔值!` | 在 input、reset 或 output 中引用了非 `BOOL` 的 data 项 |
 | `… trigger:xxx 无效 …` | `trigger` 不是 5 种触发类型之一 |
-| `… input 对象必须有 value 或 and 属性 …` | input 对象缺少 `value`/`and`，或 `value` 写成了对象 |
+| `缺少必填配置项 "and" 或 "value"` / `… input 对象的 value 必须是 …` | input 对象缺少 `value`/`and` / `value` 写成了对象 |
 | `… and 列表的每一项 …` | `and` 中的项写成了对象 |
-| `… output 对象必须有 value 属性 …` | output 对象缺少 `value`，或 `value` 写成了对象 |
+| `缺少必填配置项 "value"` / `… output 对象的 value 必须是 …` | output 对象缺少 `value` / `value` 写成了对象 |
 | `… 组级 reset 中不能使用 inputs …` | 组级 `reset` 中写了 `inputs` |
 | `… enable 必须是可赋值的地址 …` | `enable` 写成了字面量或表达式，设初值请用 `$enable` |
 | `… data 项 xxx 的 $value 无效 …` | `$value` 与 data 的 `type` 不符或超出范围 |

@@ -200,8 +200,8 @@ list:
 
 | 报错 | 原因 |
 |---|---|
-| `SC 第n个 module 没有正确定义背景块!` | 缺少 `DB` |
-| `SC:module(...) 未提供 module 或 module_addr!` | 两者都没有 |
+| `缺少必填配置项 "DB"` | 缺少 `DB` |
+| `缺少必填配置项 "module" 或 "module_addr"` | 两者都没有 |
 | `SC:module(...) 模块地址有误!` | `module` 不是有效的模块地址 |
 | `SC:module... 的类型 "..." 不支持` | `model` 不是 `CP340`/`CP341` |
 | `DB name "..." is a invalid identifier!` | 模块 DB 名称不是合法标识符 |

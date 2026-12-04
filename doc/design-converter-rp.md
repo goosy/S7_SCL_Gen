@@ -38,7 +38,7 @@ each YAML item becomes an `RP` object:
   | `changePulse` | `CP` | — |
   | `changeDPulse` | `DP` | `true` |
 
-- `DB` is required: when missing, `elog('RP转换必须有DB块!')`.
+- `DB` is required:
   `make_s7_expression(DB, { disallow_s7express: true, force: { type: RP.FB } })`:
   the instance DB type is `RP.FB` per item, not a fixed `NAME`.
 - `input` is required; `output` remains optional. Both are resolved by

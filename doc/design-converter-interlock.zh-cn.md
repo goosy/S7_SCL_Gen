@@ -55,7 +55,7 @@ DB 重名检查，对每个 `list` 项调用 `parse_DB(document, node, DB_names)
 
 ### 3.1 DB
 
-- `DB` 缺失时 `elog('interlock转换必须有DB块!')`。
+- `DB` 为必填项。
 - `get_DB_name(document, DB)`：`DB` 为数组/序列（符号定义）时先
   `add_symbol` 取得名称，否则取字符串值；不是字符串时 `elog`。
 - 名称已在 `DB_names` 中时 `elog`（`interlock 的 DB "…" 重复！…`），提示
@@ -147,17 +147,17 @@ DB 重名检查，对每个 `list` 项调用 `parse_DB(document, node, DB_names)
 
 ### 3.6 `input`
 
-`input` 必须是至少 1 项的序列，否则 `elog`（每个 group 都必须有自己的
-`input`）。每项：
+`input` 为必填项（每个 group 都必须有自己的 `input`），必须是至少 1 项的
+序列，否则 `elog`。每项：
 
 - 简写：`parse_IL_expression(item, { trigger_type: 'rising' })`。
 - 映射：`trigger`（转小写，默认 `rising`，不在
   `TRIGGER_TYPES = ['rising', 'falling', 'change', 'on', 'off']` 中时 `elog`）、
-  `comment`，以及 `and` 或 `value` 二选一：
+  `comment`，以及必填的 `and` 或 `value`（二选一）：
   - `and` 必须是序列，每项经 `parse_IL_expression` 解析，结果为空（映射、
     空值）时 `elog`，最终为 `{ items, trigger_type, comment }`；
   - 否则 `parse_IL_expression(value, { trigger_type, comment })`，结果为空
-    （缺少 `value`，或 `value` 是映射）时 `elog`。
+    （`value` 是映射）时 `elog`。
   - 映射中的 `name` 不被读取。
 - 每个 input 对象（包括命中 data 的引用对象，它是新对象而非 data 字段本身）
   都 `fields.push(input)`，因而被自动命名为 `b_<n>`（见 §4）。
@@ -186,7 +186,7 @@ DB 重名检查，对每个 `list` 项调用 `parse_DB(document, node, DB_names)
 `output` 必须是序列。每项：
 
 - 简写：`parse_IL_expression(item)`。
-- 映射：`comment`、`value`（`parse_IL_expression`，结果为空时 `elog`）、
+- 映射：`comment`、`value`（必填，`parse_IL_expression`，结果为空时 `elog`）、
   `reset`（`conv_rest(reset, true)`）。
 - `inversion`：`BOOL`，默认 `false`；`default`：可选 `BOOL`。
 - 派生三个字面量：`setvalue = inversion ? 'FALSE' : 'TRUE'`，

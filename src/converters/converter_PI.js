@@ -54,8 +54,7 @@ export function initialize_list(area) {
             elog(new SyntaxError(`${CPU.name}: PI: module${comment} 的类型 "${module.model}" 不支持`));
         })(module.model.value);
 
-        const DB = node.get('DB');
-        assert(DB, new SyntaxError(`${CPU.name}:PI 第${index + 1}个 module 没有正确定义背景块!`));
+        ensure_config(document, node, 'DB');
         make_s7_expression(
             node.get('DB', true),
             {
@@ -68,9 +67,9 @@ export function initialize_list(area) {
             module.DB = symbol;
         });
 
+        ensure_config(document, node, ['module', 'module_addr']);
         let module_symbol = node.get('module');
         const module_addr = ensure_config(document, node, 'module_addr', PINT, undefined);
-        assert(module_symbol || module_addr, new SyntaxError(`${CPU.name}:PI 第${index + 1}个 module 未提供 module 或 module_addr!`));
         module_symbol ??= [`PI${index + 1}_addr`, `IW${module_addr.value}`];
         make_s7_expression(
             node.get('module') == null ? module_symbol : node.get('module', true),
@@ -84,8 +83,7 @@ export function initialize_list(area) {
             module.module = symbol;
         });
 
-        const count_DB = node.get('count_DB');
-        assert(count_DB, new SyntaxError(`${CPU.name}:PI 第${index + 1}个 module 没有正确定义专用数据块!`));
+        ensure_config(document, node, 'count_DB');
         make_s7_expression(
             node.get('count_DB', true),
             {

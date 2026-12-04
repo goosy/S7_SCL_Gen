@@ -37,17 +37,17 @@ Each YAML item becomes a `module` object; `index` is its position in
   `options.has_CP340` and the type `CP340_Poll`; any other value raises
   `elog('<CPU>:SC:module<comment> 的类型 "<model>" 不支持')`.
 - Module address: at least one of `module` and `module_addr` (`PINT`)
-  (`assert`). Without `module`, a new symbol
+  is required. Without `module`, a new symbol
   `[CP<index+1>_addr, IW<module_addr>]` is created; either way it
   resolves with `force: { type: 'WORD' }`, default comment
   `HW module address`, no S7 expressions.
-- `DB` is required (`assert`): `make_s7_expression` with
+- `DB` is required: `make_s7_expression` with
   `disallow_s7express: true` and `force: { type: <the type above> }`. The
   DB name is also the member name of this module's poll array in
   `SC_polls_DB`, so `build_list` checks that it is a valid identifier. Its
   uniqueness is checked by the pipeline (see
   [design-pipeline.md §3](design-pipeline.md#3-two-pass-processing)).
-- `polls` must be a sequence (`assert`); each item is described in §2.2.
+- `polls` is required and must be a sequence (`assert`); each item is described in §2.2.
 
 ### 2.2 Polls
 

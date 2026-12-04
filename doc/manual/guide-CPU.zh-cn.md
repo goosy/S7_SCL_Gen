@@ -150,7 +150,7 @@ list:
 | 报错 / 现象 | 原因 |
 |---|---|
 | `符号 Clock_Byte 的地址 "..." 无效！` | `Clock_Byte` 的地址不是 `MB<n>` 形式 |
-| `转换配置项必须有block!` | list 项缺少 `block` |
+| `缺少必填配置项 "block"` | list 项缺少 `block` |
 | `转换配置项block必须是一个 OB 或 FC 符号!` | `block` 指向了 DB/FB 等 |
 | 某个 feature 被跳过并提示平台不支持 | 该 feature 不支持当前 `platform`，见第 2 节 |
 | `配置 xxx-yyy 重复存在!` 并中止转换 | 同一 CPU 下同一 feature 有多个文档 |

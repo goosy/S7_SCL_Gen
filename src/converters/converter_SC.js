@@ -66,9 +66,9 @@ export function initialize_list(area) {
             elog(new SyntaxError(`${CPU.name}:SC:module${comment} 的类型 "${module.model}" 不支持`));
         })(module.model.value);
 
+        ensure_config(document, node, ['module', 'module_addr']);
         let module_symbol = node.get('module');
         const module_addr = ensure_config(document, node, 'module_addr', PINT, undefined);
-        assert(module_symbol || module_addr, new SyntaxError(`${CPU.name}:SC:module(${comment}) 未提供 module 或 module_addr!`));
         module_symbol ??= [`CP${index + 1}_addr`, `IW${module_addr.value}`];
         make_s7_expression(
             node.get('module') == null ? module_symbol : node.get('module', true),
@@ -82,8 +82,7 @@ export function initialize_list(area) {
             module.module = symbol;
         });
 
-        const DB = node.get('DB');
-        assert(DB, new SyntaxError(`${CPU.name}:SC 第${index + 1}个 module 没有正确定义背景块!`));
+        ensure_config(document, node, 'DB');
         make_s7_expression(
             node.get('DB', true),
             {
@@ -96,7 +95,7 @@ export function initialize_list(area) {
             module.DB = symbol;
         });
 
-        const polls = node.get('polls');
+        const polls = ensure_config(document, node, 'polls');
         assert(isSeq(polls), SyntaxError(`配置项"polls"必须为数组且个数大于0!`));
         module.polls = polls.items.map(item => {
             const poll = {

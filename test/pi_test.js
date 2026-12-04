@@ -94,14 +94,14 @@ suite('PI checks', () => {
     });
 
     test('module or module_addr is required', async () => {
-        await rejects(render(['']), /未提供 module 或 module_addr/);
+        await rejects(render(['']), /缺少必填配置项 "module" 或 "module_addr"/);
     });
 
     test('DB and count_DB are required', async () => {
         const no_db = make_yaml(['module_addr: 512']).replace(/DB: \[pi_0, DB11\], /, '');
-        await rejects(gen_data({ yaml: no_db }), /没有正确定义背景块/);
+        await rejects(gen_data({ yaml: no_db }), /缺少必填配置项 "DB"/);
         const no_count = make_yaml(['module_addr: 512']).replace(/count_DB: \[cnt_0, DB21\], /, '');
-        await rejects(gen_data({ yaml: no_count }), /没有正确定义专用数据块/);
+        await rejects(gen_data({ yaml: no_count }), /缺少必填配置项 "count_DB"/);
     });
 });
 

@@ -90,8 +90,7 @@ function get_DB_name(document, name_raw) {
  * @returns {DB}
  */
 function parse_DB(document, node, DB_names) {
-    const _DB = node.get('DB');
-    if (!_DB) elog(new SyntaxError("interlock转换必须有DB块!"));
+    const _DB = ensure_config(document, node, 'DB');
     const DB_name = get_DB_name(document, _DB);
     if (DB_names.has(DB_name)) elog(new SyntaxError(`interlock 的 DB "${DB_name}" 重复！多组联锁共用一个 DB 时，请用 groups 写在同一个 list 项中`));
     DB_names.add(DB_name);
@@ -230,8 +229,8 @@ function parse_DB(document, node, DB_names) {
             comment
         };
 
-        const input_node = group_node.get('input');
-        if (!input_node || !isSeq(input_node) || input_node.items.length < 1) {
+        const input_node = ensure_config(document, group_node, 'input');
+        if (!isSeq(input_node) || input_node.items.length < 1) {
             elog(new SyntaxError("interlock的input_list必须有1项以上!")); // Cannot be empty
         }
         interlock.input_list = input_node.items.map((item) => {
@@ -248,6 +247,7 @@ function parse_DB(document, node, DB_names) {
                     elog(new SyntaxError(`interlock DB:${DB_name} 的 input 项 trigger:${trigger_type} 无效，只能是 ${TRIGGER_TYPES.join('、')}!`));
                 }
                 const comment = ensure_config(document, item, 'comment', STRING, '').value;
+                ensure_config(document, item, ['and', 'value']);
                 const and = item.get('and');
                 const value = item.get('value');
                 if (and) {
@@ -265,7 +265,7 @@ function parse_DB(document, node, DB_names) {
                         s7_expr_desc: `interlock DB:${DB_name} input.value`,
                         trigger_type, comment,
                     });
-                    if (!input) elog(new SyntaxError(`interlock DB:${DB_name} 的 input 对象必须有 value 或 and 属性，value 必须是data项名称、S7符号或SCL表达式!`));
+                    if (!input) elog(new SyntaxError(`interlock DB:${DB_name} 的 input 对象的 value 必须是data项名称、S7符号或SCL表达式!`));
                 }
             }
             fields.push(input);
@@ -289,12 +289,12 @@ function parse_DB(document, node, DB_names) {
                     elog(new SyntaxError('interlock 的 output 项必须是output对象、data项名称、S7符号或SCL表达式!'));
                 }
                 const comment = ensure_config(document, item, 'comment', STRING, '').value;
-                const value = item.get('value');
+                const value = ensure_config(document, item, 'value');
                 output = parse_IL_expression(value, {
                     s7_expr_desc: `interlock DB:${DB_name} output.value`,
                     comment,
                 });
-                if (!output) elog(new SyntaxError(`interlock DB:${DB_name} 的 output 对象必须有 value 属性，且必须是data项名称、S7符号或SCL表达式!`));
+                if (!output) elog(new SyntaxError(`interlock DB:${DB_name} 的 output 对象的 value 必须是data项名称、S7符号或SCL表达式!`));
                 const reset = item.get('reset');
                 if (reset) output.reset = conv_rest(reset, true);
             }

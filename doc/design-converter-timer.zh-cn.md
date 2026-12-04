@@ -19,7 +19,7 @@
 的逐条目骨架，每个 YAML 条目成为一个 `timer` 对象：
 
 - `comment`：`STRING`，默认空串。
-- `DB` 为必填项：缺失时 `elog('timer转换必须有DB块!')`，转换停止。
+- `DB` 为必填项：
   `make_s7_expression(DB, { disallow_s7express: true, force: { type: NAME } })`。
 - `enable`、`reset`：`make_s7_expression`，`force: { type: 'BOOL' }`，
   允许 S7 表达式（描述为 `timer <comment>`）；未配置时为 `undefined`。

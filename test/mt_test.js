@@ -270,7 +270,7 @@ suite('MT connection keys', () => {
 
     test('DB is required', async () => {
         const yaml = make_yaml(null, ['']).replace('DB: [conn_0, DB11], ', '');
-        await rejects(gen_data({ yaml }), /没有正确定义DB/);
+        await rejects(gen_data({ yaml }), /缺少必填配置项 "DB"/);
     });
 
     test('connection DB names must be unique', async () => {

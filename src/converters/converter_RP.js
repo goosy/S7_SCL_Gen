@@ -41,8 +41,7 @@ export function initialize_list(area) {
             elog(new SyntaxError(`${document.CPU.name}:RP (${comment}) 的类型 "${RP.type}" 不支持`));
         };
         RP.FB = FB_dict[RP.type.value];
-        const DB = node.get('DB');
-        if (!DB) elog(new SyntaxError("RP转换必须有DB块!"));
+        ensure_config(document, node, 'DB');
         make_s7_expression(
             node.get('DB', true),
             {

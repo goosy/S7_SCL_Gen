@@ -46,8 +46,7 @@ Steps, in order:
    default of a connection's `device`.
 3. **`list`**: each item becomes an `FN` object:
    - `comment`: `STRING`, default empty.
-   - `block` is required; when missing,
-     `elog('<CPU>-CPU: 转换配置项必须有block!')`. It resolves with
+   - `block` is required. It resolves with
      `make_s7_expression(block, { disallow_s7express: true })`, with no
      forced type.
    - `title`: `STRING` or `undefined`; `code`: `STRING`, default empty.

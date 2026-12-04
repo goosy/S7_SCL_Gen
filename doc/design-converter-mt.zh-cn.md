@@ -27,7 +27,7 @@ Modbus 轮询。全部连接的轮询表与生成器自建的请求报文打包�
 
 - `ID`：`PINT` 或 `undefined`；`name`：`STRING` 或 `undefined`（仅用于
   报错）；`comment`：`STRING`，默认空串。
-- `DB` 为必填项（`assert`）：
+- `DB` 为必填项：
   `make_s7_expression(DB, { disallow_s7express: true, force: { type: NAME } })`。
   DB 名称同时用作 `MT_polls_DB` 中该连接轮询数组的成员名，因此 `build_list`
   检查它是合法标识符（`/^[\p{L}_][\p{L}\p{N}_]*$/u`）。名称是否重复由流水线
@@ -42,7 +42,7 @@ Modbus 轮询。全部连接的轮询表与生成器自建的请求报文打包�
   空串。
 - `$interval_time`：`TIME` 或 `undefined`；`interval_time`：
   `make_s7_expression`，`force: { type: 'DINT' }`，允许 S7 表达式。
-- `polls` 须为序列（`assert`），每项见 §2.2。
+- `polls` 为必填项，须为序列（`assert`），每项见 §2.2。
 
 ### 2.2 轮询
 

@@ -138,7 +138,7 @@ suite('RP items', () => {
 suite('RP checks', () => {
     test('DB is required', async () => {
         const yaml = make_yaml('step7', ['']).replace(/DB: \[rp_0, DB11\], /, '');
-        await rejects(gen_data({ yaml }), /RP转换必须有DB块/);
+        await rejects(gen_data({ yaml }), /缺少必填配置项 "DB"/);
     });
 
     test('a missing input is a located configuration error', async () => {

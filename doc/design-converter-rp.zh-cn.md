@@ -35,7 +35,7 @@
   | `changePulse` | `CP` | — |
   | `changeDPulse` | `DP` | `true` |
 
-- `DB` 为必填项：缺失时 `elog('RP转换必须有DB块!')`。
+- `DB` 为必填项：
   `make_s7_expression(DB, { disallow_s7express: true, force: { type: RP.FB } })`——
   背景 DB 的类型逐条取 `RP.FB`，而不是固定的 `NAME`。
 - `input` 必填；`output` 仍为可选项。

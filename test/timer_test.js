@@ -83,6 +83,6 @@ suite('timer output', () => {
 suite('timer checks', () => {
     test('DB is required', async () => {
         const yaml = make_yaml(['']).replace(/DB: \[tm_0, DB11\], /, '');
-        await rejects(gen_data({ yaml }), /timer转换必须有DB块/);
+        await rejects(gen_data({ yaml }), /缺少必填配置项 "DB"/);
     });
 });

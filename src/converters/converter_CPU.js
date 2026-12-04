@@ -72,8 +72,7 @@ export function initialize_list(area) {
     area.list = area.list.map(node => {
         const FN = { node, comment: ensure_config(document, node, 'comment', STRING, '') };
         const comment = FN.comment.value;
-        const block = node.get('block');
-        if (!block) elog(new SyntaxError(`${CPU.name}-CPU: 转换配置项必须有block!`));
+        ensure_config(document, node, 'block');
         // S7 function types
         make_s7_expression(
             node.get('block', true),

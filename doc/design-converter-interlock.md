@@ -65,7 +65,7 @@ parses the DB, `enable`/`$enable` and `data`, then the groups;
 
 ### 3.1 DB
 
-- A missing `DB` `elog`s (`interlock转换必须有DB块!`).
+- `DB` is required.
 - `get_DB_name(document, DB)`: when `DB` is an array/sequence (symbol
   definition) it first calls `add_symbol` to get the name, otherwise takes
   the string value; anything but a string `elog`s.
@@ -174,18 +174,18 @@ plus `comment`. The `list` item's `comment` is always the DB comment.
 
 ### 3.6 `input`
 
-`input` must be a sequence with at least one item, otherwise `elog` (every
-group needs its own `input`). Each item:
+`input` is required (every group needs its own `input`) and must be a sequence
+with at least one item, otherwise `elog`. Each item:
 
 - Shorthand: `parse_IL_expression(item, { trigger_type: 'rising' })`.
 - Map: `trigger` (lower-cased, default `rising`, `elog` when not in
   `TRIGGER_TYPES = ['rising', 'falling', 'change', 'on', 'off']`),
-  `comment`, and either `and` or `value`:
+  `comment`, and either `and` or `value`, one of which is required:
   - `and` must be a sequence; each item goes through `parse_IL_expression`,
     an empty result (a map, a null) `elog`s, giving
     `{ items, trigger_type, comment }`;
   - otherwise `parse_IL_expression(value, { trigger_type, comment })`; an
-    empty result (no `value`, or a map `value`) `elog`s.
+    empty result (a map `value`) `elog`s.
   - A `name` in the map is not read.
 - Every input object (including a data-hit reference object, which is a new
   object rather than the data field itself) is passed to
@@ -218,8 +218,8 @@ future SCL parser.
 `output` must be a sequence. Each item:
 
 - Shorthand: `parse_IL_expression(item)`.
-- Map: `comment`, `value` (`parse_IL_expression`, `elog` on an empty
-  result), `reset` (`conv_rest(reset, true)`).
+- Map: `comment`, `value` (required, `parse_IL_expression`, `elog` on
+  an empty result), `reset` (`conv_rest(reset, true)`).
 - `inversion`: `BOOL`, default `false`; `default`: optional `BOOL`.
 - Three literals are derived: `setvalue = inversion ? 'FALSE' : 'TRUE'`,
   `resetvalue = inversion.toString()`, and `defaultvalue` is `default` when

@@ -110,10 +110,7 @@ export function initialize_list(area) {
             comment: ensure_config(document, node, 'comment', STRING, '')
         };
         const comment = conn.comment.value;
-        const DB = node.get('DB');
-        assert(DB, new SyntaxError(
-            `${CPU.name}:MT:conn_${conn.name?.value ?? conn.ID}'s DB is not defined correctly! 没有正确定义DB!`
-        ));
+        ensure_config(document, node, 'DB');
         make_s7_expression(
             node.get('DB', true),
             {
@@ -167,7 +164,7 @@ export function initialize_list(area) {
             conn.interval_time = symbol;
         });
 
-        const polls = node.get('polls');
+        const polls = ensure_config(document, node, 'polls');
         assert(isSeq(polls), SyntaxError(`配置项"polls"必须为数组且个数大于0!`));
         conn.polls = polls.items.map(item => {
             const poll = {

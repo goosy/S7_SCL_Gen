@@ -89,6 +89,6 @@ list:
 
 | 报错 / 现象 | 原因 |
 |---|---|
-| `timer转换必须有DB块!` | list 项缺少 `DB` |
+| `缺少必填配置项 "DB"` | list 项缺少 `DB` |
 | 编译时报 `Clock_1Hz` 未定义 | 省略了 `PPS`，但 CPU 文档中没有定义 `Clock_Byte` |
 | 计时不走 | `enable` 为假（未配置时默认为假），或配置的 `reset` 一直为真，或 PPS 没有脉冲 |
