@@ -1,4 +1,4 @@
-import { dirname, posix } from 'node:path';
+import { dirname, posix, resolve } from 'node:path';
 import { parseAllDocuments } from 'yaml';
 import { elog, is_plain_object, read_file } from '../util.js';
 
@@ -23,7 +23,8 @@ function regularize(action, rules_path, using_inner_rules) {
         return [];
     }
     if (ret.action_type === 'delete') return ret;
-    ret.rules_path = posix.resolve(rules_path);
+    // Paths use `/` throughout, but posix.resolve() takes `D:/...` as relative
+    ret.rules_path = resolve(rules_path).replace(/\\/g, '/');
     if (!is_plain_object(ret.tags)) ret.tags = {};
     return ret;
 }

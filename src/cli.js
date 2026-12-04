@@ -1,6 +1,6 @@
-import mri from 'mri';
 import { spawn } from 'node:child_process';
-import { posix } from 'node:path';
+import { posix, resolve } from 'node:path';
+import mri from 'mri';
 import { context, convert, get_rules } from './index.js';
 import { copy_file } from './util.js';
 
@@ -65,7 +65,7 @@ if (argv.version) {
     if (rules_file) {
         const tasks = await get_rules(rules_file);
         for (const { path, rules, attributes } of tasks) {
-            process.chdir(posix.join(base_path, path));
+            process.chdir(resolve(base_path, path));
             context.work_path = process.cwd().replace(/\\/g, '/');
             await convert({ rules, attributes });
         }

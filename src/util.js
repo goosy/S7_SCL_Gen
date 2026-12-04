@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { access, cp, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { basename, dirname, posix } from 'node:path';
+import { basename, dirname, posix, resolve } from 'node:path';
 import iconv from 'iconv-lite';
 import pkg from '../package.json' with { type: 'json' };
 
@@ -38,7 +38,7 @@ const templates_cache = new Map();
  */
 async function get_template(template_file, feature) {
     const path = template_file ?? posix.join(module_path, 'src', 'converters', `${feature}.template`);
-    const filename = posix.resolve(path);
+    const filename = resolve(path);
     if (templates_cache.has(filename)) return templates_cache.get(filename);
     const template = await read_file(filename);
     templates_cache.set(filename, template);

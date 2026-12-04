@@ -282,7 +282,7 @@ export async function apply_action(item, action, { attributes = {}, parent_item 
             const file = convert(tags, action.template).replace(/\\/g, '/');
             // Read in the template
             // the template path is relative to the rules_path
-            const path = posix.resolve(action.rules_path, file);
+            const path = resolve(action.rules_path, file);
             target.template = await get_template(path);
         }
     }
