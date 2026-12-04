@@ -56,8 +56,8 @@ Each `polls` item becomes a `poll` object:
 - `enable`, `custom_trigger`: `BOOL` or `undefined`; `comment`: `STRING`;
   `extra_code`: `STRING` or `undefined`; `timeout`: `PINT` or
   `undefined`.
-- `recv_start`: required `PINT`. `recv_DB`: `make_s7_expression`, no S7
-  expressions, no forced type.
+- `recv_start`: required `PINT`. `recv_DB` is required and resolved with
+  `make_s7_expression`, no S7 expressions, no forced type.
 - `mode`: `STRING`, default `continuous`. `periodicity` →
   `poll.periodicity`, `custom` → `poll.custom`; any other value counts as
   `continuous`.
@@ -164,7 +164,7 @@ telegrams and the byte literals, `custom_trigger` setting the initial
 trigger, the `SC_Loop` call, `extra_code: FB`, the library
 copied per model, the address and built-in symbols, and the checks on the
 model and the one-of-three send content. It also covers `module` as a
-symbol instead of `module_addr`, both missing, a missing `DB`, `polls`
+symbol instead of `module_addr`, both missing, missing `DB` and `recv_DB`, `polls`
 being a sequence, step7 being the only platform, the `started_addr`/`data`
 aliases, `is_modbus` marking `send_data` explicitly, the checks on the
 required poll keys, `extra_code` written as is, and `extra_code: FB`

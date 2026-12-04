@@ -25,7 +25,7 @@ Follows the per-item skeleton of
 each YAML item becomes an `RP` object:
 
 - `comment`: `STRING`, default `信号近期有变化`.
-- `type`: `STRING`, must be a key of `FB_dict`, otherwise
+- `type`: required `STRING` (`require_config`), must be a key of `FB_dict`, otherwise
   `elog('<CPU>:RP (<comment>) 的类型 "<type>" 不支持')`. `RP.FB` comes from
   `FB_dict`:
 
@@ -41,9 +41,9 @@ each YAML item becomes an `RP` object:
 - `DB` is required: when missing, `elog('RP转换必须有DB块!')`.
   `make_s7_expression(DB, { disallow_s7express: true, force: { type: RP.FB } })`:
   the instance DB type is `RP.FB` per item, not a fixed `NAME`.
-- `input`, `output`: `make_s7_expression` with `force: { type: 'BOOL' }`,
-  S7 expressions allowed. The template reads `RP.input.value`
-  unconditionally, so `input` is effectively required.
+- `input` is required through `require_config`; `input`, `output` use
+  `make_s7_expression` with `force: { type: 'BOOL' }`, S7 expressions
+  allowed. `output` remains optional.
 - `$PT`: `ensure_value(TIME, $time ?? 0)`, so it always has a value.
 - A run-time duration input `PT` is not implemented yet (the code has a
   `@TODO`); `RP.PT` is always `undefined`.
@@ -75,12 +75,7 @@ copies both `RP_Trigger/CP.scl` and `RP_Trigger/DP.scl` to files of the
 same name under `<output_dir>/`, whichever types are used, `IE: 'utf8'`,
 on every platform.
 
-## 6. Known issues
-
-- A missing `input` makes the template throw a `TypeError` on
-  `RP.input.value` instead of a located configuration error.
-
-## 7. Tests
+## 6. Tests
 
 `test/rp_test.js` covers `output`: assigned from the instance `Q` after
 the call, no assignment without `output`, symbol references and single
@@ -88,5 +83,4 @@ variables accepted, constants and expressions rejected; plus the FB of
 each `type`, `$time` and `IncludeFallingEdge`, the Portal optimized access
 attribute, an unsupported `type`, and `CP.scl`/`DP.scl` always copied;
 and the feature names `RP`/`RELAY`/`PULSE`, the default comment, the PCS7
-call and `S7_m_c`, and the error for a missing `DB`. The issue of §6 has a
-test marked `todo`.
+call and `S7_m_c`, and the errors for missing `DB`, `type` and `input`.

@@ -338,6 +338,15 @@ suite('interlock names', () => {
   input: [level]`);
         match(message, /level 类型为 INT，不能用作布尔值/);
     });
+
+    test('a data map without name is a located configuration error', async () => {
+        await rejects(gen_data({
+            yaml: make_yaml(`
+- DB: [IL_a, DB10]
+  data: [{type: INT}]
+  input: ['"X".a']`),
+        }), { name: 'SyntaxError', message: /缺少必填配置项 "name".*位置:/s });
+    });
 });
 
 suite('interlock input and output checks', () => {

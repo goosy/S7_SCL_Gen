@@ -32,9 +32,10 @@ Modbus 轮询。全部连接的轮询表与生成器自建的请求报文打包�
   DB 名称同时用作 `MT_polls_DB` 中该连接轮询数组的成员名，因此 `build_list`
   检查它是合法标识符（`/^[\p{L}_][\p{L}\p{N}_]*$/u`）。名称是否重复由流水线
   检查（见 [design-pipeline.zh-cn.md §3](design-pipeline.zh-cn.md#3-两遍处理)）。
-- `host`：数组时以 `.` 连接，否则取字符串；须为点分四段数字，每段
+- `host`：必填，经 `require_config` 校验；数组时以 `.` 连接，否则取字符串；须为点分四段数字，每段
   `< 256`。结果存为 `conn.host`（字符串）与 `conn.IP`（4 个 `PINT`）。
-- `port`：`PINT`。第 2 遍直接读取 `conn.port.value`，所以实际上必填。
+- `port`：必填 `PINT`，第 1 遍以 `require_config` 校验后，第 2 遍才读取
+  `conn.port.value`。
 - `local_device_id`：配置时须匹配 `/^B#16#[0-9A-F]{1,2}$/i`，原样保存。
 - `device`：`STRING` 值或 `undefined`；`rack`、`xslot`（旧键名 `XSlot`）
   为 `PINT`，分别存为 `conn.R = 'R<n>'`、`conn.X = 'X<n>'`，未配置时为
@@ -50,8 +51,8 @@ Modbus 轮询。全部连接的轮询表与生成器自建的请求报文打包�
 - `enable`、`custom_trigger`：`BOOL` 或 `undefined`；`comment`：
   `STRING`；`extra_code`：`STRING` 或 `undefined`；`try_times`：`PINT`，
   默认 `TRY_TIMES`。
-- `recv_start`：必填 `PINT`。`recv_DB`：`make_s7_expression`，不允许
-  S7 表达式，不强制类型。
+- `recv_start`：必填 `PINT`。`recv_DB` 也必填，并以
+  `make_s7_expression` 解析，不允许 S7 表达式，不强制类型。
 - `send_DB`：未配置时解析为符号 `MT_polls_DB`，并置
   `extra_send_DB = false`；配置时 `extra_send_DB = true`。
 - 外部发送块（`extra_send_DB`）：`send_start` 为必填 `PINT`，报文由用户
@@ -140,17 +141,10 @@ Modbus 轮询。全部连接的轮询表与生成器自建的请求报文打包�
 `tags` 为 `NAME`、`LOOP_NAME`、`POLLS_NAME`；`gen_copy_list` 把
 `MT_Poll/MT_Poll.scl` 复制为 `<output_dir>/MT_Poll.scl`，`IE: 'utf8'`。
 
-## 6. 已知问题
-
-当前实现与上述设计有以下偏差：
-
-- 缺少 `port` 时，第 2 遍读取 `conn.port.value` 抛出 `TypeError`，
-  不是定位到配置项的配置错误。
-
-## 7. 测试
+## 6. 测试
 
 `test/mt_test.js` 覆盖通信设备号的确定：无机架/槽位的型号、CPU 文档未给
 `device` 时的缺省型号、多接口型号省略 `xslot`、冗余型号的 `rack` 与
 `xslot` 组合、旧键名 `XSlot`、连接 `device` 覆盖 CPU `device`、
 `local_device_id` 优先、型号不接受的 `rack`/`xslot`、未知型号，以及
-`local_device_id` 的格式校验；此外还覆盖连接 DB 的 `TCON_Parameters`、连接 ID 的自动分配、连接 ID 与主机端口的重复检查、IP 地址越界、Modbus 请求报文、功能码 15/16 的 `extra_data`、`custom_trigger`/`enable`/`try_times`、报文偏移与偶数对齐、`MT_Loop` 调用，以及复制的库文件；还覆盖功能名与只支持 step7、内置符号、数组形式的 `host` 与 `host` 格式校验、缺少 `DB`、`polls` 必须为数组、`started_addr`/`data` 别名、各轮询必需键的校验、`extra_code` 原样输出、`extra_code: FB` 调用发送与接收 DB 的 FB 实例及重复调用报错，以及 DB 名的合法性与唯一性检查。§6 缺少 `port` 的问题有一个标为 `todo` 的测试。
+`local_device_id` 的格式校验；此外还覆盖连接 DB 的 `TCON_Parameters`、连接 ID 的自动分配、连接 ID 与主机端口的重复检查、IP 地址越界、Modbus 请求报文、功能码 15/16 的 `extra_data`、`custom_trigger`/`enable`/`try_times`、报文偏移与偶数对齐、`MT_Loop` 调用，以及复制的库文件；还覆盖功能名与只支持 step7、内置符号、数组形式的 `host` 与 `host` 格式校验、缺少 `host`、`port`、`DB`、`recv_DB`、`polls` 必须为数组、`started_addr`/`data` 别名、各轮询必需键的校验、`extra_code` 原样输出、`extra_code: FB` 调用发送与接收 DB 的 FB 实例及重复调用报错，以及 DB 名的合法性与唯一性检查。

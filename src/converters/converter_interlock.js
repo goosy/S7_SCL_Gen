@@ -3,7 +3,7 @@ import { make_s7_expression, add_symbol, is_common_type, is_assignable } from '.
 import { BOOL, INT, PINT, DINT, PDINT, REAL, STRING, ensure_value, nullable_value } from '../s7data.js';
 import { isString } from '../gcl.js';
 import { isMap, isSeq } from 'yaml';
-import { context, elog } from '../util.js';
+import { context, elog, require_config } from '../util.js';
 
 export const platforms = ['step7', 'portal']; // platforms supported by this feature
 export const LOOP_NAME = 'Interlock_Loop';
@@ -353,7 +353,7 @@ function parse_DB(document, node, DB_names) {
                 s7_m_c: true
             };
         } else if (isMap(item)) {
-            name = ensure_value(STRING, item.get('name'));
+            name = ensure_value(STRING, require_config(document, item, 'name'));
             const comment = ensure_value(STRING, item.get('comment') ?? '').value;
             let type = nullable_value(STRING, item.get('type'))?.value;
             type = is_common_type(type) ? type : 'BOOL';

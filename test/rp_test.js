@@ -141,12 +141,13 @@ suite('RP checks', () => {
         await rejects(gen_data({ yaml }), /RP转换必须有DB块/);
     });
 
-    test('a missing input is a located configuration error', { todo: 'the template reads RP.input.value and throws a TypeError' }, async () => {
+    test('a missing input is a located configuration error', async () => {
         const yaml = make_yaml('step7', ['']).replace(/, input: \[X0, I0\.0\]/, '');
-        await rejects(async () => {
-            const list = await gen_data({ yaml });
-            const rp = list.find(item => item.feature === 'RP' && item.type === 'convert');
-            gc(rp.tags, rp.template);
-        }, { name: 'SyntaxError', message: /input/ });
+        await rejects(gen_data({ yaml }), { name: 'SyntaxError', message: /缺少必填配置项 "input".*位置:/s });
+    });
+
+    test('a missing type is a located configuration error', async () => {
+        const yaml = make_yaml('step7', ['']).replace(', type: onDelay', '');
+        await rejects(gen_data({ yaml }), { name: 'SyntaxError', message: /缺少必填配置项 "type".*位置:/s });
     });
 });

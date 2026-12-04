@@ -23,7 +23,7 @@
 的逐条目骨架，每个 YAML 条目成为一个 `RP` 对象：
 
 - `comment`：`STRING`，默认 `信号近期有变化`。
-- `type`：`STRING`，须是 `FB_dict` 的键，否则
+- `type`：必填 `STRING`（`require_config`），须是 `FB_dict` 的键，否则
   `elog('<CPU>:RP (<comment>) 的类型 "<type>" 不支持')`。`RP.FB` 由
   `FB_dict` 查得：
 
@@ -39,9 +39,9 @@
 - `DB` 为必填项：缺失时 `elog('RP转换必须有DB块!')`。
   `make_s7_expression(DB, { disallow_s7express: true, force: { type: RP.FB } })`——
   背景 DB 的类型逐条取 `RP.FB`，而不是固定的 `NAME`。
-- `input`、`output`：`make_s7_expression`，`force: { type: 'BOOL' }`，
-  允许 S7 表达式。模板无条件读取 `RP.input.value`，因此 `input` 实际上
-  是必填项。
+- `input` 通过 `require_config` 设为必填；`input`、`output` 都以
+  `make_s7_expression` 及 `force: { type: 'BOOL' }` 解析，允许 S7
+  表达式。`output` 仍为可选项。
 - `$PT`：`ensure_value(TIME, $time ?? 0)`，所以总有值。
 - 运行期时长输入 `PT` 尚未实现（代码中留有 `@TODO`），`RP.PT` 始终为
   `undefined`。
@@ -71,12 +71,7 @@
 `RP_Trigger/CP.scl` 与 `RP_Trigger/DP.scl` 复制到 `<output_dir>/` 下同名
 文件，`IE: 'utf8'`；与平台无关。
 
-## 6. 已知问题
-
-- 缺少 `input` 时，模板读取 `RP.input.value` 抛出 `TypeError`，不是定位
-  到配置项的配置错误。
-
-## 7. 测试
+## 6. 测试
 
 `test/rp_test.js` 覆盖 `output`：调用之后从背景 DB 的 `Q` 赋值、未配置
-时不生成赋值、接受符号引用与单个变量、拒绝常量与表达式；以及各 `type` 对应的 FB、`$time` 与 `IncludeFallingEdge`、Portal 的优化访问属性、不支持的 `type`，以及总是复制 `CP.scl`/`DP.scl`；还覆盖功能名 `RP`/`RELAY`/`PULSE`、缺省注释、PCS7 的调用形式与 `S7_m_c`、缺少 `DB` 时报错。§6 的问题有一个标为 `todo` 的测试。
+时不生成赋值、接受符号引用与单个变量、拒绝常量与表达式；以及各 `type` 对应的 FB、`$time` 与 `IncludeFallingEdge`、Portal 的优化访问属性、不支持的 `type`，以及总是复制 `CP.scl`/`DP.scl`；还覆盖功能名 `RP`/`RELAY`/`PULSE`、缺省注释、PCS7 的调用形式与 `S7_m_c`，以及缺少 `DB`、`type`、`input` 时的报错。

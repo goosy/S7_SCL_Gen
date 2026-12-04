@@ -269,6 +269,14 @@ suite('SC poll keys', () => {
         }
     });
 
+    test('recv_DB is required', async () => {
+        const yaml = make_yaml([{ polls: [MODBUS] }]).replace('recv_DB: R1, ', '');
+        await rejects(
+            gen_data({ yaml }),
+            { name: 'SyntaxError', message: /缺少必填配置项 "recv_DB".*位置:/s },
+        );
+    });
+
     test('extra_code is written after the module call', async () => {
         const scl = await render([{ polls: [`${MODBUS}, extra_code: '"x" := 1;'`] }]);
         match(scl, /\n {4}DATA {8}:= "SC_polls_DB"\.sc_0\);\n"x" := 1;\n/);

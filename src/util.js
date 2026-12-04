@@ -10,7 +10,7 @@ export {
     prepare_dir, copy_file, read_file, write_file,
     compare, multi_sort, get_object_prop,
     pad_left, pad_right, fixed_hex, parse_hex_array,
-    elog,
+    elog, require_config,
 };
 
 const module_path = posix.join(import.meta.dirname.replace(/\\/g, '/').replace(/\\/g, '/'), "..");
@@ -51,6 +51,24 @@ let CURRENT_NODE;
 function elog(msg) {
     if (msg instanceof Error) throw msg;
     throw new Error(msg);
+}
+
+/**
+ * Return a required item from a YAML mapping, or report a configuration error
+ * at the containing mapping when the item is absent.
+ *
+ * @param {import('yaml').Document} document
+ * @param {import('yaml').YAMLMap} node
+ * @param {string} key
+ * @returns {*}
+ */
+function require_config(document, node, key) {
+    const value = node.get(key);
+    // biome-ignore lint/suspicious/noDoubleEquals: null is also an omitted value
+    if (value != undefined) return value;
+    const range = node.range;
+    const position = range ? document.gcl.get_pos_info(...range) : '';
+    elog(new SyntaxError(`缺少必填配置项 "${key}"${position}`));
 }
 
 async function prepare_dir(dir) {

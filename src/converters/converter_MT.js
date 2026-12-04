@@ -7,7 +7,7 @@ import {
     nullable_value, ensure_value,
     IntHashList,
 } from '../s7data.js';
-import { context, fixed_hex, parse_hex_array, elog } from '../util.js';
+import { context, fixed_hex, parse_hex_array, elog, require_config } from '../util.js';
 
 export const platforms = ['step7']; // platforms supported by this feature
 export const NAME = 'MT_Poll';
@@ -128,14 +128,14 @@ export function initialize_list(area) {
         });
 
         // host IP
-        let host = node.get('host');
+        let host = require_config(document, node, 'host');
         host = isSeq(host) ? host.items.join('.') : ensure_value(STRING, host).value;
         assert(
             /^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host),
             new SyntaxError(`配置项"host: ${host}"有误，必须提供IP地址，可以是数组形式!`)
         );
         conn.host = host;
-        conn.port = nullable_value(PINT, node.get('port'));
+        conn.port = ensure_value(PINT, require_config(document, node, 'port'));
         conn.IP = host.split('.').map(part => {
             const ip = ensure_value(PINT, part);
             assert(ip.value < 256, new SyntaxError(`配置项"host: ${host}"的IP地址越界!`));
@@ -183,7 +183,7 @@ export function initialize_list(area) {
                 try_times: ensure_value(PINT, item.get('try_times') ?? TRY_TIMES),
             };
             const comment = poll.comment.value;
-            const recv_DB = item.get('recv_DB');
+            require_config(document, item, 'recv_DB');
             make_s7_expression(
                 item.get('recv_DB', true),
                 {

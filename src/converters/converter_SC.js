@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { posix } from 'node:path';
 import { isSeq } from 'yaml';
-import { context, fixed_hex, parse_hex_array, elog } from '../util.js';
+import { context, fixed_hex, parse_hex_array, elog, require_config } from '../util.js';
 import { BOOL, STRING, PINT, ensure_value, nullable_value } from '../s7data.js';
 import { make_s7_expression } from '../symbols.js';
 
@@ -111,7 +111,7 @@ export function initialize_list(area) {
                 timeout: nullable_value(PINT, item.get('timeout')),
             };
             const comment = poll.comment.value;
-            const recv_DB = item.get('recv_DB');
+            require_config(document, item, 'recv_DB');
             make_s7_expression(
                 item.get('recv_DB', true),
                 {

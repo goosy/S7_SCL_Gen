@@ -36,11 +36,11 @@ Each YAML item becomes a `conn` object:
   `MT_polls_DB`, so `build_list` checks that it is a valid identifier
   (`/^[\p{L}_][\p{L}\p{N}_]*$/u`). Its uniqueness is checked by the pipeline
   (see [design-pipeline.md §3](design-pipeline.md#3-two-pass-processing)).
-- `host`: a sequence is joined with `.`, otherwise the string is taken; it
+- `host`: required through `require_config`; a sequence is joined with `.`, otherwise the string is taken; it
   must be four dot-separated numbers, each `< 256`. Stored as `conn.host`
   (string) and `conn.IP` (four `PINT`s).
-- `port`: `PINT`. Pass 2 reads `conn.port.value` directly, so it is
-  effectively required.
+- `port`: required `PINT`, validated in pass 1 with `require_config` before
+  pass 2 reads `conn.port.value`.
 - `local_device_id`: when configured, must match
   `/^B#16#[0-9A-F]{1,2}$/i`, and is stored verbatim.
 - `device`: a `STRING` value or `undefined`; `rack` and `xslot` (legacy
@@ -58,8 +58,8 @@ Each `polls` item becomes a `poll` object:
 - `enable`, `custom_trigger`: `BOOL` or `undefined`; `comment`: `STRING`;
   `extra_code`: `STRING` or `undefined`; `try_times`: `PINT`, default
   `TRY_TIMES`.
-- `recv_start`: required `PINT`. `recv_DB`: `make_s7_expression`, no S7
-  expressions, no forced type.
+- `recv_start`: required `PINT`. `recv_DB` is required and resolved with
+  `make_s7_expression`, no S7 expressions, no forced type.
 - `send_DB`: when not configured it resolves to the symbol
   `MT_polls_DB` and `extra_send_DB = false`; when configured,
   `extra_send_DB = true`.
@@ -159,14 +159,7 @@ template.
 `gen_copy_list` copies `MT_Poll/MT_Poll.scl` to
 `<output_dir>/MT_Poll.scl`, `IE: 'utf8'`.
 
-## 6. Known issues
-
-The current implementation deviates from the design above:
-
-- A missing `port` makes pass 2 throw a `TypeError` on
-  `conn.port.value` instead of a located configuration error.
-
-## 7. Tests
+## 6. Tests
 
 `test/mt_test.js` covers the device ID: models without rack or slot, the
 default model when the CPU document has no `device`, multi-interface
@@ -180,9 +173,9 @@ addresses, the Modbus request telegram, `extra_data` for function codes
 15/16, `custom_trigger`/`enable`/`try_times`, telegram offsets with even
 alignment, the `MT_Loop` call, and the copied library. It also covers
 the feature names and step7 being the only platform, the built-in symbols,
-`host` as a sequence and the `host` format check, a missing `DB`, `polls`
+`host` as a sequence and the `host` format check, missing `host`, `port`,
+`DB` and `recv_DB`, `polls`
 being a sequence, the `started_addr`/`data` aliases, the checks on the
 required poll keys, `extra_code` written as is, and `extra_code: FB`
 calling the FB instances of the send and receive DBs, including the error
 for a repeated call, and the DB name checks (valid identifier, unique).
-The missing `port` issue of §6 has a test marked `todo`.

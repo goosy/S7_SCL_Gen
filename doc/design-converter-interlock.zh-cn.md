@@ -134,7 +134,8 @@ DB 重名检查，对每个 `list` 项调用 `parse_DB(document, node, DB_names)
 
 - 字符串简写：`{ name: <Scalar>, s7_m_c: true }`（`name` 保存的是 YAML
   Scalar 节点本身，依赖其 `toString()` 拼接）。
-- 映射：`name`（`ensure_value(STRING)`，必填）、`comment`、`type`
+- 映射：`name`（必填，经 `require_config` 校验后
+  `ensure_value(STRING)`）、`comment`、`type`
   （`is_common_type` 通过时采用，否则为 `BOOL`）、`read`/`write`（均以
   `force: { type }` 调用 `make_s7_expression`）、`$value`（初值，见下）。
 - `$value`：不为空时按 `type` 的大写查 `INIT_FORMATTERS`，转换为 SCL 字面量

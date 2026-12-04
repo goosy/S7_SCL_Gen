@@ -258,9 +258,14 @@ suite('MT connection keys', () => {
         }
     });
 
-    test('a missing port is a located configuration error', { todo: 'build_list reads conn.port.value and throws a TypeError' }, async () => {
+    test('a missing port is a located configuration error', async () => {
         const yaml = make_yaml(null, ['']).replace(', port: 502', '');
-        await rejects(gen_data({ yaml }), { name: 'SyntaxError', message: /port/ });
+        await rejects(gen_data({ yaml }), { name: 'SyntaxError', message: /缺少必填配置项 "port".*位置:/s });
+    });
+
+    test('a missing host is a located configuration error', async () => {
+        const yaml = make_yaml(null, ['']).replace(', host: 10.0.0.1', '');
+        await rejects(gen_data({ yaml }), { name: 'SyntaxError', message: /缺少必填配置项 "host".*位置:/s });
     });
 
     test('DB is required', async () => {
@@ -302,6 +307,13 @@ suite('MT poll keys', () => {
         for (const [poll, message] of cases) {
             await rejects(render([''], `[{${poll}}]`), message, poll);
         }
+    });
+
+    test('recv_DB is required', async () => {
+        await rejects(
+            render([''], '[{recv_start: 0, unit_ID: 1, func_code: 3, address: 0, length: 2}]'),
+            { name: 'SyntaxError', message: /缺少必填配置项 "recv_DB".*位置:/s },
+        );
     });
 
     test('extra_code is written after the connection call', async () => {

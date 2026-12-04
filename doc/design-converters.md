@@ -88,6 +88,16 @@ synchronously. **A converter must never read a `make_s7_expression` result
 synchronously right after calling it** — only from within pass 2
 (`build_list`) or later.
 
+### Required configuration
+
+Every converter must validate each required configuration item during pass 1,
+before any template or pass-2 code can read it. Use
+`require_config(document, node, key)` for a required mapping item: it rejects
+with a `SyntaxError` that names the key and locates the containing YAML item.
+Keep optional items unvalidated so their documented omission behavior remains
+unchanged. Conditional requirements (for example, mutually exclusive poll
+formats) may use their existing explicit checks, but must still fail in pass 1.
+
 ## 4. Notable per-feature deviations
 
 - **`CPU`**: `list` items are raw `OB`/`FC` blocks (`block` + `code`), not a

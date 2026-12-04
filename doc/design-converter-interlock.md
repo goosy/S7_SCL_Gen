@@ -158,7 +158,8 @@ plus `comment`. The `list` item's `comment` is always the DB comment.
 
 - String shorthand: `{ name: <Scalar>, s7_m_c: true }` (`name` holds the
   YAML Scalar node itself and relies on its `toString()` when concatenated).
-- Map: `name` (`ensure_value(STRING)`, required), `comment`, `type` (used
+- Map: `name` (required through `require_config`, then
+  `ensure_value(STRING)`), `comment`, `type` (used
   when `is_common_type` accepts it, otherwise `BOOL`), `read`/`write` (both
   via `make_s7_expression` with `force: { type }`), `$value` (initial
   value, see below).
