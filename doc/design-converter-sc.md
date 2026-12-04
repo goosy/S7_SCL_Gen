@@ -42,10 +42,11 @@ Each YAML item becomes a `module` object; `index` is its position in
   resolves with `force: { type: 'WORD' }`, default comment
   `HW module address`, no S7 expressions.
 - `DB` is required (`assert`): `make_s7_expression` with
-  `disallow_s7express: true` and `force: { type: <the type above> }`. Its
-  `.then()` checks that the DB name is a valid identifier and, through
-  `CPU.SC_DBs`, unique within the CPU: the DB name is also the member
-  name of this module's poll array in `SC_polls_DB`.
+  `disallow_s7express: true` and `force: { type: <the type above> }`. The
+  DB name is also the member name of this module's poll array in
+  `SC_polls_DB`, so `build_list` checks that it is a valid identifier. Its
+  uniqueness is checked by the pipeline (see
+  [design-pipeline.md §3](design-pipeline.md#3-two-pass-processing)).
 - `polls` must be a sequence (`assert`); each item is described in §2.2.
 
 ### 2.2 Polls
@@ -153,15 +154,7 @@ template.
 `CP_Poll/CP341_Poll.scl` when `options.has_CP340` / `has_CP341` is true,
 to files of the same name under `<output_dir>/`, `IE: 'utf8'`.
 
-## 6. Known issues
-
-The current implementation deviates from the design above:
-
-- The DB name identifier and uniqueness checks `throw` inside the
-  `make_s7_expression(...).then()` callback, which becomes an unhandled
-  promise rejection and does not stop the conversion (as in `MT`).
-
-## 7. Tests
+## 6. Tests
 
 `test/sc_test.js` covers: the feature names, the Modbus request telegram,
 `send_data` sent as is, external send blocks, telegram offsets with even
@@ -176,6 +169,4 @@ being a sequence, step7 being the only platform, the `started_addr`/`data`
 aliases, `is_modbus` marking `send_data` explicitly, the checks on the
 required poll keys, `extra_code` written as is, and `extra_code: FB`
 calling the FB instances of the send and receive DBs, including the error
-for a repeated call. The DB name uniqueness test of §6 is marked `skip`,
-since its unhandled rejection would fail the whole test file even as
-`todo`.
+for a repeated call, and the DB name checks (valid identifier, unique).

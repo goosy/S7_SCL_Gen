@@ -268,9 +268,14 @@ suite('MT connection keys', () => {
         await rejects(gen_data({ yaml }), /没有正确定义DB/);
     });
 
-    test('connection DB names must be unique', { skip: 'known issue: the check throws inside a .then() callback; the unhandled rejection would fail the whole file even as todo' }, async () => {
+    test('connection DB names must be unique', async () => {
         const yaml = make_yaml(null, ['', '']).replace('DB: [conn_1, DB12]', 'DB: conn_0');
         await rejects(gen_data({ yaml }), /DB name "conn_0" is not unique/);
+    });
+
+    test('connection DB names must be identifiers', async () => {
+        const yaml = make_yaml(null, ['']).replace('conn_0', 'conn-0');
+        await rejects(gen_data({ yaml }), /DB name must be a valid identifier/);
     });
 
     test('polls must be a sequence', async () => {

@@ -79,7 +79,9 @@ parses the DB, `enable`/`$enable` and `data`, then the groups;
   `symbols` and referenced in `list`, or defined in `list`, two `list` items
   using the same symbol name are rejected here. The symbol table separately
   rejects the same symbol defined twice (duplicate name) and two different
-  symbols with the same DB number (duplicate address).
+  symbols with the same DB number (duplicate address). A DB also used by
+  another feature is rejected by the pipeline (see
+  [design-pipeline.md §3](design-pipeline.md#3-two-pass-processing)).
 - `make_s7_expression(name, { disallow_s7express: true, disallow_symbol_def: true, force: { type: name } })`
   is called on the name and the result stored in `DB.symbol`. The `force`
   pins the symbol's type to itself, i.e. a global DB (not an FB instance

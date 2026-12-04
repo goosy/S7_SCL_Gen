@@ -65,7 +65,8 @@ DB 重名检查，对每个 `list` 项调用 `parse_DB(document, node, DB_names)
   （同一 CPU 只能有一个 interlock 文档）。因此无论 DB 在 `symbols` 中统一
   定义后在 `list` 中引用，还是在 `list` 中定义，两个 `list` 项使用同一
   符号名都由此报错。符号表另外负责：同一符号定义两次（符号重名）、两个
-  不同符号指向同一 DB 号（重复地址）。
+  不同符号指向同一 DB 号（重复地址）。DB 同时被其它功能使用时，由流水线
+  报错（见 [design-pipeline.zh-cn.md §3](design-pipeline.zh-cn.md#3-两遍处理)）。
 - 对名称调用
   `make_s7_expression(name, { disallow_s7express: true, disallow_symbol_def: true, force: { type: name } })`，
   结果存入 `DB.symbol`。`force` 把符号类型固定为它自己，即全局 DB（不是

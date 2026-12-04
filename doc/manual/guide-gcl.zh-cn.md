@@ -119,6 +119,7 @@ symbols:
 - 地址中的 `+` 表示自动分配，适用于 `OB`/`DB`/`FB`/`FC`/`SFB`/`SFC`/`UDT` 块号以及 `M`/`I`/`Q`/`PI`/`PQ` 区地址。
 - 类型可省略：块符号的类型就是它自己；DB 省略类型时为全局 DB。在 feature 的 `list` 中定义的 DB 会自动设为该 feature FB 的背景 DB。
 - 同一 CPU 内符号名和地址都不能重复，否则报错。
+- 同一 CPU 内，一个 DB 只能用作一个 `list` 项的 `DB`（或 PI 的 `count_DB`），不同 feature 之间也不能共用，否则报错 `DB name "..." is not unique!`。
 - 符号可以在 `symbols` 中定义，也可以在 `list` 项中直接定义；定义后在同一 CPU 的任何文档中都可以用名称引用。
 
 ### 4.1 内置符号

@@ -94,14 +94,6 @@ export function initialize_list(area) {
             },
         ).then(symbol => {
             module.DB = symbol;
-            const name = symbol.name;
-            assert(/^[\p{L}_][\p{L}\p{N}_]*$/u.test(name), new SyntaxError(`DB name "${name}" is a invalid identifier!`));
-            // Check the uniqueness of connection DB within the CPU range
-            CPU.SC_DBs ??= new Set();
-            if (CPU.SC_DBs.has(name)) {
-                throw new SyntaxError(`DB name "${name}" is not unique!`);
-            }
-            CPU.SC_DBs.add(name);
         });
 
         const polls = node.get('polls');
@@ -235,6 +227,8 @@ export function build_list(SC) {
     const DBs = new Set(); // Remove duplicates
     let poll_index = list.flatMap(module => module.polls).length * 16;
     for (const module of list) { // Process configuration to form complete data
+        // The DB name is also a member name in the polls DB
+        assert(/^[\p{L}_][\p{L}\p{N}_]*$/u.test(module.DB.name), new SyntaxError(`DB name "${module.DB.name}" is a invalid identifier!`));
         assert.equal(typeof module.module?.block_no, 'number', new SyntaxError(`${CPU.name}:SC:module(${module.comment}) 模块地址有误!`));
         module.name ??= `polls_${module.module.block_no}`;
         for (const poll of module.polls) {

@@ -16,6 +16,10 @@ Every feature except `CPU` follows the same output convention:
   library submodule (see [spec.md §5](spec.md#5-external-dependencies)); not
   generated from GCL.
 
+Within a CPU, each DB generated or called for a `list` item (`DB`, and
+`count_DB` of `PI`) belongs to that item only, also across features; using
+it again is an error.
+
 ## CPU
 
 **Purpose**: CPU-wide settings shared by every other feature document for the

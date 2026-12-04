@@ -547,6 +547,37 @@ async function gen_list(cpu_list) {
     return [...copy_list, ...convert_list];
 }
 
+// Item keys holding the symbol of a generated DB, and the GCL key each comes from
+const DB_KEYS = {
+    DB: 'DB',
+    count_DB: 'count_DB', // PI
+    symbol: 'DB',         // interlock
+};
+
+/**
+ * Every DB of a CPU belongs to a single list item, whatever its feature.
+ * Otherwise its DATA_BLOCK and calls would be generated more than once.
+ * @param {CPU} cpu
+ * @returns {void}
+ */
+function check_DB_uniqueness(cpu) {
+    const DBs = new Set();
+    for (const [, { document, list }] of cpu.areas) {
+        for (const item of list) {
+            for (const [key, gcl_key] of Object.entries(DB_KEYS)) {
+                const symbol = item[key];
+                if (!symbol) continue;
+                if (DBs.has(symbol)) {
+                    const range = item.node.get(gcl_key, true)?.range;
+                    const where = range ? document.gcl.get_pos_info(...range) : '';
+                    elog(new SyntaxError(`DB name "${symbol.name}" is not unique! DB 被重复使用!${where}`));
+                }
+                DBs.add(symbol);
+            }
+        }
+    }
+}
+
 export async function gen_data(options) {
     WRONGTYPESYMBOLS.clear();
     // The first scan loads configuration\extracts symbols\creates CPU and diagnostic information
@@ -554,6 +585,7 @@ export async function gen_data(options) {
 
     // The second scan completes the data
     for (const cpu of cpu_list) {
+        check_DB_uniqueness(cpu);
         for (const [feature, area] of cpu.areas) {
             const build_list = converter[feature].build_list;
             if (typeof build_list === 'function') build_list(area);

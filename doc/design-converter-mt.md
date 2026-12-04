@@ -32,10 +32,10 @@ Each YAML item becomes a `conn` object:
   in error messages); `comment`: `STRING`, default empty.
 - `DB` is required (`assert`):
   `make_s7_expression(DB, { disallow_s7express: true, force: { type: NAME } })`.
-  Its `.then()` checks that the DB name is a valid identifier
-  (`/^[\p{L}_][\p{L}\p{N}_]*$/u`) and, through `CPU.conn_DBs`, unique
-  within the CPU: the DB name is also the member name of this
-  connection's poll array in `MT_polls_DB`.
+  The DB name is also the member name of this connection's poll array in
+  `MT_polls_DB`, so `build_list` checks that it is a valid identifier
+  (`/^[\p{L}_][\p{L}\p{N}_]*$/u`). Its uniqueness is checked by the pipeline
+  (see [design-pipeline.md §3](design-pipeline.md#3-two-pass-processing)).
 - `host`: a sequence is joined with `.`, otherwise the string is taken; it
   must be four dot-separated numbers, each `< 256`. Stored as `conn.host`
   (string) and `conn.IP` (four `PINT`s).
@@ -165,9 +165,6 @@ The current implementation deviates from the design above:
 
 - A missing `port` makes pass 2 throw a `TypeError` on
   `conn.port.value` instead of a located configuration error.
-- The DB name identifier and uniqueness checks `throw` inside the
-  `make_s7_expression(...).then()` callback, which becomes an unhandled
-  promise rejection and does not stop the conversion.
 
 ## 7. Tests
 
@@ -187,6 +184,5 @@ the feature names and step7 being the only platform, the built-in symbols,
 being a sequence, the `started_addr`/`data` aliases, the checks on the
 required poll keys, `extra_code` written as is, and `extra_code: FB`
 calling the FB instances of the send and receive DBs, including the error
-for a repeated call. The missing `port` issue of §6 has a test marked
-`todo`; the DB name uniqueness test is marked `skip`, since its unhandled
-rejection would fail the whole test file even as `todo`.
+for a repeated call, and the DB name checks (valid identifier, unique).
+The missing `port` issue of §6 has a test marked `todo`.

@@ -37,9 +37,10 @@ DB），其下有一组轮询。全部模块的轮询表与生成器自建的发
   两种情况都以 `force: { type: 'WORD' }`、默认注释
   `HW module address` 解析，不允许 S7 表达式。
 - `DB` 为必填项（`assert`）：`make_s7_expression`，
-  `disallow_s7express: true`，`force: { type: <上面的类型> }`。在其
-  `.then()` 中检查 DB 名称是合法标识符，并以 `CPU.SC_DBs` 保证同一 CPU
-  内不重复——DB 名称同时用作 `SC_polls_DB` 中该模块轮询数组的成员名。
+  `disallow_s7express: true`，`force: { type: <上面的类型> }`。DB 名称
+  同时用作 `SC_polls_DB` 中该模块轮询数组的成员名，因此 `build_list` 检查它
+  是合法标识符。名称是否重复由流水线检查（见
+  [design-pipeline.zh-cn.md §3](design-pipeline.zh-cn.md#3-两遍处理)）。
 - `polls` 须为序列（`assert`），每项见 §2.2。
 
 ### 2.2 轮询
@@ -140,13 +141,6 @@ DB），其下有一组轮询。全部模块的轮询表与生成器自建的发
 `CP_Poll/CP340_Poll.scl`/`CP_Poll/CP341_Poll.scl`，目标为
 `<output_dir>/` 下同名文件，`IE: 'utf8'`。
 
-## 6. 已知问题
+## 6. 测试
 
-当前实现与上述设计有以下偏差：
-
-- DB 名合法性与唯一性的检查在 `make_s7_expression(...).then()` 回调中
-  `throw`，成为未处理的 Promise 拒绝，转换不会因此停止（与 `MT` 相同）。
-
-## 7. 测试
-
-`test/sc_test.js` 覆盖：功能名、Modbus 请求报文、`send_data` 原样发送、外部发送块、报文偏移与偶数对齐、`mode`/`enable`/`timeout`、功能码 15/16 的 `extra_data` 声明及其 `send_bytes`、后续报文偏移与字节字面量、`custom_trigger` 设置触发初值、`SC_Loop` 调用、`extra_code: FB`、按型号复制的库文件、地址与内置符号，以及型号和发送内容三选一的校验；还覆盖 `module` 符号代替 `module_addr`、两者都缺、缺少 `DB`、`polls` 必须为数组、只支持 step7、`started_addr`/`data` 别名、`is_modbus` 显式标记 `send_data`、各轮询必需键的校验、`extra_code` 原样输出、`extra_code: FB` 调用发送与接收 DB 的 FB 实例及重复调用报错。§6 中 DB 名唯一性的测试标为 `skip`，因为未处理的拒绝即使在 `todo` 下也会使整个测试文件失败。
+`test/sc_test.js` 覆盖：功能名、Modbus 请求报文、`send_data` 原样发送、外部发送块、报文偏移与偶数对齐、`mode`/`enable`/`timeout`、功能码 15/16 的 `extra_data` 声明及其 `send_bytes`、后续报文偏移与字节字面量、`custom_trigger` 设置触发初值、`SC_Loop` 调用、`extra_code: FB`、按型号复制的库文件、地址与内置符号，以及型号和发送内容三选一的校验；还覆盖 `module` 符号代替 `module_addr`、两者都缺、缺少 `DB`、`polls` 必须为数组、只支持 step7、`started_addr`/`data` 别名、`is_modbus` 显式标记 `send_data`、各轮询必需键的校验、`extra_code` 原样输出、`extra_code: FB` 调用发送与接收 DB 的 FB 实例及重复调用报错，以及 DB 名的合法性与唯一性检查。

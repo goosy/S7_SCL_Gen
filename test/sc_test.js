@@ -214,9 +214,14 @@ suite('SC module keys', () => {
         await rejects(gen_data({ yaml }), /没有正确定义背景块/);
     });
 
-    test('module DB names must be unique', { skip: 'known issue: the check throws inside a .then() callback; the unhandled rejection would fail the whole file even as todo' }, async () => {
+    test('module DB names must be unique', async () => {
         const yaml = make_yaml([{ polls: [MODBUS] }, { polls: [MODBUS] }]).replace('- DB: [sc_1, DB12]', '- DB: sc_0');
         await rejects(gen_data({ yaml }), /DB name "sc_0" is not unique/);
+    });
+
+    test('module DB names must be identifiers', async () => {
+        const yaml = make_yaml([{ polls: [MODBUS] }]).replace('sc_0', 'sc-0');
+        await rejects(gen_data({ yaml }), /DB name "sc-0" is a invalid identifier/);
     });
 
     test('polls must be a sequence', async () => {

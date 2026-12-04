@@ -99,6 +99,7 @@ function parse_DB(document, node, DB_names) {
     const fields = create_fields();
     const data_dict = {};
     const DB = {
+        node,
         name: DB_name,
         comment: nullable_value(STRING, node.get('comment'))?.value,
         fields, data_dict,

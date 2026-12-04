@@ -125,14 +125,6 @@ export function initialize_list(area) {
             },
         ).then(symbol => {
             conn.DB = symbol;
-            const name = symbol.name;
-            assert(/^[\p{L}_][\p{L}\p{N}_]*$/u.test(name), new SyntaxError('DB name must be a valid identifier!'));
-            // Check the uniqueness of connection DB within the CPU range
-            CPU.conn_DBs ??= new Set();
-            if (CPU.conn_DBs.has(name)) {
-                throw new SyntaxError(`DB name "${name}" is not unique!`);
-            }
-            CPU.conn_DBs.add(name);
         });
 
         // host IP
@@ -262,6 +254,8 @@ export function build_list(MT) {
     const DBs = new Set(); // Remove duplicates
     let poll_index = list.flatMap(conn => conn.polls).length * 16;
     for (const conn of list) { // Process configuration to form complete data
+        // The DB name is also a member name in the polls DB
+        assert(/^[\p{L}_][\p{L}\p{N}_]*$/u.test(conn.DB.name), new SyntaxError('DB name must be a valid identifier!'));
         const {
             conn_ID_list,
             conn_host_list,

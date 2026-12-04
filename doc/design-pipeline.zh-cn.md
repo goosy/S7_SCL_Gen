@@ -70,6 +70,10 @@ GCL YAML 文件
    `symbol.type_name` 之类的字段，或同一 CPU 上其他功能 area 中的值。
    派生/汇总字段在此计算（例如 `interlock` 的逐字段 SCL 语句、`MT`/`SC`
    轮询的字节偏移打包、`motor` 按平台拼装的参数字符串）。
+   每个 CPU 执行 `build_list` 之前，先由 `check_DB_uniqueness(cpu)` 检查 DB
+   重名：遍历该 CPU 所有 area 的条目，同一个 DB 符号出现第二次时 `elog`，
+   并给出 GCL 位置。条目中存放 DB 符号的键列在 `DB_KEYS` 中；新转换器若用
+   其它键存放自己生成的 DB，须在其中登记。
 
 如果某个 `CPU` 文档尚不存在，但被非 `CPU` 文档引用，会按需合成一个
 （`create_fake_CPU_doc`），默认平台为 `step7`，这样流水线就无需特殊处理

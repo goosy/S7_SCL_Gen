@@ -76,6 +76,11 @@ safely assume all symbols exist yet during pass 1.
    areas on the same CPU. This is where derived/aggregate fields are
    computed (e.g. `interlock`'s per-field SCL statements, `MT`/`SC`'s poll
    byte-offset packing, `motor`'s per-platform parameter string assembly).
+   Before the `build_list` calls of each CPU, `check_DB_uniqueness(cpu)`
+   goes through the items of all its areas and `elog`s, with the GCL
+   position, when a DB symbol occurs a second time. The item keys that hold
+   a DB symbol are listed in `DB_KEYS`; a new converter that keeps a DB it
+   generates under another key must add it there.
 
 A `CPU` document that doesn't exist yet, but is referenced by a non-`CPU`
 document, is synthesized on demand (`create_fake_CPU_doc`) with default
