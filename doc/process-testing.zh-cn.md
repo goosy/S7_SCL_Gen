@@ -13,7 +13,7 @@
 
 1. 如果修改了 `src/converters/` 中的模板或内置符号（非 `.js` 文件），先运行
    `pnpm build`，否则修改不会生效。
-2. 运行 `node --test`。
+2. 运行 `pnpm test`。
 3. 查明与快照的每一处差异的原因。非预期的差异必须修复，直到消失。不得仅为了让
    测试通过而更新快照。可以用 WinMerge 之类的工具对比 `test/snapshots/example/`
    （快照）与 `example/`（新产出）。

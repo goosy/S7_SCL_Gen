@@ -39,7 +39,7 @@
         "build": "node ./build.js",
         "prepublishOnly": "pnpm clean && pnpm build",
         "watch": "nodemon ./build.js",
-        "test": "node --test"
+        "test": "node --test \"test/**/*_test.js\""
     },
     "keywords": [
         "modbusTCP",

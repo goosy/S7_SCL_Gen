@@ -91,7 +91,7 @@ point, resolve the ambiguity with the maintainer before writing code.
   regenerates `src/converter.js` and `src/symbols_buildin.yaml` from the
   contents of `src/converters/`. See
   [design-pipeline.md §5](design-pipeline.md#5-build-time-self-generation).
-- **Tests**: `node --test`. `example/` is both the documentation sample and a
+- **Tests**: `pnpm test`. `example/` is both the documentation sample and a
   regression fixture; all of its output must be covered by a regression test.
   See [design-testing.md](design-testing.md) and
   [process-testing.md](process-testing.md).

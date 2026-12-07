@@ -4,7 +4,7 @@ The requirement is in [spec.md §4](spec.md#4-tools-dependencies-build); how to
 handle snapshot differences after a change is in
 [process-testing.md](process-testing.md).
 
-`node --test` runs everything under `test/` (`node:test`,
+`pnpm test` runs everything under `test/` (`node:test`,
 `node:assert/strict`). What the tests of a feature converter cover is described
 in its `design-converter-<feature>.md`.
 

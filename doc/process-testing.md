@@ -14,7 +14,7 @@ How the snapshot test works is described in
 
 1. If a template or built-in symbols in `src/converters/` (files other than
    `.js`) changed, run `pnpm build` first; the change has no effect before that.
-2. Run `node --test`.
+2. Run `pnpm test`.
 3. Find the cause of every difference from the snapshots. Fix unintended
    differences until none is left. Never update the snapshots just to make the
    test pass. Tools such as WinMerge can compare `test/snapshots/example/` (the

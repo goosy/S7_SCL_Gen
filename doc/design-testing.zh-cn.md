@@ -3,7 +3,7 @@
 测试要求见 [spec.zh-cn.md §4](spec.zh-cn.md#4-工具依赖构建)；修改代码后如何
 处理快照差异见 [process-testing.zh-cn.md](process-testing.zh-cn.md)。
 
-`node --test` 运行 `test/` 下的全部测试（`node:test`、`node:assert/strict`）。
+`pnpm test` 运行 `test/` 下的全部测试（`node:test`、`node:assert/strict`）。
 各功能转换器的测试覆盖范围写在各自的 `design-converter-<feature>.zh-cn.md` 中。
 
 ## 1. `example/` 快照测试

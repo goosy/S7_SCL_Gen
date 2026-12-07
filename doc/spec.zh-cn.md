@@ -85,7 +85,7 @@ TIA Portal 或 PCS7 的 SCL（Structured Control Language，结构化控制语�
   `src/converters/` 的内容重新生成 `src/converter.js` 和
   `src/symbols_buildin.yaml`。见
   [design-pipeline.zh-cn.md §5](design-pipeline.zh-cn.md#5-构建时自生成)。
-- **测试**：`node --test`。`example/` 既是文档示例也是回归测试样例，它的全部
+- **测试**：`pnpm test`。`example/` 既是文档示例也是回归测试样例，它的全部
   产出都必须有回归测试。见 [design-testing.zh-cn.md](design-testing.zh-cn.md) 与
   [process-testing.zh-cn.md](process-testing.zh-cn.md)。
 
