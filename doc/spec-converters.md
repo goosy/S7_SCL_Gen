@@ -258,7 +258,7 @@ optional reset conditions and an `enable` gate.
 **Purpose**: standard start/stop/e-stop motor control and status feedback,
 backed by `Motor_Proc`.
 
-- Platforms: `step7`, `portal`.
+- Platforms: `step7`, `portal`, `pcs7`.
 - Key `list` item keys: `DB`, `enable`, `run`, `error`, `remote` (status
   inputs), `run_action`/`start_action`/`stop_action`/`estop_action` (command
   outputs), `$stateless`, `$over_time`.
@@ -266,6 +266,19 @@ backed by `Motor_Proc`.
   parameters (in+out) as one positional list; Step 7/PCS7 pass only inputs
   to the FB call and then assign each output parameter from the DB
   separately.
+- Commands are reset as soon as they are read. A stop command takes precedence
+  over a start command only when both are present in the same cycle; otherwise
+  the last command decides between starting and stopping. A start command does
+  not cancel an emergency stop in progress.
+- A failed start does not block a stop command, and a failed normal stop does not
+  block a start command. After a failed emergency stop the motor must stop first.
+- Local mode cancels a start or a normal stop in progress, and a lost run enable
+  cancels a start. A motor error does not: the start or stop waits for the run
+  feedback to change; at the timeout the motor is taken as running or stopped
+  according to the run feedback.
+- An emergency stop outputs both the stop coil and the emergency stop coil and
+  switches the run coil off. It is not cancelled by local mode or a motor error,
+  and the run coil stays off if the motor does not stop within the timeout.
 - Library file name: `Motor_Proc(<platform>).scl`.
 
 ## MT (ModbusTCP)

@@ -2,7 +2,7 @@
 
 motor 实现电机的启动、停止、急停控制和状态监视。
 
-- 支持平台：`step7`、`portal`
+- 支持平台：`step7`、`portal`、`pcs7`
 - 生成文件：`Motor_Loop.scl`，内含各电机的背景 DB 和主循环 `Motor_Loop`；另外复制库文件 `Motor_Proc.scl`
 - 使用方法：在 OB 中调用 `Motor_Loop`
 
@@ -57,8 +57,8 @@ HMI 通过写背景 DB 中的 `start_CMD`、`stop_CMD`、`E_stop_CMD` 控制电�
 |---|---|---|
 | `run_action` | `run_coil` | 运行输出，启动后保持，停止时撤回。用于**无自保持**的控制回路 |
 | `start_action` | `start_coil` | 启动脉冲，电机运行或超时后撤回。用于**有自保持**的控制回路 |
-| `stop_action` | `stop_coil` | 停止脉冲，电机停止或超时后撤回 |
-| `estop_action` | `E_stop_coil` | 急停脉冲 |
+| `stop_action` | `stop_coil` | 停止脉冲，正常停止和急停时都输出，电机停止或超时后撤回 |
+| `estop_action` | `E_stop_coil` | 急停脉冲，只在急停时输出 |
 
 根据现场控制回路选择线圈：无自保持回路只需 `run_action`；有自保持回路用 `start_action` + `stop_action`。
 
@@ -75,7 +75,7 @@ HMI 通过写背景 DB 中的 `start_CMD`、`stop_CMD`、`E_stop_CMD` 控制电�
 
 ### 4.1 命令
 
-HMI 写入背景 DB 中的命令位，FB 在执行后自动清除：
+HMI 写入背景 DB 中的命令位，FB 读取后立即自动清除。同一周期内有多个命令时，按优先级只执行一个：
 
 | 命令 | 作用 | 优先级 |
 |---|---|---|
@@ -85,8 +85,14 @@ HMI 写入背景 DB 中的命令位，FB 在执行后自动清除：
 
 以下情况下命令被拒绝（并被清除）：
 
-- `start_CMD`：`enable` 为假，或就地，或故障；
+- `start_CMD`：`enable` 为假，或就地，或故障，或正在急停；
 - `stop_CMD`：就地，或故障。
+
+启动或正常停止过程中切到就地，过程立即取消，启动过程中 `enable` 变为假也立即取消；出现故障则不取消，继续等待 `run` 反馈变化，超时后按 `run` 反馈进入 RUNNING 或 STOPED。
+
+急停时 `stop_coil` 和 `E_stop_coil` 同时输出，`run_coil` 断开。急停不会因就地或故障而取消；超时后电机仍在运行时进入 STOP_FAILURE，`run_coil` 保持断开。
+
+启动过程中可以停止或急停，停止过程中也可以重新启动，以最后到达的命令为准。启动失败后可以停止，正常停止失败后也可以重新启动。急停过程中和急停失败后不接受启动命令，要等电机停下后再启动。命令改变方向后，线圈输出会保持到 `run` 反馈出现相应变化或超时。
 
 ### 4.2 状态 state
 
@@ -96,7 +102,7 @@ HMI 写入背景 DB 中的命令位，FB 在执行后自动清除：
 | 1 | STOPED | 已停止 |
 | 2 | STARTING | 启动中，`start_coil` 输出 |
 | 4 | RUNNING | 运行中 |
-| 8 | STOPPING | 停止中，`stop_coil` 或 `E_stop_coil` 输出 |
+| 8 | STOPPING | 停止中，`stop_coil` 输出，急停时 `E_stop_coil` 也输出 |
 | 16 | START_FAILURE | 启动超时 |
 | 32 | STOP_FAILURE | 停止超时 |
 
@@ -110,7 +116,7 @@ HMI 写入背景 DB 中的命令位，FB 在执行后自动清除：
 // portal：线圈作为 FB 输出参数
 "PUMP-001A"(remote := "DI05-04", ..., start_coil => "DO05-01");
 
-// step7：调用后从背景 DB 赋值
+// step7/pcs7：调用后从背景 DB 赋值
 "Motor_Proc"."PUMP-001A"(remote := "DI05-04", ...);
 "DO05-01" := "PUMP-001A".start_coil;
 ```

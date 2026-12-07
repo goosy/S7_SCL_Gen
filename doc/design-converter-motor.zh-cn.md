@@ -8,7 +8,7 @@
 
 | 文件 | 内容 |
 |---|---|
-| `src/converters/converter_motor.js` | `platforms = ['step7', 'portal']`；`NAME = 'Motor_Proc'`、`LOOP_NAME = 'Motor_Loop'`；`is_feature` 不区分大小写地匹配 `motor` |
+| `src/converters/converter_motor.js` | `platforms = ['step7', 'portal', 'pcs7']`；`NAME = 'Motor_Proc'`、`LOOP_NAME = 'Motor_Loop'`；`is_feature` 不区分大小写地匹配 `motor` |
 | `src/converters/motor.yaml` | 内置符号 `[{{NAME}}, FB514, ...]`、`[{{LOOP_NAME}}, FC514, ...]` |
 | `src/converters/motor.template` | 背景 DB 与 `Motor_Loop` 函数 |
 | `Motor_Proc/`（子模块） | `Motor_Proc(<platform>).scl` |
@@ -46,7 +46,7 @@
 - Portal：`input_paras` 为 `name := value`，`output_paras` 为
   `name => value`，`paras` 把两者连成一个列表，除最后一个外都带 `,`，
   供一次 FB 调用使用。
-- Step 7：`input_paras` 为 `name := value`（只在输入参数之间加 `,`），
+- Step 7/PCS7：`input_paras` 为 `name := value`（只在输入参数之间加 `,`），
   `output_paras` 为独立的赋值语句 `<value> := <DB>.<name>;`。
 
 ## 4. 模板
@@ -59,7 +59,7 @@
   `// {{motor.comment}}`，有 `DB` 的条目再输出调用：
   - Portal：`{{motor.DB.value}}(` 后接 `paras`；`paras_len > 1` 时每个
     参数单独一行并缩进。
-  - Step 7：`"{{NAME}}".{{motor.DB.value}}(` 后接 `input_paras`，
+  - Step 7/PCS7：`"{{NAME}}".{{motor.DB.value}}(` 后接 `input_paras`，
     调用之后逐行输出 `output_paras` 赋值语句。
 
 ## 5. `gen` / `gen_copy_list`
@@ -70,4 +70,4 @@
 
 ## 6. 测试
 
-`test/motor_test.js` 覆盖：背景 DB 的静态参数、Step 7 调用后赋值输出、Portal 一次调用传入输入与输出、单个参数不换行、无 `DB` 条目只输出注释、复制的库文件、不支持 PCS7，以及内置符号。
+`test/motor_test.js` 覆盖：背景 DB 的静态参数、Step 7 调用后赋值输出、Portal 一次调用传入输入与输出、单个参数不换行、无 `DB` 条目只输出注释、复制的库文件、PCS7 的调用与 Step 7 相同，以及内置符号。

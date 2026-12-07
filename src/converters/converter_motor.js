@@ -3,7 +3,7 @@ import { BOOL, STRING, TIME } from '../s7data.js';
 import { context, pad_right, ensure_config } from '../util.js';
 import { posix } from 'node:path';
 
-export const platforms = ['step7', 'portal']; // platforms supported by this feature
+export const platforms = ['step7', 'portal', 'pcs7']; // platforms supported by this feature
 export const NAME = 'Motor_Proc';
 export const LOOP_NAME = 'Motor_Loop';
 const feature = 'motor';

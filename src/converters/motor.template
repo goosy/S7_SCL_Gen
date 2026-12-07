@@ -40,7 +40,7 @@ BEGIN
 {{for motor in list}}{{len = motor.paras_len}}_
 // {{motor.comment}}
   {{_if motor.DB}}_
-    {{_if platform == 'step7'}}"{{NAME}}".{{endif // platform}}_
+    {{_if platform != 'portal'}}"{{NAME}}".{{endif // platform}}_
     {{_motor.DB.value}}(
 
    _{{if platform == 'portal' // 博途平台}}_

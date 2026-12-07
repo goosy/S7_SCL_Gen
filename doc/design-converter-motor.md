@@ -9,7 +9,7 @@ lifecycle shared by all converters see
 
 | File | Contents |
 |---|---|
-| `src/converters/converter_motor.js` | `platforms = ['step7', 'portal']`; `NAME = 'Motor_Proc'`, `LOOP_NAME = 'Motor_Loop'`; `is_feature` matches `motor` case-insensitively |
+| `src/converters/converter_motor.js` | `platforms = ['step7', 'portal', 'pcs7']`; `NAME = 'Motor_Proc'`, `LOOP_NAME = 'Motor_Loop'`; `is_feature` matches `motor` case-insensitively |
 | `src/converters/motor.yaml` | Built-in symbols `[{{NAME}}, FB514, ...]`, `[{{LOOP_NAME}}, FC514, ...]` |
 | `src/converters/motor.template` | Instance DBs and the `Motor_Loop` function |
 | `Motor_Proc/` (submodule) | `Motor_Proc(<platform>).scl` |
@@ -49,7 +49,7 @@ the template only prints them line by line:
 - Portal: `input_paras` are `name := value`, `output_paras` are
   `name => value`, and `paras` joins both into one list with `,` after all
   but the last, for a single FB call.
-- Step 7: `input_paras` are `name := value` (`,` only between inputs);
+- Step 7/PCS7: `input_paras` are `name := value` (`,` only between inputs);
   `output_paras` are separate assignments `<value> := <DB>.<name>;`.
 
 ## 4. Template
@@ -62,7 +62,7 @@ the template only prints them line by line:
   `// {{motor.comment}}`, and items with a `DB` also emit the call:
   - Portal: `{{motor.DB.value}}(` followed by `paras`; with
     `paras_len > 1` each parameter goes on its own indented line.
-  - Step 7: `"{{NAME}}".{{motor.DB.value}}(` followed by `input_paras`,
+  - Step 7/PCS7: `"{{NAME}}".{{motor.DB.value}}(` followed by `input_paras`,
     then the `output_paras` assignments after the call.
 
 ## 5. `gen` / `gen_copy_list`
@@ -74,4 +74,4 @@ the template only prints them line by line:
 
 ## 6. Tests
 
-`test/motor_test.js` covers: static parameters in the instance DB, Step 7 output assignments after the call, the single Portal call with inputs and outputs, a single parameter staying on the call line, an item without `DB` emitting only its comment, the copied library, PCS7 being unsupported, and the built-in symbols.
+`test/motor_test.js` covers: static parameters in the instance DB, Step 7 output assignments after the call, the single Portal call with inputs and outputs, a single parameter staying on the call line, an item without `DB` emitting only its comment, the copied library, PCS7 calling like Step 7, and the built-in symbols.

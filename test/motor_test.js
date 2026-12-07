@@ -86,7 +86,7 @@ suite('motor output', () => {
     });
 
     test('the Motor_Proc library is copied', async () => {
-        for (const platform of ['step7', 'portal']) {
+        for (const platform of ['step7', 'portal', 'pcs7']) {
             const list = await convert_items([''], platform);
             const copy = list.find(item => item.feature === 'motor' && item.type === 'copy');
             ok(copy, platform);
@@ -95,12 +95,11 @@ suite('motor output', () => {
         }
     });
 
-    test('pcs7 is not supported', async (t) => {
-        // An unsupported platform is reported and skipped
-        const error = t.mock.method(console, 'error', () => { });
-        const list = await convert_items([''], 'pcs7');
-        ok(!list.some(item => item.feature === 'motor'));
-        strictEqual(error.mock.callCount(), 1);
+    test('pcs7 calls like step7', async () => {
+        const call = scl => scl.slice(scl.indexOf('FUNCTION "Motor_Loop"'));
+        const scl = call(await render([ALL_KEYS], 'pcs7'));
+        match(scl, /\n"Motor_Proc"\."mo_0"\(/);
+        strictEqual(scl, call(await render([ALL_KEYS])));
     });
 
     test('built-in symbols are Motor_Proc FB514 and Motor_Loop FC514', async () => {

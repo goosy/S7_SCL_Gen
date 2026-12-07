@@ -53,7 +53,7 @@ options:
 | 平台 | 不支持的 feature |
 |---|---|
 | `portal` | `PI`、`MT`、`SC` |
-| `pcs7` | `interlock`、`motor`、`PI`、`MT`、`SC` |
+| `pcs7` | `interlock`、`PI`、`MT`、`SC` |
 
 `output_dir` 中可以使用占位符：
 
