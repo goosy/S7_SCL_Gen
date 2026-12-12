@@ -276,9 +276,11 @@ backed by `Motor_Proc`.
   cancels a start. A motor error does not: the start or stop waits for the run
   feedback to change; at the timeout the motor is taken as running or stopped
   according to the run feedback.
-- An emergency stop outputs both the stop coil and the emergency stop coil and
-  switches the run coil off. It is not cancelled by local mode or a motor error,
-  and the run coil stays off if the motor does not stop within the timeout.
+- An emergency stop outputs the emergency stop coil, and also the stop coil and
+  switches the run coil off, so a normal stop follows it; single-wire and
+  two-wire circuits both need an extra emergency stop coil for an emergency
+  stop. It is not cancelled by local mode or a motor error, and the run coil
+  stays off if the motor does not stop within the timeout.
 - Library file name: `Motor_Proc(<platform>).scl`.
 
 ## MT (ModbusTCP)

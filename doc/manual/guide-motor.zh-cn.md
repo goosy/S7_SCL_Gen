@@ -58,9 +58,9 @@ HMI 通过写背景 DB 中的 `start_CMD`、`stop_CMD`、`E_stop_CMD` 控制电�
 | `run_action` | `run_coil` | 运行输出，启动后保持，停止时撤回。用于**无自保持**的控制回路 |
 | `start_action` | `start_coil` | 启动脉冲，电机运行或超时后撤回。用于**有自保持**的控制回路 |
 | `stop_action` | `stop_coil` | 停止脉冲，正常停止和急停时都输出，电机停止或超时后撤回 |
-| `estop_action` | `E_stop_coil` | 急停脉冲，只在急停时输出 |
+| `estop_action` | `E_stop_coil` | 急停脉冲，只在急停时输出。急停靠它实现，它的停机回路应不受远程/就地切换开关限制 |
 
-根据现场控制回路选择线圈：无自保持回路只需 `run_action`；有自保持回路用 `start_action` + `stop_action`。
+根据现场控制回路选择线圈：无自保持回路只需 `run_action`；有自保持回路用 `start_action` + `stop_action`。两种回路要实现急停，都必须另接 `estop_action`。
 
 **初始值**：
 
@@ -90,7 +90,7 @@ HMI 写入背景 DB 中的命令位，FB 读取后立即自动清除。同一周
 
 启动或正常停止过程中切到就地，过程立即取消，启动过程中 `enable` 变为假也立即取消；出现故障则不取消，继续等待 `run` 反馈变化，超时后按 `run` 反馈进入 RUNNING 或 STOPED。
 
-急停时 `stop_coil` 和 `E_stop_coil` 同时输出，`run_coil` 断开。急停不会因就地或故障而取消；超时后电机仍在运行时进入 STOP_FAILURE，`run_coil` 保持断开。
+急停时 `E_stop_coil` 输出，同时 `stop_coil` 输出、`run_coil` 断开，正常停止也随之执行。急停不会因就地或故障而取消；超时后电机仍在运行时进入 STOP_FAILURE，`run_coil` 保持断开。没有接 `estop_action` 时，就地时的急停通常就以 STOP_FAILURE 告终。
 
 启动过程中可以停止或急停，停止过程中也可以重新启动，以最后到达的命令为准。启动失败后可以停止，正常停止失败后也可以重新启动。急停过程中和急停失败后不接受启动命令，要等电机停下后再启动。命令改变方向后，线圈输出会保持到 `run` 反馈出现相应变化或超时。
 
