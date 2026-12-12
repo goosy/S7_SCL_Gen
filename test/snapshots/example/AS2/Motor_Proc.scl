@@ -5,13 +5,13 @@ KNOW_HOW_PROTECT
 AUTHOR : Goosy
 FAMILY : GooLib
 NAME : MotorPrc
-VERSION : 1.1
+VERSION : 1.2
 // state-based controller of motor
 VAR_INPUT
   remote : Bool := TRUE;         // remote mode, emergency stop is not limited by this
   enable_run : Bool := TRUE;     // enable to start (such as stored energy, high voltage in place, etc.)
   run : Bool;                    // run state input
-  stateless : Bool;              // indicates that the motor has no running state, and no longer judges the start and stop according to the run input
+  run_wired : Bool := TRUE;      // the run feedback is wired; FALSE: start and stop are not judged by the run input
   error : Bool;                  // indicates motor error
   over_time : DInt := 5000;      // coil output timeout (ms)
   delaytime AT over_time : TIME; // same as above, TIME type
@@ -24,7 +24,7 @@ VAR_IN_OUT
 END_VAR
 
 VAR_OUTPUT
-  run_coil : Bool;               // running output coil until stop_CMD. Used in stateless mode
+  run_coil : Bool;               // running output coil until stop_CMD. Used without run feedback
   start_coil : Bool;             // start output, used in self-sustaining motors with start. withdraw signal after motor start or after timeout
   stop_coil : Bool;              // stop output, the signal is withdrawn after the motor stops or after a timeout
   E_stop_coil : Bool;            // emergency stop output
@@ -42,10 +42,6 @@ END_VAR
 VAR_TEMP
   was_running : Bool;      // run_signal of the previous cycle
   blocked : Bool;          // local mode or motor error
-  start_blocked : Bool;    // start not allowed
-  E_stop_request : Bool;   // emergency stop command of this cycle
-  stop_request : Bool;     // valid stop or emergency stop command of this cycle
-  start_request : Bool;    // valid start command of this cycle
   last_state : Int;        // _state of the previous cycle
 END_VAR
 
@@ -62,42 +58,35 @@ END_VAR
 BEGIN
 
 // State machine, implements motor_state.schematex
-// input: remote enable_run stateless error start_CMD stop_CMD E_stop_CMD
+// input: remote enable_run run_wired error start_CMD stop_CMD E_stop_CMD
 // output: run_coil start_coil stop_coil E_stop_coil state
 // inner: run_signal stop_signal emergency
 
-// **** conditions ****
+// **** prologue, see Prologue in motor_state.schematex ****
 #was_running := #run_signal;
-#run_signal := #run AND NOT #stateless;
-#stop_signal := NOT #run AND NOT #stateless;
+#run_signal := #run AND #run_wired;
+#stop_signal := NOT #run AND #run_wired;
 #blocked := NOT #remote OR #error;
-#start_blocked := #blocked OR NOT #enable_run;
-
-// Commands are reset as soon as they are read. Priority of commands in the same
-// cycle: E_stop_CMD > stop_CMD > start_CMD. Between STARTING and STOPPING the
-// last command decides, but a start command does not cancel an emergency stop.
-#E_stop_request := #E_stop_CMD;
-#stop_request := #E_stop_CMD OR (#stop_CMD AND NOT #blocked);
-#start_request := #start_CMD AND NOT #start_blocked AND NOT #stop_request;
-#start_CMD := FALSE;
-#stop_CMD := FALSE;
-#E_stop_CMD := FALSE;
+// From here on a command is the filtered command, not the input.
+// E_stop_CMD is never filtered.
+#stop_CMD := #stop_CMD AND NOT #blocked;
+#start_CMD := #start_CMD AND NOT #blocked AND #enable_run;
+// at most one command: E_stop_CMD, stop_CMD, start_CMD. A stop that cannot
+// act still drops a start.
+#stop_CMD := #stop_CMD AND NOT #E_stop_CMD;
+#start_CMD := #start_CMD AND NOT #E_stop_CMD AND NOT #stop_CMD;
 
 // timeout of STARTING and STOPPING
 #delayon(IN := (#_state = #STARTING) OR (#_state = #STOPPING), PT := #delaytime);
 
 // **** transitions ****
 #last_state := #_state;
-// a stateless motor only has the states UNKNOWN STARTING STOPPING
-IF #stateless AND #_state <> #STARTING AND #_state <> #STOPPING THEN
-  #_state := #UNKNOWN;
-END_IF;
 
 CASE #_state OF
   #UNKNOWN:
-    IF #E_stop_request OR (#stop_request AND NOT #stop_signal) THEN
+    IF #E_stop_CMD OR (#stop_CMD AND NOT #stop_signal) THEN
       #_state := #STOPPING;
-    ELSIF #start_request AND NOT #run_signal THEN
+    ELSIF #start_CMD AND NOT #run_signal THEN
       #_state := #STARTING;
     ELSIF #run_signal THEN
       #_state := #RUNNING;
@@ -105,22 +94,22 @@ CASE #_state OF
       #_state := #STOPED;
     END_IF;
   #STOPED:
-    IF #E_stop_request OR (#run_signal AND #stop_request) THEN
+    IF #E_stop_CMD OR (#stop_CMD AND NOT #stop_signal) THEN
       #_state := #STOPPING;
     ELSIF #run_signal THEN
       #_state := #RUNNING;
-    ELSIF #start_request THEN
+    ELSIF #start_CMD THEN
       #_state := #STARTING;
     END_IF;
   #STARTING:
     // After STOPPING the motor may still be running: only a rising run_signal
     // or the timeout ends the start.
-    IF #stop_request THEN
+    IF #E_stop_CMD OR #stop_CMD THEN
       #_state := #STOPPING;
     ELSIF #run_signal AND NOT #was_running THEN
       #_state := #RUNNING;
-    ELSIF #start_blocked OR #delayon.Q THEN
-      IF #stateless THEN
+    ELSIF #blocked OR NOT #enable_run OR #delayon.Q THEN
+      IF NOT #run_wired THEN
         #_state := #UNKNOWN;
       ELSIF #run_signal THEN
         #_state := #RUNNING;
@@ -131,35 +120,35 @@ CASE #_state OF
       END_IF; // a motor error waits for the run feedback
     END_IF;
   #START_FAILURE:
-    IF #stop_request THEN
+    IF #E_stop_CMD OR #stop_CMD THEN
       #_state := #STOPPING;
     ELSIF #run_signal THEN
       #_state := #RUNNING;
-    ELSIF #start_blocked THEN
+    ELSIF #blocked OR NOT #enable_run THEN
       #_state := #STOPED;
-    ELSIF #start_request THEN
+    ELSIF #start_CMD THEN
       #_state := #STARTING;
     END_IF;
   #RUNNING:
-    IF #E_stop_request THEN // an emergency stop does not need the run feedback
+    IF #E_stop_CMD THEN // an emergency stop does not need the run feedback
       #_state := #STOPPING;
     ELSIF #stop_signal THEN
       #_state := #STOPED;
-    ELSIF #stop_request THEN
+    ELSIF #stop_CMD THEN
       #_state := #STOPPING;
     END_IF;
   #STOPPING:
     // After STARTING the motor may still be about to run: only a falling
     // run_signal or the timeout ends the stop.
-    IF #start_request AND NOT #emergency THEN
+    IF #start_CMD AND NOT #emergency THEN
       #_state := #STARTING;
-    ELSIF #E_stop_request AND NOT #emergency THEN // normal stop becomes emergency stop
+    ELSIF #E_stop_CMD AND NOT #emergency THEN // normal stop becomes emergency stop
       #emergency := TRUE;
       #delayon(IN := FALSE, PT := #delaytime);
     ELSIF #stop_signal AND #was_running THEN
       #_state := #STOPED;
     ELSIF (#blocked AND NOT #emergency) OR #delayon.Q THEN
-      IF #stateless THEN
+      IF NOT #run_wired THEN
         #_state := #UNKNOWN;
       ELSIF #stop_signal THEN
         #_state := #STOPED;
@@ -174,13 +163,13 @@ CASE #_state OF
       END_IF;
     END_IF;
   #STOP_FAILURE:
-    IF #E_stop_request THEN // an emergency stop does not need the run feedback
+    IF #E_stop_CMD THEN // an emergency stop does not need the run feedback
       #_state := #STOPPING;
     ELSIF #stop_signal THEN
       #_state := #STOPED;
-    ELSIF #stop_request THEN
+    ELSIF #stop_CMD THEN
       #_state := #STOPPING;
-    ELSIF #start_request AND NOT #emergency THEN
+    ELSIF #start_CMD AND NOT #emergency THEN
       #_state := #STARTING;
     ELSIF #blocked AND NOT #emergency THEN
       #_state := #RUNNING;
@@ -191,7 +180,7 @@ END_CASE;
 IF #_state <> #last_state THEN
   #delayon(IN := FALSE, PT := #delaytime);
   IF #_state = #STOPPING THEN
-    #emergency := #E_stop_request;
+    #emergency := #E_stop_CMD;
   END_IF;
 END_IF;
 
@@ -203,5 +192,10 @@ END_IF;
 #stop_coil := #_state = #STOPPING; // also in an emergency stop
 #E_stop_coil := (#_state = #STOPPING) AND #emergency;
 #state := #_state;
+
+// **** epilogue, see Epilogue in motor_state.schematex ****
+#start_CMD := FALSE;
+#stop_CMD := FALSE;
+#E_stop_CMD := FALSE;
 
 END_FUNCTION_BLOCK

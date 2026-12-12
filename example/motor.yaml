@@ -41,8 +41,6 @@ list :
   run: DI05-02                   # 运行状态
   error: DI05-03                 # 电机故障输入
   remote: DI05-04                # 电机远程就地操作模式
-  # 以下为BOOL字面量
-  $stateless: false              # 指示为无状态电机，正常省略，默认为false
   # 操作返回延时，可省略，默认2000
   # 类型: null | 整数字面量 | TIME字面量
   # 该设置用于等待电机改变状态的时间，超时后撤回信号并指示启停失败。
@@ -69,7 +67,7 @@ list :
 - comment: C电机
   DB: [PUMP-001C, DB+]
   # 省略 error(默认FALSE) remote(默认TRUE) 参数时，必须保证PLC运行时不被改变
-  $stateless: true       # 指示没有运行状态
+  # 未配置 run：没有运行反馈，背景块的 run_wired 写为 FALSE
   run_action: DO05-08    # run_action参数启停电机
 
 # 用户自写SCL代码，放在循环的开始和结束处。
@@ -123,8 +121,6 @@ list :
   run: DI05-02                   # 运行状态
   error: DI05-03                 # 电机故障输入
   remote: DI05-04                # 电机远程就地操作模式
-  # 以下为BOOL字面量
-  $stateless: false              # 指示为无状态电机，正常省略，默认为false
   # 操作返回延时，可省略，默认2000
   # 类型: null | 整数字面量 | TIME字面量
   # 该设置用于等待电机改变状态的时间，超时后撤回信号并指示启停失败。
@@ -154,7 +150,7 @@ list :
 - comment: C电机
   DB: [PUMP-001C, DB+]
   # 省略 error(默认FALSE) remote(默认TRUE) 参数时，必须保证PLC运行时不被改变
-  $stateless: true       # 指示没有运行状态
+  # 未配置 run：没有运行反馈，背景块的 run_wired 写为 FALSE
   run_action: DO05-08    # run_action参数启停电机
 
 # 用户自写SCL代码，放在循环的开始和结束处。

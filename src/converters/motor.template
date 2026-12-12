@@ -15,9 +15,9 @@ AUTHOR : Goosy
 FAMILY : GooLib
 "{{NAME}}"
 BEGIN
-    {{_if motor.$stateless != null}}_
-    stateless := {{motor.$stateless}};
-    {{_endif //$stateless}}_
+    {{_if !motor.run}}_
+    run_wired := FALSE;
+    {{_endif}}_
     {{_if motor.$over_time != null}}_
     over_time := {{motor.$over_time.DINT}};
     {{_endif //over_time}}_

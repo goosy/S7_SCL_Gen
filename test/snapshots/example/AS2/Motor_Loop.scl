@@ -1,6 +1,6 @@
 ﻿// 本代码由 S7_SCL_SRC_GEN 自动生成。author: goosy.jo@gmail.com
 // 配置文件: motor.yaml
-// 摘要: 63db8593184797e8276f71a76a0561f2
+// 摘要: 4f40eb6bbe55939beea7de7e331e05e9
 
 // motor背景块: A电机
 DATA_BLOCK "PUMP-001A"
@@ -9,7 +9,6 @@ AUTHOR : Goosy
 FAMILY : GooLib
 "Motor_Proc"
 BEGIN
-    stateless := FALSE;
     over_time := L#1000;
 END_DATA_BLOCK
 
@@ -29,7 +28,7 @@ AUTHOR : Goosy
 FAMILY : GooLib
 "Motor_Proc"
 BEGIN
-    stateless := TRUE;
+    run_wired := FALSE;
 END_DATA_BLOCK
 
 

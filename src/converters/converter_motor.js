@@ -1,5 +1,5 @@
 import { make_s7_expression } from '../symbols.js';
-import { BOOL, STRING, TIME } from '../s7data.js';
+import { STRING, TIME } from '../s7data.js';
 import { context, pad_right, ensure_config } from '../util.js';
 import { posix } from 'node:path';
 
@@ -58,7 +58,6 @@ export function initialize_list(area) {
         ['enable', 'run', 'error', 'remote'].forEach(make_bool_s7s);
         ['run_action', 'start_action', 'stop_action', 'estop_action'].forEach(make_bool_s7s);
 
-        motor.$stateless = ensure_config(document, node, '$stateless', BOOL, undefined);
         motor.$over_time = ensure_config(document, node, '$over_time', TIME, undefined);
 
         return motor;

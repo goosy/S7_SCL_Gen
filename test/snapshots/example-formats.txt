@@ -36,7 +36,7 @@ SCL_AS1_step7_CPU410-5H/Limit_Proc.scl: ascii CRLF
 SCL_AS1_step7_CPU410-5H/MT_Loop.scl: gbk CRLF
 SCL_AS1_step7_CPU410-5H/MT_Poll.scl: gbk CRLF
 SCL_AS1_step7_CPU410-5H/Motor_Loop.scl: gbk CRLF
-SCL_AS1_step7_CPU410-5H/Motor_Proc.scl: gbk CRLF
+SCL_AS1_step7_CPU410-5H/Motor_Proc.scl: ascii CRLF
 SCL_AS1_step7_CPU410-5H/PI_Loop.scl: gbk CRLF
 SCL_AS1_step7_CPU410-5H/PI_Proc.scl: gbk CRLF
 SCL_AS1_step7_CPU410-5H/README.zh-cn.md: utf8 LF

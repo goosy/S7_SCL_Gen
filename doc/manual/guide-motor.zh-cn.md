@@ -66,8 +66,9 @@ HMI 通过写背景 DB 中的 `start_CMD`、`stop_CMD`、`E_stop_CMD` 控制电�
 
 | 属性 | 类型 | 说明 |
 |---|---|---|
-| `$stateless` | 布尔 | 无运行状态反馈的电机设为 `true`，默认 `false` |
 | `$over_time` | TIME \| 整数毫秒 | 等待电机状态变化的超时时间，FB 默认 5000 毫秒 |
+
+**运行反馈**：未配置 `run` 时，背景 DB 中写入 `run_wired := FALSE`，视为没有运行反馈。
 
 未配置的输入参数不会传给 FB，FB 使用背景 DB 中的值。**此时必须保证这些值在运行中不会被其它程序改变**；如果担心被改，可以显式写 `enable: true`、`remote: true`、`error: false`。
 
@@ -106,7 +107,7 @@ HMI 写入背景 DB 中的命令位，FB 读取后立即自动清除。同一周
 | 16 | START_FAILURE | 启动超时 |
 | 32 | STOP_FAILURE | 停止超时 |
 
-启动/停止中超过 `over_time` 仍未收到对应的运行状态时，撤回线圈并进入失败状态。无状态电机（`$stateless: true`）不判断 `run`，超时后回到 UNKNOWN。
+启动/停止中超过 `over_time` 仍未收到对应的运行状态时，撤回线圈并进入失败状态。未配置 `run` 的电机不判断运行反馈，超时后回到 UNKNOWN。
 
 ## 5. 平台差异
 
@@ -141,10 +142,9 @@ list:
   run: DI06-01
   run_action: DO06-01
 
-# 无状态反馈
+# 无运行反馈：不配置 run
 - comment: C电机
   DB: [PUMP-001C, DB+]
-  $stateless: true
   run_action: DO05-08
 ```
 
@@ -154,4 +154,4 @@ list:
 |---|---|
 | HMI 启动无反应 | `enable` 为假、就地模式或故障 |
 | 状态停在 START_FAILURE | `over_time` 内没有收到 `run` 反馈；检查反馈信号或加大 `$over_time` |
-| 状态一直是 UNKNOWN | 没有配置 `run`，或设置了 `$stateless: true` |
+| 状态一直是 UNKNOWN | 没有配置 `run`，电机视为没有运行反馈 |

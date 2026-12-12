@@ -44,10 +44,17 @@ async function render(items, platform) {
 }
 
 suite('motor output', () => {
-    test('static parameters go to the instance DB', async () => {
+    test('an unconfigured run and static parameters go to the instance DB', async () => {
         match(
-            await render(['$stateless: true, $over_time: T#5s']),
-            /\nDATA_BLOCK "mo_0"\nAUTHOR : Goosy\nFAMILY : GooLib\n"Motor_Proc"\nBEGIN\n {4}stateless := TRUE;\n {4}over_time := L#5000;\nEND_DATA_BLOCK\n/,
+            await render(['$over_time: T#5s']),
+            /\nDATA_BLOCK "mo_0"\nAUTHOR : Goosy\nFAMILY : GooLib\n"Motor_Proc"\nBEGIN\n {4}run_wired := FALSE;\n {4}over_time := L#5000;\nEND_DATA_BLOCK\n/,
+        );
+    });
+
+    test('a configured run leaves run_wired at its default', async () => {
+        match(
+            await render(['run: [RUN, I0.3]']),
+            /\nDATA_BLOCK "mo_0"\nAUTHOR : Goosy\nFAMILY : GooLib\n"Motor_Proc"\nBEGIN\nEND_DATA_BLOCK\n/,
         );
     });
 

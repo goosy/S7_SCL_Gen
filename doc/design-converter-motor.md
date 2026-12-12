@@ -30,8 +30,7 @@ each YAML item becomes a `motor` object:
   configured, `make_s7_expression` with `force: { type: 'BOOL' }`, default
   comment `<comment> <key>` (no default comment when `comment` is empty),
   S7 expressions allowed. Output keys are not checked for assignability.
-- `$stateless`: `BOOL` or `undefined`; `$over_time`: `TIME` or
-  `undefined`.
+- `$over_time`: `TIME` or `undefined`.
 
 ## 3. `build_list`
 
@@ -56,8 +55,9 @@ the template only prints them line by line:
 
 - Each item with a `DB` gets a `DATA_BLOCK {{motor.DB.value}}` of type
   `"{{NAME}}"`, plus `{ S7_Optimized_Access := 'FALSE' }` on Portal; the
-  `BEGIN` section writes `stateless` and `over_time` (as `DINT`) only when
-  defined.
+  `BEGIN` section writes `run_wired := FALSE;` when `run` is not configured
+  (no run feedback configured means not wired), and `over_time` (as `DINT`)
+  only when defined.
 - `Motor_Loop` supports `loop_begin`/`loop_end`; each item emits
   `// {{motor.comment}}`, and items with a `DB` also emit the call:
   - Portal: `{{motor.DB.value}}(` followed by `paras`; with
@@ -74,4 +74,4 @@ the template only prints them line by line:
 
 ## 6. Tests
 
-`test/motor_test.js` covers: static parameters in the instance DB, Step 7 output assignments after the call, the single Portal call with inputs and outputs, a single parameter staying on the call line, an item without `DB` emitting only its comment, the copied library, PCS7 calling like Step 7, and the built-in symbols.
+`test/motor_test.js` covers: `run_wired` and static parameters in the instance DB, Step 7 output assignments after the call, the single Portal call with inputs and outputs, a single parameter staying on the call line, an item without `DB` emitting only its comment, the copied library, PCS7 calling like Step 7, and the built-in symbols.

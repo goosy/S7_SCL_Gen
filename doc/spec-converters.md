@@ -261,12 +261,17 @@ backed by `Motor_Proc`.
 - Platforms: `step7`, `portal`, `pcs7`.
 - Key `list` item keys: `DB`, `enable`, `run`, `error`, `remote` (status
   inputs), `run_action`/`start_action`/`stop_action`/`estop_action` (command
-  outputs), `$stateless`, `$over_time`.
+  outputs), `$over_time`.
 - Output parameter layout differs by platform: Portal calls the FB with all
   parameters (in+out) as one positional list; Step 7/PCS7 pass only inputs
   to the FB call and then assign each output parameter from the DB
   separately.
-- Commands are reset as soon as they are read. A stop command takes precedence
+- An unconfigured `run` means no run feedback: the instance DB sets
+  `run_wired` to FALSE, `Motor_Proc` no longer judges start and stop by the
+  run feedback, and a start or stop returns to UNKNOWN after the timeout.
+- A command is valid only in its cycle and is reset when the block ends. In
+  local mode or with a motor error only the emergency stop command is valid,
+  and a start command is not valid without the run enable. A stop command takes precedence
   over a start command only when both are present in the same cycle; otherwise
   the last command decides between starting and stopping. A start command does
   not cancel an emergency stop in progress.

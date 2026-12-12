@@ -28,8 +28,7 @@
   `make_s7_expression`，`force: { type: 'BOOL' }`，默认注释为
   `<comment> <键名>`（`comment` 为空时不加默认注释），允许 S7 表达式。
   输出键的可赋值性目前不做检查。
-- `$stateless`：`BOOL` 或 `undefined`；`$over_time`：`TIME` 或
-  `undefined`。
+- `$over_time`：`TIME` 或 `undefined`。
 
 ## 3. `build_list`
 
@@ -53,8 +52,9 @@
 
 - 每个有 `DB` 的条目生成一个类型为 `"{{NAME}}"` 的
   `DATA_BLOCK {{motor.DB.value}}`，Portal 上另加
-  `{ S7_Optimized_Access := 'FALSE' }`；`BEGIN` 段仅在已定义时写入
-  `stateless` 与以 `DINT` 写入的 `over_time`。
+  `{ S7_Optimized_Access := 'FALSE' }`；`BEGIN` 段在未配置 `run` 时写入
+  `run_wired := FALSE;`（没有配置运行反馈即视为未接线），仅在已定义时以 `DINT`
+  写入 `over_time`。
 - `Motor_Loop` 支持 `loop_begin`/`loop_end`；每个条目输出
   `// {{motor.comment}}`，有 `DB` 的条目再输出调用：
   - Portal：`{{motor.DB.value}}(` 后接 `paras`；`paras_len > 1` 时每个
@@ -70,4 +70,4 @@
 
 ## 6. 测试
 
-`test/motor_test.js` 覆盖：背景 DB 的静态参数、Step 7 调用后赋值输出、Portal 一次调用传入输入与输出、单个参数不换行、无 `DB` 条目只输出注释、复制的库文件、PCS7 的调用与 Step 7 相同，以及内置符号。
+`test/motor_test.js` 覆盖：背景 DB 的 `run_wired` 与静态参数、Step 7 调用后赋值输出、Portal 一次调用传入输入与输出、单个参数不换行、无 `DB` 条目只输出注释、复制的库文件、PCS7 的调用与 Step 7 相同，以及内置符号。
