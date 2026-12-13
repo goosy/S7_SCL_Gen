@@ -10,7 +10,7 @@
 |---|---|
 | `src/converters/converter_valve.js` | `platforms = ['step7', 'pcs7', 'portal']`；`NAME = 'Valve_Proc'`、`LOOP_NAME = 'Valve_Loop'`；`is_feature` 不区分大小写地匹配 `valve` |
 | `src/converters/valve.yaml` | 内置符号 `[{{NAME}}, FB513, ...]`、`[{{LOOP_NAME}}, FC513, ...]` |
-| `src/converters/valve.template` | 背景 DB 与 `Valve_Loop` 函数（含状态字常量） |
+| `src/converters/valve.template` | 背景 DB 与 `Valve_Loop` 函数 |
 | `Valve_Proc/`（子模块） | `Valve_Proc(<platform>).scl` |
 
 ## 2. `initialize_list`
@@ -48,9 +48,10 @@
     `FT_zone`，以及以 `DINT` 写入的 `action_time`、`signal_time`。
   - 总是写入 `AI := W#16#8000;`。
   - 未配置 `remote` 时写入 `remote := TRUE;`（没有远程信号即视为远程）。
-- `Valve_Loop` 先声明状态字及 AI 边界常量（`S7_ZERO`、`S7_SPAN`、
-  `S7_AI_MIN(_WORD)`、`S7_AI_MAX(_WORD)`、`STOP_STATUS` …
-  `POSITION_STATUS`）：Portal 用带类型的 `VAR CONSTANT`，Step 7/PCS7 用
+  - 未配置 `CP` 时写入 `CP_wired := FALSE;`，未配置 `OP` 时写入
+    `OP_wired := FALSE;`（没有配置限位开关即视为未接线）。
+- `Valve_Loop` 先声明 AI 边界常量（`S7_ZERO`、`S7_SPAN`、
+  `S7_AI_MIN(_WORD)`、`S7_AI_MAX(_WORD)`）：Portal 用带类型的 `VAR CONSTANT`，Step 7/PCS7 用
   `CONST`。
 - 支持 `loop_begin`/`loop_end`；每个条目输出 `// {{valve.comment}}`，
   有 `DB` 的条目再输出调用。`AI` 未配置时传入 `S7_AI_MIN_WORD`
@@ -69,4 +70,4 @@
 
 ## 6. 测试
 
-`test/valve_test.js` 覆盖：背景 DB 的 `AI`/`remote` 初值与静态参数、Portal 的优化访问属性、两种平台的常量声明与调用、PCS7 与 Step 7 相同的调用、无 `DB` 条目只输出注释、缺少 `AI` 时传入 `S7_AI_MIN_WORD`、复制的库文件，以及内置符号。
+`test/valve_test.js` 覆盖：背景 DB 的 `AI`/`remote`/`CP_wired`/`OP_wired` 初值与静态参数、Portal 的优化访问属性、两种平台的常量声明与调用、PCS7 与 Step 7 相同的调用、无 `DB` 条目只输出注释、缺少 `AI` 时传入 `S7_AI_MIN_WORD`、复制的库文件，以及内置符号。

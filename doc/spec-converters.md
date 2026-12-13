@@ -392,6 +392,15 @@ scaling, backed by `Valve_Proc`.
   Portal, DB-field-to-symbol assignment statements on Step 7/PCS7),
   `$zero_raw`/`$span_raw`/`$overflow_SP`/`$underflow_SP` (AI scaling),
   `$FT_zone`, `$action_time`, `$signal_time`.
-- Output also defines platform-appropriate `VAR CONSTANT`/`CONST` status
-  word constants (`STOP_STATUS`, `OPEN_STATUS`, …) used by the loop.
+- A limit switch that is not configured (`CP` or `OP` missing) is taken as
+  not wired: the instance DB sets `CP_wired`/`OP_wired` to FALSE, and
+  `Valve_Proc` takes that end from the valve position within `FT_zone`.
+  Without the switch and without a valid position, a move ends in UNKNOWN
+  when `action_time` has elapsed.
+- Every move that does not end at a limit switch stops through the stop
+  output for `signal_time`. Local mode cancels a move at once; a valve error
+  ends it through the stop. A reversal switches the coils directly.
+- In local mode a valve between the ends is UNKNOWN, because it may be moved
+  locally: UNKNOWN means that the state of the valve is not known, STOPED is
+  the middle position in remote mode only.
 - Library file name: `Valve_Proc(<platform>).scl`.

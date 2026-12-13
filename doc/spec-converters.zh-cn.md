@@ -335,6 +335,12 @@
   DB 字段到符号的赋值语句）、`$zero_raw`/`$span_raw`/`$overflow_SP`/
   `$underflow_SP`（AI 量程转换）、`$FT_zone`、`$action_time`、
   `$signal_time`。
-- 输出中还会定义与平台相适应的 `VAR CONSTANT`/`CONST` 状态字常量
-  （`STOP_STATUS`、`OPEN_STATUS` 等），供循环函数使用。
+- 未配置的限位开关（缺少 `CP` 或 `OP`）视为未接线：背景 DB 把
+  `CP_wired`/`OP_wired` 设为 FALSE，`Valve_Proc` 改由阀位在 `FT_zone` 以内
+  判定到达该端。既没有限位开关、阀位也无效时，动作到 `action_time` 后进入
+  UNKNOWN。
+- 凡不是停在限位开关上的动作，都经停止输出（持续 `signal_time`）结束。就地
+  模式立即取消动作；阀门故障经停止结束动作。换向直接切换线圈。
+- 就地模式下处于中间位置的阀门为 UNKNOWN，因为它可能正被就地操作：UNKNOWN
+  表示不知道阀门处于什么状态，STOPED 只用于远程模式下的中间位置。
 - 库文件名：`Valve_Proc(<platform>).scl`。

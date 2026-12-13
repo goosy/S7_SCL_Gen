@@ -44,16 +44,22 @@ async function render(items, platform) {
 }
 
 suite('valve instance DB', () => {
-    test('without configuration only AI and remote are initialized', async () => {
+    test('without configuration AI, remote and the unwired limit switches are initialized', async () => {
         match(
             await render(['']),
-            /\nDATA_BLOCK "va_0"\nAUTHOR : Goosy\nFAMILY : GooLib\n"Valve_Proc"\nBEGIN\n {4}AI := W#16#8000;\n {4}remote := TRUE;\nEND_DATA_BLOCK\n/,
+            /\nDATA_BLOCK "va_0"\nAUTHOR : Goosy\nFAMILY : GooLib\n"Valve_Proc"\nBEGIN\n {4}AI := W#16#8000;\n {4}remote := TRUE;\n {4}CP_wired := FALSE;\n {4}OP_wired := FALSE;\nEND_DATA_BLOCK\n/,
         );
+    });
+
+    test('a configured limit switch keeps the wired default', async () => {
+        match(await render(['CP: [CP1, I0.0]']), /\n {4}remote := TRUE;\n {4}OP_wired := FALSE;\nEND_DATA_BLOCK\n/);
+        match(await render(['OP: [OP1, I0.1]']), /\n {4}remote := TRUE;\n {4}CP_wired := FALSE;\nEND_DATA_BLOCK\n/);
     });
 
     test('static parameters are written when defined', async () => {
         const params = '$zero_raw: 100, $span_raw: 27000, $overflow_SP: 28000, $underflow_SP: -500, '
-            + '$FT_zone: 2.5, $action_time: T#30s, $signal_time: T#1s, remote: [RM1, I0.3]';
+            + '$FT_zone: 2.5, $action_time: T#30s, $signal_time: T#1s, remote: [RM1, I0.3], '
+            + 'CP: [CP1, I0.0], OP: [OP1, I0.1]';
         match(
             await render([params]),
             /\nBEGIN\n {4}zero_raw := 100;\n {4}span_raw := 27000;\n {4}overflow_SP := 28000;\n {4}underflow_SP := -500;\n {4}AI := W#16#8000;\n {4}FT_zone := 2\.5;\n {4}action_time := L#30000;\n {4}signal_time := L#1000;\nEND_DATA_BLOCK\n/,
@@ -69,7 +75,7 @@ suite('valve loop', () => {
     test('step7 passes inputs and assigns outputs after the call', async () => {
         const scl = await render([IO_KEYS]);
         match(scl, /\nCONST\n {4}S7_ZERO := 0;\n/);
-        match(scl, /\n {4}POSITION_STATUS := W#16#20;\nEND_CONST\n/);
+        match(scl, /\n {4}S7_AI_MAX_WORD := W#16#7FFF;\nEND_CONST\n/);
         match(
             scl,
             /\n"Valve_Proc"\."va_0"\(\n {4}AI := "POS",\n {4}CP := "CP1",\n {4}OP := "OP1",\n {4}error := "ER1",\n {4}remote := "RM1"\);\n"CA" := "va_0"\.close_action;\n"OA" := "va_0"\.open_action;\n"SA" := "va_0"\.stop_action;\n"KA" := "va_0"\.control_action;\n/,
@@ -79,7 +85,7 @@ suite('valve loop', () => {
     test('portal passes inputs and outputs in one call', async () => {
         const scl = await render([IO_KEYS], 'portal');
         match(scl, /\nVAR CONSTANT\n {4}S7_ZERO : Int := 0;\n/);
-        match(scl, /\n {4}POSITION_STATUS : Word := WORD#16#0020;\nEND_VAR\n/);
+        match(scl, /\n {4}S7_AI_MAX_WORD : Word := WORD#16#7FFF;\nEND_VAR\n/);
         match(
             scl,
             /\n"va_0"\(\n {4}AI := "POS",\n {4}CP := "CP1",\n {4}OP := "OP1",\n {4}error := "ER1",\n {4}remote := "RM1",\n {4}close_action => "CA",\n {4}open_action => "OA",\n {4}stop_action => "SA",\n {4}control_action => "KA"\);\n/,

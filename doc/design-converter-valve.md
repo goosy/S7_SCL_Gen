@@ -11,7 +11,7 @@ lifecycle shared by all converters see
 |---|---|
 | `src/converters/converter_valve.js` | `platforms = ['step7', 'pcs7', 'portal']`; `NAME = 'Valve_Proc'`, `LOOP_NAME = 'Valve_Loop'`; `is_feature` matches `valve` case-insensitively |
 | `src/converters/valve.yaml` | Built-in symbols `[{{NAME}}, FB513, ...]`, `[{{LOOP_NAME}}, FC513, ...]` |
-| `src/converters/valve.template` | Instance DBs and the `Valve_Loop` function (with status word constants) |
+| `src/converters/valve.template` | Instance DBs and the `Valve_Loop` function |
 | `Valve_Proc/` (submodule) | `Valve_Proc(<platform>).scl` |
 
 ## 2. `initialize_list`
@@ -51,11 +51,13 @@ Not exported. All platform differences branch in the template.
     `FT_zone`, and `action_time`/`signal_time` (as `DINT`) when defined;
   - always writes `AI := W#16#8000;`;
   - writes `remote := TRUE;` when `remote` is not configured (no remote
-    signal means remote).
-- `Valve_Loop` first declares the status word and AI bound constants
-  (`S7_ZERO`, `S7_SPAN`, `S7_AI_MIN(_WORD)`, `S7_AI_MAX(_WORD)`,
-  `STOP_STATUS` … `POSITION_STATUS`): typed `VAR CONSTANT` on Portal,
-  `CONST` on Step 7/PCS7.
+    signal means remote);
+  - writes `CP_wired := FALSE;` when `CP` is not configured and
+    `OP_wired := FALSE;` when `OP` is not configured (no limit switch
+    configured means not wired).
+- `Valve_Loop` first declares the AI bound constants (`S7_ZERO`,
+  `S7_SPAN`, `S7_AI_MIN(_WORD)`, `S7_AI_MAX(_WORD)`): typed
+  `VAR CONSTANT` on Portal, `CONST` on Step 7/PCS7.
 - It supports `loop_begin`/`loop_end`; each item emits
   `// {{valve.comment}}`, and items with a `DB` also emit the call. When
   `AI` is not configured, `S7_AI_MIN_WORD` is passed (`#S7_AI_MIN_WORD` on
@@ -75,4 +77,4 @@ Not exported. All platform differences branch in the template.
 
 ## 6. Tests
 
-`test/valve_test.js` covers: the `AI`/`remote` initial values and static parameters of the instance DB, the Portal optimized access attribute, the constant declarations and calls on both platforms, the PCS7 call matching Step 7, an item without `DB` emitting only its comment, `S7_AI_MIN_WORD` passed when `AI` is missing, the copied library, and the built-in symbols.
+`test/valve_test.js` covers: the `AI`/`remote`/`CP_wired`/`OP_wired` initial values and static parameters of the instance DB, the Portal optimized access attribute, the constant declarations and calls on both platforms, the PCS7 call matching Step 7, an item without `DB` emitting only its comment, `S7_AI_MIN_WORD` passed when `AI` is missing, the copied library, and the built-in symbols.

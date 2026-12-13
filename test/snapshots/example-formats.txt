@@ -45,6 +45,6 @@ SCL_AS1_step7_CPU410-5H/SC_Loop.scl: gbk CRLF
 SCL_AS1_step7_CPU410-5H/Timer_Loop.scl: gbk CRLF
 SCL_AS1_step7_CPU410-5H/Timer_Proc.scl: ascii CRLF
 SCL_AS1_step7_CPU410-5H/Valve_Loop.scl: gbk CRLF
-SCL_AS1_step7_CPU410-5H/Valve_Proc.scl: gbk CRLF
+SCL_AS1_step7_CPU410-5H/Valve_Proc.scl: ascii CRLF
 SCL_AS1_step7_CPU410-5H/main.scl: gbk CRLF
 SCL_AS1_step7_CPU410-5H/symbols.asc: gbk CRLF

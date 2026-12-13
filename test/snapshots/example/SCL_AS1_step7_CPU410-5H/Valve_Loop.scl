@@ -1,6 +1,6 @@
 // 本代码由 S7_SCL_SRC_GEN 自动生成。author: goosy.jo@gmail.com
 // 配置文件: valve.yaml
-// 摘要: b52d1a4559ec30f6b5aa2dcae319edc7
+// 摘要: dbe540ef630f29b35493dc86704af355
 
 // valve 背景块: A阀门 2DO回路，开与关都是得电动作、失电停止
 DATA_BLOCK "MGV-1201A"
@@ -41,6 +41,8 @@ FAMILY : GooLib
 BEGIN
     AI := W#16#8000;
     remote := TRUE;
+    CP_wired := FALSE;
+    OP_wired := FALSE;
 END_DATA_BLOCK
 
 
@@ -53,13 +55,6 @@ CONST
     S7_AI_MIN_WORD := W#16#8000;
     S7_AI_MAX := 32767;
     S7_AI_MAX_WORD := W#16#7FFF;
-    STOP_STATUS := W#16#0;
-    CLOSE_STATUS := W#16#1;
-    OPEN_STATUS := W#16#2;
-    STOPPING_STATUS := W#16#4;
-    CLOSING_STATUS := W#16#8;
-    OPENNING_STATUS := W#16#10;
-    POSITION_STATUS := W#16#20;
 END_CONST
 BEGIN
 // 这里的代码将在 Valve_Loop 循环开始时执行
