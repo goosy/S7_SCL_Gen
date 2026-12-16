@@ -6,6 +6,99 @@ the English notes first, followed by the Chinese notes.
 本文件记录各版本的重要改动，从 2.0.1 开始。每个版本先列英文说明，随后是
 中文说明。
 
+## 2.1.0 - 2026-12-17
+
+### Features
+
+- `Motor_Proc` is updated to v1.2. Its control logic is rewritten as a
+  state machine. The motor feature now supports pcs7, which calls the block
+  like step7.
+- **Breaking:** motor no longer reads `$stateless`. The block input
+  `stateless` is replaced by its inverse `run_wired`, which is derived from
+  `run`: an item without `run` is a motor without run feedback. Remove
+  `$stateless` from the configuration, and leave out `run` for a motor that
+  had it set to `true`. The instance DBs of `Motor_Proc` must be regenerated
+  in existing projects.
+- `Valve_Proc` is updated to v1.4. Its control logic is rewritten as a state
+  machine, and it adds the inputs `CP_wired` and `OP_wired`. An item without
+  `CP` or `OP` sets the matching input to FALSE in its instance DB, and that
+  end is then taken from the valve position. A move that does not end at a
+  limit switch now stops through the stop output, which fixes positioning
+  of three-coil valves (open, close, stop). In local mode a valve between the
+  ends is now UNKNOWN instead of STOPED, since it may be moved locally. The
+  block interface changes, so the instance DBs of `Valve_Proc` must be
+  regenerated in existing projects.
+
+### Fixes
+
+- `AI_Proc` is updated to v2.0, which brings its PCS7 version in line with the
+  other two. The limit flags are cleared at once on `SP_error`, also when
+  `FT_time` is not 0. The default of `dead_zone` is 0.5 instead of 2.0, so a
+  pcs7 item without `$dead_zone` gets a smaller dead zone.
+- Configuration errors carry the GCL file, line and source text: undefined
+  symbols where S7 expressions are not allowed, invalid expressions, missing
+  required items and items of the wrong type. Errors found in the first pass
+  stop the conversion and the CLI exits with a non-zero code; they used to
+  crash later with a `TypeError` or an unhandled rejection.
+- A DB used by more than one list item is rejected, also across features
+  of the same CPU. It used to generate the DATA_BLOCK and its calls twice.
+- SC: the configured `custom_trigger` is written as the initial value
+  instead of always FALSE, and function codes 15/16 get the right
+  `send_bytes` and `extra_data` bytes.
+- AI and limit no longer throw a `TypeError` on an item with `input` but
+  no `DB`.
+- `--rules` accepts an absolute path with a drive letter; the CLI used to
+  crash on it.
+- PI numbers its missing module address error from 1, like its other
+  errors.
+- The npm package no longer contains local files: the `.local/` notes and
+  the agent instructions `AGENTS.md` and `CLAUDE.md`.
+
+### Documentation
+
+- Every converter has its own design document.
+- The spec maps GET/PUT to FB14/FB15 on S7-300 and keeps SFB14/SFB15 on
+  S7-400.
+
+### 新功能
+
+- `Motor_Proc` 升级到 v1.2。控制逻辑改写为状态机。motor 功能新增 pcs7 支持，
+  调用方式与 step7 相同。
+- **不兼容：** motor 不再读取 `$stateless`。块输入 `stateless` 改为取反的
+  `run_wired`，由 `run` 决定：未配置 `run` 的条目就是无运行反馈的电机。请从配置
+  中删除 `$stateless`，原来设为 `true` 的电机不要配置 `run`。已有项目需要重新
+  生成 `Motor_Proc` 的背景 DB。
+- `Valve_Proc` 升级到 v1.4。控制逻辑改写为状态机，新增输入 `CP_wired` 和
+  `OP_wired`。未配置 `CP` 或 `OP` 的条目会在背景 DB 中把对应输入设为 FALSE，
+  该端改由阀位判断。不在限位开关处结束的动作改为经停止输出停下，修正了
+  开、关、停三线圈阀门的定位。就地时处于中间位置的阀门改为 UNKNOWN，不再是
+  STOPED，因为它可能正被就地操作。块接口有变化，已有项目需要重新生成
+  `Valve_Proc` 的背景 DB。
+
+### 修复
+
+- `AI_Proc` 升级到 v2.0，PCS7 版与另两版保持一致：出现 `SP_error` 时，即使
+  `FT_time` 不为 0，超限标志也立即清零；`dead_zone` 默认值由 2.0 改为 0.5，
+  未配置 `$dead_zone` 的 pcs7 条目死区会变小。
+- 配置错误会指明 GCL 文件、行号和源文本，包括：不允许 S7 表达式处引用了
+  未定义符号、表达式无效、缺少必填项、配置项类型错误。第一遍发现的错误会
+  中止转换，CLI 以非零退出码结束；以前会在后面以 `TypeError` 或未处理的
+  rejection 崩溃。
+- 多个列表项使用同一个 DB 时报错，同一 CPU 的不同功能之间也是如此。以前会
+  把 DATA_BLOCK 及其调用生成两次。
+- SC：`custom_trigger` 的初值按配置写入，不再总是 FALSE；功能码 15/16 的
+  `send_bytes` 和 `extra_data` 字节改为正确值。
+- AI 和 limit 的条目有 `input` 而没有 `DB` 时不再抛出 `TypeError`。
+- `--rules` 可以使用带盘符的绝对路径，以前 CLI 会因此崩溃。
+- PI 缺少模块地址的报错改为从 1 开始编号，与其它报错一致。
+- npm 包不再包含本地文件：`.local/` 笔记，以及代理指令文件 `AGENTS.md` 和
+  `CLAUDE.md`。
+
+### 文档
+
+- 每个转换器都有了自己的设计文档。
+- 规格中 S7-300 的 GET/PUT 对应 FB14/FB15，S7-400 仍为 SFB14/SFB15。
+
 ## 2.0.2 - 2026-12-02
 
 ### Fixes
