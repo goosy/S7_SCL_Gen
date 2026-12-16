@@ -22,3 +22,8 @@ example/*/
 example-lib/*/
 test/
 .pnp*
+
+# local maintainer notes and agent instructions
+/.local/
+AGENTS.md
+CLAUDE.md
