@@ -1,5 +1,7 @@
 import { deepStrictEqual, match, ok, rejects, strictEqual } from "node:assert/strict";
 import { suite, test } from 'node:test';
+import { existsSync } from 'node:fs';
+import { posix } from 'node:path';
 import { convert as gc } from 'gooplate';
 import { gen_data } from '../src/gen_data.js';
 import { context } from '../src/util.js';
@@ -207,7 +209,27 @@ suite('MT loop', () => {
         const items = await gen_data({ yaml: make_yaml(null, ['']) });
         const copy = items.find(item => item.feature === 'MT' && item.type === 'copy');
         ok(copy);
-        deepStrictEqual([copy.source, copy.distance], ['MT_Poll/MT_Poll.scl', 'T/MT_Poll.scl']);
+        deepStrictEqual([copy.source, copy.distance], ['MT_Poll/MT_Poll(step7).scl', 'T/MT_Poll.scl']);
+        ok(existsSync(posix.join(copy.input_dir, copy.source)), copy.source);
+    });
+
+    test('pcs7 copies its own MT_Poll library', async () => {
+        const yaml = make_yaml(null, ['']).replace('name: T-CPU', 'name: T-CPU\nplatform: pcs7');
+        const items = await gen_data({ yaml });
+        ok(items.some(item => item.feature === 'MT' && item.type === 'convert'));
+        const copy = items.find(item => item.feature === 'MT' && item.type === 'copy');
+        deepStrictEqual([copy.source, copy.distance], ['MT_Poll/MT_Poll(pcs7).scl', 'T/MT_Poll.scl']);
+        ok(existsSync(posix.join(copy.input_dir, copy.source)), copy.source);
+    });
+
+    test('pcs7 generates the same MT_Loop as step7', async () => {
+        const conns = ['', `interval_time: '"cfg".interval'`];
+        const polls = `[{${MODBUS}}, {${FC16}}]`;
+        const yaml = make_yaml(null, conns, polls).replace('name: T-CPU', 'name: T-CPU\nplatform: pcs7');
+        const mt = (await gen_data({ yaml })).find(item => item.feature === 'MT' && item.type === 'convert');
+        ok(mt, 'MT convert item is missing');
+        const without_MD5 = scl => scl.replace(/^\/\/ 摘要: .*$/m, '');
+        strictEqual(without_MD5(gc(mt.tags, mt.template)), without_MD5(await render(conns, polls)));
     });
 });
 
@@ -220,15 +242,13 @@ suite('MT feature names', () => {
         }
     });
 
-    test('only step7 is supported', async (t) => {
+    test('portal is not supported', async (t) => {
         // An unsupported platform is reported and skipped
         const error = t.mock.method(console, 'error', () => { });
-        for (const platform of ['portal', 'pcs7']) {
-            const yaml = make_yaml(null, ['']).replace('name: T-CPU', `name: T-CPU\nplatform: ${platform}`);
-            const items = await gen_data({ yaml });
-            ok(!items.some(item => item.feature === 'MT'), platform);
-        }
-        strictEqual(error.mock.callCount(), 2);
+        const yaml = make_yaml(null, ['']).replace('name: T-CPU', 'name: T-CPU\nplatform: portal');
+        const items = await gen_data({ yaml });
+        ok(!items.some(item => item.feature === 'MT'));
+        strictEqual(error.mock.callCount(), 1);
     });
 
     test('built-in symbols are MT_Poll FB344, MT_Loop FC344 and MT_polls_DB DB881', async () => {

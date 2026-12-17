@@ -14,10 +14,10 @@ DB, `MT_polls_DB`, in parallel with [SC](design-converter-sc.md).
 
 | File | Contents |
 |---|---|
-| `src/converters/converter_MT.js` | `platforms = ['step7']`; `NAME = 'MT_Poll'`, `LOOP_NAME = 'MT_Loop'`, `POLLS_NAME = 'MT_polls_DB'`, `TRY_TIMES = 10`; the `device_id` table; `is_feature` matches `MT` or `modbusTCP` case-insensitively |
+| `src/converters/converter_MT.js` | `platforms = ['step7', 'pcs7']`; `NAME = 'MT_Poll'`, `LOOP_NAME = 'MT_Loop'`, `POLLS_NAME = 'MT_polls_DB'`, `TRY_TIMES = 10`; the `device_id` table; `is_feature` matches `MT` or `modbusTCP` case-insensitively |
 | `src/converters/MT.yaml` | Built-in symbols `[{{NAME}}, FB344, ...]`, `[{{LOOP_NAME}}, FC344, ...]`, `[{{POLLS_NAME}}, DB881, ...]` |
 | `src/converters/MT.template` | Connection instance DBs, `MT_polls_DB` and the `MT_Loop` function |
-| `MT_Poll/` (submodule) | `MT_Poll.scl` |
+| `MT_Poll/` (submodule) | `MT_Poll(<platform>).scl` |
 
 The feature name is the converter file name, so `document.feature` is
 `MT`.
@@ -156,8 +156,8 @@ template.
 
 `gen` writes `<output_dir>/MT_Loop.scl` (overridable by
 `options.output_file`), with tags `NAME`, `LOOP_NAME`, `POLLS_NAME`;
-`gen_copy_list` copies `MT_Poll/MT_Poll.scl` to
-`<output_dir>/MT_Poll.scl`, `IE: 'utf8'`.
+`gen_copy_list` copies
+`MT_Poll/MT_Poll(<platform>).scl` to `<output_dir>/MT_Poll.scl`, `IE: 'utf8'`.
 
 ## 6. Tests
 
@@ -171,8 +171,9 @@ also covers the `TCON_Parameters` of the connection DB, automatic
 connection IDs, duplicate connection IDs and host ports, out-of-range IP
 addresses, the Modbus request telegram, `extra_data` for function codes
 15/16, `custom_trigger`/`enable`/`try_times`, telegram offsets with even
-alignment, the `MT_Loop` call, and the copied library. It also covers
-the feature names and step7 being the only platform, the built-in symbols,
+alignment, the `MT_Loop` call, the library copied per platform (whose source file must
+exist), and pcs7 generating the same `MT_Loop` as step7. It also covers
+the feature names and portal not being supported, the built-in symbols,
 `host` as a sequence and the `host` format check, missing `host`, `port`,
 `DB` and `recv_DB`, `polls`
 being a sequence, the `started_addr`/`data` aliases, the checks on the

@@ -14,10 +14,10 @@ DB, `SC_polls_DB`, in parallel with [MT](design-converter-mt.md).
 
 | File | Contents |
 |---|---|
-| `src/converters/converter_SC.js` | `platforms = ['step7']`; `CP340_NAME = 'CP340_Poll'`, `CP341_NAME = 'CP341_Poll'`, `LOOP_NAME = 'SC_Loop'`, `CRC = 'CRC16'`, `POLLS_NAME = 'SC_polls_DB'`; `is_feature` matches `SC`, `MB` or `modbusRTU` case-insensitively |
+| `src/converters/converter_SC.js` | `platforms = ['step7', 'pcs7']`; `CP340_NAME = 'CP340_Poll'`, `CP341_NAME = 'CP341_Poll'`, `LOOP_NAME = 'SC_Loop'`, `CRC = 'CRC16'`, `POLLS_NAME = 'SC_polls_DB'`; `is_feature` matches `SC`, `MB` or `modbusRTU` case-insensitively |
 | `src/converters/SC.yaml` | Built-in symbols `[{{CP340_NAME}}, FB340, ...]`, `[{{CP341_NAME}}, FB341, ...]`, `[{{CRC}}, FC464, ...]`, `[{{LOOP_NAME}}, FC341, ...]`, `[{{POLLS_NAME}}, DB880, ...]` |
 | `src/converters/SC.template` | `SC_polls_DB` and the `SC_Loop` function |
-| `CP_Poll/` (submodule) | `CRC16.awl`, `CP340_Poll.scl`, `CP341_Poll.scl` |
+| `CP_Poll/` (submodule) | `CRC16.awl`, `CP340_Poll(<platform>).scl`, `CP341_Poll(<platform>).scl` |
 
 The feature name is the converter file name, so `document.feature` is
 `SC`.
@@ -150,9 +150,10 @@ template.
 `gen` writes `<output_dir>/SC_Loop.scl` (overridable by
 `options.output_file`), with tags `LOOP_NAME`, `invoke_code`,
 `CP340_NAME`, `CP341_NAME`, `POLLS_NAME`. `gen_copy_list` always copies
-`CP_Poll/CRC16.awl`, and also `CP_Poll/CP340_Poll.scl` /
-`CP_Poll/CP341_Poll.scl` when `options.has_CP340` / `has_CP341` is true,
-to files of the same name under `<output_dir>/`, `IE: 'utf8'`.
+`CP_Poll/CRC16.awl`, and also `CP_Poll/CP340_Poll(<platform>).scl` /
+`CP_Poll/CP341_Poll(<platform>).scl` when `options.has_CP340` /
+`has_CP341` is true, to `CRC16.awl`, `CP340_Poll.scl` and
+`CP341_Poll.scl` under `<output_dir>/`, `IE: 'utf8'`.
 
 ## 6. Tests
 
@@ -162,10 +163,11 @@ alignment, `mode`/`enable`/`timeout`, the `extra_data` declaration for
 function codes 15/16 with its `send_bytes`, the offsets of later
 telegrams and the byte literals, `custom_trigger` setting the initial
 trigger, the `SC_Loop` call, `extra_code: FB`, the library
-copied per model, the address and built-in symbols, and the checks on the
+copied per model and platform (whose source files must exist), pcs7
+generating the same `SC_Loop` as step7, the address and built-in symbols, and the checks on the
 model and the one-of-three send content. It also covers `module` as a
 symbol instead of `module_addr`, both missing, missing `DB` and `recv_DB`, `polls`
-being a sequence, step7 being the only platform, the `started_addr`/`data`
+being a sequence, portal not being supported, the `started_addr`/`data`
 aliases, `is_modbus` marking `send_data` explicitly, the checks on the
 required poll keys, `extra_code` written as is, and `extra_code: FB`
 calling the FB instances of the send and receive DBs, including the error

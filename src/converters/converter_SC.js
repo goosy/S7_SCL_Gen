@@ -11,7 +11,7 @@ import { context, fixed_hex, parse_hex_array, elog, ensure_config } from '../uti
 import { BOOL, STRING, PINT } from '../s7data.js';
 import { make_s7_expression } from '../symbols.js';
 
-export const platforms = ['step7']; // platforms supported by this feature
+export const platforms = ['step7', 'pcs7']; // platforms supported by this feature
 export const CP340_NAME = 'CP340_Poll';
 export const CP341_NAME = 'CP341_Poll';
 export const LOOP_NAME = 'SC_Loop';
@@ -245,14 +245,15 @@ export function gen({ document, invoke_code, options = {} }) {
 }
 
 export function gen_copy_list({ document, options }) {
-    const copy_list = [`${CRC}.awl`];
-    if (options.has_CP340) copy_list.push(`${CP340_NAME}.scl`);
-    if (options.has_CP341) copy_list.push(`${CP341_NAME}.scl`);
+    const platform = document.CPU.platform;
+    const copy_list = [[`${CRC}.awl`, `${CRC}.awl`]]; // [source file, output file]
+    if (options.has_CP340) copy_list.push([`${CP340_NAME}(${platform}).scl`, `${CP340_NAME}.scl`]);
+    if (options.has_CP341) copy_list.push([`${CP341_NAME}(${platform}).scl`, `${CP341_NAME}.scl`]);
     const IE = 'utf8';
-    return copy_list.map(filename => {
-        const source = posix.join('CP_Poll', filename);
+    return copy_list.map(([source_file, output_file]) => {
+        const source = posix.join('CP_Poll', source_file);
         const input_dir = context.module_path;
-        const distance = posix.join(document.CPU.output_dir, filename);
+        const distance = posix.join(document.CPU.output_dir, output_file);
         const output_dir = context.work_path;
         return { source, input_dir, distance, output_dir, IE };
     });

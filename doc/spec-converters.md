@@ -217,7 +217,8 @@ conditions (with configurable rising/falling/change/level trigger type,
 optionally AND-combined) OR together to set one or more BOOL outputs, with
 optional reset conditions and an `enable` gate.
 
-- Platforms: `step7`, `portal` only (no `pcs7`).
+- Platforms: `step7`, `portal`, `pcs7`. The pcs7 output is the same as on
+  step7.
 - Aliases: `il`.
 - Organization: each `list` item is one interlock DB holding one or more
   interlock groups. The DB is the unit of enabling, data and HMI
@@ -294,7 +295,8 @@ backed by `Motor_Proc`.
 one `TCON`-based connection per `list` item, each with its own list of
 Modbus polls, backed by `MT_Poll`.
 
-- Platforms: `step7` only.
+- Platforms: `step7`, `pcs7`. The generated SCL is the same on both; only
+  the library file differs.
 - Aliases: `modbusTCP`.
 - Key connection-level keys: `DB` (connection instance DB, type `MT_Poll`),
   `host` (dotted-quad IP string or 4-element array), `port`,
@@ -317,7 +319,7 @@ Modbus polls, backed by `MT_Poll`.
   if they are FB-typed).
 - Connection IDs and TCP ports are allocated/checked per CPU
   (`conn_ID_list`, `conn_host_list`) to avoid duplicates.
-- Library file name: `MT_Poll.scl` (platform-independent).
+- Library file name: `MT_Poll(<platform>).scl`, copied as `MT_Poll.scl`.
 
 ## PI
 
@@ -355,7 +357,8 @@ backed by `PI_Proc`.
 serial module, structurally parallel to `MT` but over RS232/422/485,
 backed by `CP_Poll` (`CP340_Poll`/`CP341_Poll`/`CRC16`).
 
-- Platforms: `step7` only.
+- Platforms: `step7`, `pcs7`. The generated SCL is the same on both; only
+  the library files differ.
 - Aliases: `MB`, `modbusRTU`.
 - Key `list` item (module) keys: `DB` (module instance, type
   `CP340_Poll`/`CP341_Poll` depending on `model`), `module`/`module_addr`,
@@ -365,8 +368,9 @@ backed by `CP_Poll` (`CP340_Poll`/`CP341_Poll`/`CRC16`).
   or `unit_ID`+`func_code`+`address`/`started_addr`+`data`/`length` (Modbus
   framing, CRC appended automatically) or `send_DB`+`send_start` (external
   frame); `recv_DB`, `timeout`, `enable`, `custom_trigger`, `extra_code: FB`.
-- Library files: `CRC16.awl` always; `CP340_Poll.scl`/`CP341_Poll.scl`
-  copied only if a module of that model is present.
+- Library files: `CRC16.awl` always; `CP340_Poll(<platform>).scl`/
+  `CP341_Poll(<platform>).scl` only if a module of that model is present,
+  copied as `CP340_Poll.scl`/`CP341_Poll.scl`.
 
 ## timer
 

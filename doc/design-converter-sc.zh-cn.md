@@ -12,10 +12,10 @@ DB），其下有一组轮询。全部模块的轮询表与生成器自建的发
 
 | 文件 | 内容 |
 |---|---|
-| `src/converters/converter_SC.js` | `platforms = ['step7']`；`CP340_NAME = 'CP340_Poll'`、`CP341_NAME = 'CP341_Poll'`、`LOOP_NAME = 'SC_Loop'`、`CRC = 'CRC16'`、`POLLS_NAME = 'SC_polls_DB'`；`is_feature` 不区分大小写地匹配 `SC`、`MB` 或 `modbusRTU` |
+| `src/converters/converter_SC.js` | `platforms = ['step7', 'pcs7']`；`CP340_NAME = 'CP340_Poll'`、`CP341_NAME = 'CP341_Poll'`、`LOOP_NAME = 'SC_Loop'`、`CRC = 'CRC16'`、`POLLS_NAME = 'SC_polls_DB'`；`is_feature` 不区分大小写地匹配 `SC`、`MB` 或 `modbusRTU` |
 | `src/converters/SC.yaml` | 内置符号 `[{{CP340_NAME}}, FB340, ...]`、`[{{CP341_NAME}}, FB341, ...]`、`[{{CRC}}, FC464, ...]`、`[{{LOOP_NAME}}, FC341, ...]`、`[{{POLLS_NAME}}, DB880, ...]` |
 | `src/converters/SC.template` | `SC_polls_DB` 与 `SC_Loop` 函数 |
-| `CP_Poll/`（子模块） | `CRC16.awl`、`CP340_Poll.scl`、`CP341_Poll.scl` |
+| `CP_Poll/`（子模块） | `CRC16.awl`、`CP340_Poll(<platform>).scl`、`CP341_Poll(<platform>).scl` |
 
 功能名即转换器文件名，因此 `document.feature` 为 `SC`。
 
@@ -138,9 +138,10 @@ DB），其下有一组轮询。全部模块的轮询表与生成器自建的发
 `tags` 为 `LOOP_NAME`、`invoke_code`、`CP340_NAME`、`CP341_NAME`、
 `POLLS_NAME`。`gen_copy_list` 总是复制 `CP_Poll/CRC16.awl`，
 `options.has_CP340`/`has_CP341` 为真时再分别复制
-`CP_Poll/CP340_Poll.scl`/`CP_Poll/CP341_Poll.scl`，目标为
-`<output_dir>/` 下同名文件，`IE: 'utf8'`。
+`CP_Poll/CP340_Poll(<platform>).scl`/`CP_Poll/CP341_Poll(<platform>).scl`，
+目标为 `<output_dir>/` 下的 `CRC16.awl`、`CP340_Poll.scl`、`CP341_Poll.scl`，
+`IE: 'utf8'`。
 
 ## 6. 测试
 
-`test/sc_test.js` 覆盖：功能名、Modbus 请求报文、`send_data` 原样发送、外部发送块、报文偏移与偶数对齐、`mode`/`enable`/`timeout`、功能码 15/16 的 `extra_data` 声明及其 `send_bytes`、后续报文偏移与字节字面量、`custom_trigger` 设置触发初值、`SC_Loop` 调用、`extra_code: FB`、按型号复制的库文件、地址与内置符号，以及型号和发送内容三选一的校验；还覆盖 `module` 符号代替 `module_addr`、两者都缺、缺少 `DB` 与 `recv_DB`、`polls` 必须为数组、只支持 step7、`started_addr`/`data` 别名、`is_modbus` 显式标记 `send_data`、各轮询必需键的校验、`extra_code` 原样输出、`extra_code: FB` 调用发送与接收 DB 的 FB 实例及重复调用报错，以及 DB 名的合法性与唯一性检查。
+`test/sc_test.js` 覆盖：功能名、Modbus 请求报文、`send_data` 原样发送、外部发送块、报文偏移与偶数对齐、`mode`/`enable`/`timeout`、功能码 15/16 的 `extra_data` 声明及其 `send_bytes`、后续报文偏移与字节字面量、`custom_trigger` 设置触发初值、`SC_Loop` 调用、`extra_code: FB`、按型号和平台复制的库文件（源文件必须存在）、pcs7 生成与 step7 相同的 `SC_Loop`、地址与内置符号，以及型号和发送内容三选一的校验；还覆盖 `module` 符号代替 `module_addr`、两者都缺、缺少 `DB` 与 `recv_DB`、`polls` 必须为数组、不支持 portal、`started_addr`/`data` 别名、`is_modbus` 显式标记 `send_data`、各轮询必需键的校验、`extra_code` 原样输出、`extra_code: FB` 调用发送与接收 DB 的 FB 实例及重复调用报错，以及 DB 名的合法性与唯一性检查。

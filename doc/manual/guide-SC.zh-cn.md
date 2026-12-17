@@ -2,7 +2,7 @@
 
 SC（别名 `MB`、`modbusRTU`）通过 CP340/CP341 串口模块轮询串口设备。支持 ModbusRTU 主站，也支持自定义报文的普通串口通信，两者可以在同一模块中混用。
 
-- 支持平台：`step7`
+- 支持平台：`step7`、`pcs7`（pcs7 生成的代码与 step7 相同，复制的是库文件的 pcs7 版）
 - 支持模块：CP340、CP341
 - 生成文件：`SC_Loop.scl`，内含轮询定义块 `SC_polls_DB` 和主循环 `SC_Loop`；另外复制库文件 `CRC16.awl`，以及用到的 `CP340_Poll.scl`/`CP341_Poll.scl`
 - 使用方法：在 OB 中调用 `SC_Loop`

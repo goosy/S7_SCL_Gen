@@ -108,7 +108,7 @@ relevant file(s) from these folders into the GCL's output directory:
 |---|---|
 | `AI_Proc` | `AI` |
 | `AO_Proc` | `AO` |
-| `CP_Poll` | `SC` (contains `CP340_Poll.scl`, `CP341_Poll.scl`, `CRC16.awl`) |
+| `CP_Poll` | `SC` (contains `CP340_Poll(<platform>).scl`, `CP341_Poll(<platform>).scl`, `CRC16.awl`) |
 | `Limit_Proc` | `limit` |
 | `MT_Poll` | `MT` (ModbusTCP) |
 | `Motor_Proc` | `motor` |

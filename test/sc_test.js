@@ -1,5 +1,7 @@
 import { deepStrictEqual, doesNotMatch, match, ok, rejects, strictEqual } from "node:assert/strict";
 import { suite, test } from 'node:test';
+import { existsSync } from 'node:fs';
+import { posix } from 'node:path';
 import { convert as gc } from 'gooplate';
 import { gen_data } from '../src/gen_data.js';
 import { context } from '../src/util.js';
@@ -165,12 +167,41 @@ suite('SC library', () => {
     test('CRC16 is always copied, the poll FBs only for used models', async () => {
         const copies = async modules => (await convert_items(modules))
             .filter(item => item.feature === 'SC' && item.type === 'copy')
-            .map(item => item.source);
-        deepStrictEqual(await copies([{ polls: [MODBUS] }]), ['CP_Poll/CRC16.awl', 'CP_Poll/CP341_Poll.scl']);
+            .map(item => {
+                ok(existsSync(posix.join(item.input_dir, item.source)), item.source);
+                return item.source;
+            });
+        deepStrictEqual(await copies([{ polls: [MODBUS] }]), ['CP_Poll/CRC16.awl', 'CP_Poll/CP341_Poll(step7).scl']);
         deepStrictEqual(
             await copies([{ keys: 'model: CP340', polls: [MODBUS] }]),
-            ['CP_Poll/CRC16.awl', 'CP_Poll/CP340_Poll.scl'],
+            ['CP_Poll/CRC16.awl', 'CP_Poll/CP340_Poll(step7).scl'],
         );
+    });
+
+    test('pcs7 copies its own poll FBs', async () => {
+        const yaml = make_yaml([{ polls: [MODBUS] }, { keys: 'model: CP340', polls: [MODBUS] }])
+            .replace('name: T-CPU', 'name: T-CPU\nplatform: pcs7');
+        const list = await gen_data({ yaml });
+        ok(list.some(item => item.feature === 'SC' && item.type === 'convert'));
+        const copies = list.filter(item => item.feature === 'SC' && item.type === 'copy');
+        for (const item of copies) ok(existsSync(posix.join(item.input_dir, item.source)), item.source);
+        deepStrictEqual(
+            copies.map(item => [item.source, item.distance]),
+            [
+                ['CP_Poll/CRC16.awl', 'T/CRC16.awl'],
+                ['CP_Poll/CP340_Poll(pcs7).scl', 'T/CP340_Poll.scl'],
+                ['CP_Poll/CP341_Poll(pcs7).scl', 'T/CP341_Poll.scl'],
+            ],
+        );
+    });
+
+    test('pcs7 generates the same SC_Loop as step7', async () => {
+        const modules = [{ polls: [MODBUS, FC16] }, { keys: 'model: CP340', polls: ["send_data: '01 02'"] }];
+        const yaml = make_yaml(modules).replace('name: T-CPU', 'name: T-CPU\nplatform: pcs7');
+        const sc = (await gen_data({ yaml })).find(item => item.feature === 'SC' && item.type === 'convert');
+        ok(sc, 'SC convert item is missing');
+        const without_MD5 = scl => scl.replace(/^\/\/ 摘要: .*$/m, '');
+        strictEqual(without_MD5(gc(sc.tags, sc.template)), without_MD5(await render(modules)));
     });
 
     test('module_addr creates a module address symbol', async () => {
@@ -229,15 +260,13 @@ suite('SC module keys', () => {
         await rejects(gen_data({ yaml }), /配置项"polls"必须为数组/);
     });
 
-    test('only step7 is supported', async (t) => {
+    test('portal is not supported', async (t) => {
         // An unsupported platform is reported and skipped
         const error = t.mock.method(console, 'error', () => { });
-        for (const platform of ['portal', 'pcs7']) {
-            const yaml = make_yaml([{ polls: [MODBUS] }]).replace('name: T-CPU', `name: T-CPU\nplatform: ${platform}`);
-            const list = await gen_data({ yaml });
-            ok(!list.some(item => item.feature === 'SC'), platform);
-        }
-        strictEqual(error.mock.callCount(), 2);
+        const yaml = make_yaml([{ polls: [MODBUS] }]).replace('name: T-CPU', 'name: T-CPU\nplatform: portal');
+        const list = await gen_data({ yaml });
+        ok(!list.some(item => item.feature === 'SC'));
+        strictEqual(error.mock.callCount(), 1);
     });
 });
 

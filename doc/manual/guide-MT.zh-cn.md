@@ -2,7 +2,7 @@
 
 MT（别名 `modbusTCP`）让 PLC 作为 ModbusTCP 主站，通过 CPU 的 PN 口轮询远程设备。每个连接对应一个远程 `IP:端口`，每个连接下可以有多个轮询（poll）。
 
-- 支持平台：`step7`
+- 支持平台：`step7`、`pcs7`（pcs7 生成的代码与 step7 相同，复制的是库文件的 pcs7 版）
 - 生成文件：`MT_Loop.scl`，内含各连接的背景 DB、轮询定义块 `MT_polls_DB` 和主循环 `MT_Loop`；另外复制库文件 `MT_Poll.scl`
 - 使用方法：在 OB 中调用 `MT_Loop`
 - 依赖：Step 7 项目中需要引入标准库的 `TSEND`(FB63)、`TRCV`(FB64)、`TCON`(FB65)、`TDISCON`(FB66)

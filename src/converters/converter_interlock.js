@@ -5,7 +5,7 @@ import { isString } from '../gcl.js';
 import { isMap, isSeq } from 'yaml';
 import { context, elog, ensure_config } from '../util.js';
 
-export const platforms = ['step7', 'portal']; // platforms supported by this feature
+export const platforms = ['step7', 'portal', 'pcs7']; // platforms supported by this feature
 export const LOOP_NAME = 'Interlock_Loop';
 const feature = 'interlock';
 

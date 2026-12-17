@@ -13,7 +13,7 @@
 
 | 文件 | 内容 |
 |---|---|
-| `src/converters/converter_interlock.js` | `platforms = ['step7', 'portal']`；`LOOP_NAME = 'Interlock_Loop'`；`is_feature` 不区分大小写地匹配 `interlock` 或 `il` |
+| `src/converters/converter_interlock.js` | `platforms = ['step7', 'portal', 'pcs7']`；`LOOP_NAME = 'Interlock_Loop'`；`is_feature` 不区分大小写地匹配 `interlock` 或 `il` |
 | `src/converters/interlock.yaml` | 内置符号 `[{{LOOP_NAME}}, FC518, ...]`，没有 FB |
 | `src/converters/interlock.template` | 所有联锁 DB 的 `DATA_BLOCK` 与 `Interlock_Loop` 函数 |
 

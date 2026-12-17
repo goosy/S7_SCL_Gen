@@ -15,7 +15,7 @@ everything ends up in a single self-contained `Interlock_Loop.scl`.
 
 | File | Content |
 |---|---|
-| `src/converters/converter_interlock.js` | `platforms = ['step7', 'portal']`; `LOOP_NAME = 'Interlock_Loop'`; `is_feature` matches `interlock` or `il` case-insensitively |
+| `src/converters/converter_interlock.js` | `platforms = ['step7', 'portal', 'pcs7']`; `LOOP_NAME = 'Interlock_Loop'`; `is_feature` matches `interlock` or `il` case-insensitively |
 | `src/converters/interlock.yaml` | Built-in symbol `[{{LOOP_NAME}}, FC518, ...]`, no FB |
 | `src/converters/interlock.template` | The `DATA_BLOCK` of every interlock DB and the `Interlock_Loop` function |
 

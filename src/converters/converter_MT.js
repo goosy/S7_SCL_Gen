@@ -8,7 +8,7 @@ import {
 } from '../s7data.js';
 import { context, fixed_hex, parse_hex_array, elog, ensure_config } from '../util.js';
 
-export const platforms = ['step7']; // platforms supported by this feature
+export const platforms = ['step7', 'pcs7']; // platforms supported by this feature
 export const NAME = 'MT_Poll';
 export const LOOP_NAME = 'MT_Loop';
 export const POLLS_NAME = 'MT_polls_DB';
@@ -305,7 +305,7 @@ export function gen({ document, options }) {
 }
 
 export function gen_copy_list({ document }) {
-    const source = posix.join(NAME, `${NAME}.scl`);
+    const source = posix.join(NAME, `${NAME}(${document.CPU.platform}).scl`);
     const input_dir = context.module_path;
     const distance = posix.join(document.CPU.output_dir, `${NAME}.scl`);
     const output_dir = context.work_path;

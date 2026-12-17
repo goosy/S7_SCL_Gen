@@ -182,7 +182,7 @@
 上升沿/下降沿/变化/电平，可选地进行 AND 组合）相 OR，置位一个或多个 BOOL
 输出，并支持可选的复位条件和 `enable` 使能门控。
 
-- 平台：仅 `step7`、`portal`（不支持 `pcs7`）。
+- 平台：`step7`、`portal`、`pcs7`。pcs7 的输出与 step7 相同。
 - 别名：`il`。
 - 组织方式：`list` 的每一项对应一个联锁 DB，该 DB 下有一个或多个联锁组。
   DB 是使能、数据和 HMI 可见性的单元，组是"输入 → 输出"的逻辑单元；
@@ -243,7 +243,7 @@
 条目对应一个基于 `TCON` 的连接，每个连接有自己的 Modbus 轮询列表，由
 `MT_Poll` 支撑。
 
-- 平台：仅 `step7`。
+- 平台：`step7`、`pcs7`。两者生成的 SCL 相同，只有库文件不同。
 - 别名：`modbusTCP`。
 - 连接级关键键：`DB`（连接实例 DB，类型为 `MT_Poll`）、`host`（点分四段
   IP 字符串或 4 元素数组）、`port`、`local_device_id`/`device`/`rack`/`xslot`
@@ -261,7 +261,7 @@
   `extra_code: FB`（若 send/recv 为 FB 类型，则自动调用其实例）。
 - 连接 ID 和 TCP 端口按 CPU 分配/检查（`conn_ID_list`、`conn_host_list`）
   以避免重复。
-- 库文件名：`MT_Poll.scl`（与平台无关）。
+- 库文件名：`MT_Poll(<platform>).scl`，复制为 `MT_Poll.scl`。
 
 ## PI
 
@@ -298,7 +298,7 @@
 轮询，结构上与 `MT` 平行，但走 RS232/422/485，由 `CP_Poll`
 （`CP340_Poll`/`CP341_Poll`/`CRC16`）支撑。
 
-- 平台：仅 `step7`。
+- 平台：`step7`、`pcs7`。两者生成的 SCL 相同，只有库文件不同。
 - 别名：`MB`、`modbusRTU`。
 - `list` 条目（模块）关键键：`DB`（模块实例，类型视 `model` 而定为
   `CP340_Poll`/`CP341_Poll`）、`module`/`module_addr`、
@@ -309,8 +309,9 @@
   `data`/`length`（Modbus 帧格式，自动追加 CRC）、`send_DB`+`send_start`
   （外部报文）；另有 `recv_DB`、`timeout`、`enable`、`custom_trigger`、
   `extra_code: FB`。
-- 库文件：始终复制 `CRC16.awl`；`CP340_Poll.scl`/`CP341_Poll.scl` 仅在
-  存在对应型号的模块时才复制。
+- 库文件：始终复制 `CRC16.awl`；`CP340_Poll(<platform>).scl`/
+  `CP341_Poll(<platform>).scl` 仅在存在对应型号的模块时才复制，复制为
+  `CP340_Poll.scl`/`CP341_Poll.scl`。
 
 ## timer
 

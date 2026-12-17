@@ -100,7 +100,7 @@ GCL 的输出目录：
 |---|---|
 | `AI_Proc` | `AI` |
 | `AO_Proc` | `AO` |
-| `CP_Poll` | `SC`（包含 `CP340_Poll.scl`、`CP341_Poll.scl`、`CRC16.awl`） |
+| `CP_Poll` | `SC`（包含 `CP340_Poll(<platform>).scl`、`CP341_Poll(<platform>).scl`、`CRC16.awl`） |
 | `Limit_Proc` | `limit` |
 | `MT_Poll` | `MT`（ModbusTCP） |
 | `Motor_Proc` | `motor` |

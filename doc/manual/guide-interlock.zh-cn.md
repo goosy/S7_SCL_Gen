@@ -2,7 +2,7 @@
 
 interlock（别名 `IL`）根据一组输入信号的状态触发联锁输出，可用于报警、联锁停机、事件触发等场景。
 
-- 支持平台：`step7`、`portal`（不支持 `pcs7`）
+- 支持平台：`step7`、`portal`、`pcs7`
 - 生成文件：`Interlock_Loop.scl`，内含所有联锁 DB 块和主循环函数 `Interlock_Loop`
 - 使用方法：在某个 OB（通常是 OB1 或循环中断 OB）中调用 `Interlock_Loop`
 

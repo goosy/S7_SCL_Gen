@@ -12,10 +12,10 @@ Modbus 轮询。全部连接的轮询表与生成器自建的请求报文打包�
 
 | 文件 | 内容 |
 |---|---|
-| `src/converters/converter_MT.js` | `platforms = ['step7']`；`NAME = 'MT_Poll'`、`LOOP_NAME = 'MT_Loop'`、`POLLS_NAME = 'MT_polls_DB'`、`TRY_TIMES = 10`；`device_id` 通信设备号表；`is_feature` 不区分大小写地匹配 `MT` 或 `modbusTCP` |
+| `src/converters/converter_MT.js` | `platforms = ['step7', 'pcs7']`；`NAME = 'MT_Poll'`、`LOOP_NAME = 'MT_Loop'`、`POLLS_NAME = 'MT_polls_DB'`、`TRY_TIMES = 10`；`device_id` 通信设备号表；`is_feature` 不区分大小写地匹配 `MT` 或 `modbusTCP` |
 | `src/converters/MT.yaml` | 内置符号 `[{{NAME}}, FB344, ...]`、`[{{LOOP_NAME}}, FC344, ...]`、`[{{POLLS_NAME}}, DB881, ...]` |
 | `src/converters/MT.template` | 连接背景 DB、`MT_polls_DB` 与 `MT_Loop` 函数 |
-| `MT_Poll/`（子模块） | `MT_Poll.scl` |
+| `MT_Poll/`（子模块） | `MT_Poll(<platform>).scl` |
 
 功能名即转换器文件名，因此 `document.feature` 为 `MT`。
 
@@ -139,7 +139,7 @@ Modbus 轮询。全部连接的轮询表与生成器自建的请求报文打包�
 
 `gen` 输出 `<output_dir>/MT_Loop.scl`（可由 `options.output_file` 覆盖），
 `tags` 为 `NAME`、`LOOP_NAME`、`POLLS_NAME`；`gen_copy_list` 把
-`MT_Poll/MT_Poll.scl` 复制为 `<output_dir>/MT_Poll.scl`，`IE: 'utf8'`。
+`MT_Poll/MT_Poll(<platform>).scl` 复制为 `<output_dir>/MT_Poll.scl`，`IE: 'utf8'`。
 
 ## 6. 测试
 
@@ -147,4 +147,4 @@ Modbus 轮询。全部连接的轮询表与生成器自建的请求报文打包�
 `device` 时的缺省型号、多接口型号省略 `xslot`、冗余型号的 `rack` 与
 `xslot` 组合、旧键名 `XSlot`、连接 `device` 覆盖 CPU `device`、
 `local_device_id` 优先、型号不接受的 `rack`/`xslot`、未知型号，以及
-`local_device_id` 的格式校验；此外还覆盖连接 DB 的 `TCON_Parameters`、连接 ID 的自动分配、连接 ID 与主机端口的重复检查、IP 地址越界、Modbus 请求报文、功能码 15/16 的 `extra_data`、`custom_trigger`/`enable`/`try_times`、报文偏移与偶数对齐、`MT_Loop` 调用，以及复制的库文件；还覆盖功能名与只支持 step7、内置符号、数组形式的 `host` 与 `host` 格式校验、缺少 `host`、`port`、`DB`、`recv_DB`、`polls` 必须为数组、`started_addr`/`data` 别名、各轮询必需键的校验、`extra_code` 原样输出、`extra_code: FB` 调用发送与接收 DB 的 FB 实例及重复调用报错，以及 DB 名的合法性与唯一性检查。
+`local_device_id` 的格式校验；此外还覆盖连接 DB 的 `TCON_Parameters`、连接 ID 的自动分配、连接 ID 与主机端口的重复检查、IP 地址越界、Modbus 请求报文、功能码 15/16 的 `extra_data`、`custom_trigger`/`enable`/`try_times`、报文偏移与偶数对齐、`MT_Loop` 调用、按平台复制的库文件（源文件必须存在），以及 pcs7 生成与 step7 相同的 `MT_Loop`；还覆盖功能名与不支持 portal、内置符号、数组形式的 `host` 与 `host` 格式校验、缺少 `host`、`port`、`DB`、`recv_DB`、`polls` 必须为数组、`started_addr`/`data` 别名、各轮询必需键的校验、`extra_code` 原样输出、`extra_code: FB` 调用发送与接收 DB 的 FB 实例及重复调用报错，以及 DB 名的合法性与唯一性检查。

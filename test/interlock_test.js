@@ -532,18 +532,21 @@ suite('interlock feature and platforms', () => {
         }
     });
 
-    test('portal DBs disable optimized access, pcs7 is not supported', async (t) => {
+    test('portal DBs disable optimized access', async () => {
         const list = `- {DB: [IL_a, DB10], input: ['"X".a'], output: ['"Y".o']}`;
-        let items = await gen_data({ yaml: make_yaml(list).replace('platform: step7', 'platform: portal') });
+        const items = await gen_data({ yaml: make_yaml(list).replace('platform: step7', 'platform: portal') });
         const il = items.find(item => item.feature === 'interlock' && item.type === 'convert');
         const scl = gc(il.tags, il.template);
         match(scl, /\nDATA_BLOCK "IL_a"\n\{ S7_Optimized_Access := 'FALSE' \}\n/);
         match(scl, /\nFUNCTION "Interlock_Loop" : VOID\n\{ S7_Optimized_Access := 'TRUE' \}\n/);
+    });
 
-        // An unsupported platform is reported and skipped
-        const error = t.mock.method(console, 'error', () => { });
-        items = await gen_data({ yaml: make_yaml(list).replace('platform: step7', 'platform: pcs7') });
-        ok(!items.some(item => item.feature === 'interlock'));
-        strictEqual(error.mock.callCount(), 1);
+    test('pcs7 output equals step7', async () => {
+        const list = `- {DB: [IL_a, DB10], input: ['"X".a'], output: ['"Y".o']}`;
+        const items = await gen_data({ yaml: make_yaml(list).replace('platform: step7', 'platform: pcs7') });
+        const il = items.find(item => item.feature === 'interlock' && item.type === 'convert');
+        ok(il, 'interlock convert item is missing');
+        const without_MD5 = scl => scl.replace(/^\/\/ 摘要: .*$/m, '');
+        strictEqual(without_MD5(gc(il.tags, il.template)), without_MD5(await render(list)));
     });
 });
