@@ -24,7 +24,7 @@ function regularize(action, rules_path, using_inner_rules) {
     }
     if (ret.action_type === 'delete') return ret;
     // Paths use `/` throughout, but posix.resolve() takes `D:/...` as relative
-    ret.rules_path = resolve(rules_path).replace(/\\/g, '/');
+    ret.rules_path = resolve(rules_path).replaceAll('\\', '/');
     if (!is_plain_object(ret.tags)) ret.tags = {};
     return ret;
 }
@@ -126,7 +126,7 @@ function parse_rules(yaml, rules_path, filename = '') {
     return documents.flatMap(doc => {
         const js_object = doc.toJS();
         if (!is_plain_object(js_object)) return [];
-        const config_path = (js_object.config_path ?? '.').replace(/\\/g, '/');
+        const config_path = (js_object.config_path ?? '.').replaceAll('\\', '/');
         const attributes = get_attributes(js_object.attributes, filename);
 
         const _rules = js_object.rules ?? [];
@@ -157,7 +157,7 @@ function parse_rules(yaml, rules_path, filename = '') {
 async function get_rules(filename, options = {}) {
     const encoding = options.encoding ?? 'utf8';
     const yaml = await read_file(filename, { encoding });
-    const rules_path = dirname(filename).replace(/\\/g, '/');
+    const rules_path = dirname(filename).replaceAll('\\', '/');
     return parse_rules(yaml, rules_path, filename);
 }
 

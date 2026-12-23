@@ -7,7 +7,7 @@ import { context, read_file } from '../src/util.js';
 
 // set up the main conversion environment
 process.chdir(import.meta.dirname);
-context.work_path = process.cwd().replace(/\\/g, '/');
+context.work_path = process.cwd().replaceAll('\\', '/');
 context.silent = true;
 context.no_convert = true;
 context.no_copy = true;
@@ -82,7 +82,7 @@ const list = [];
 const template = await read_file('template.md');
 for (const { path, rules, attributes } of tasks) {
     process.chdir(posix.join(base_path, path));
-    context.work_path = process.cwd().replace(/\\/g, '/');
+    context.work_path = process.cwd().replaceAll('\\', '/');
     list.push(await convert({ rules, attributes }));
 }
 

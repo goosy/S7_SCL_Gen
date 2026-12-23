@@ -8,7 +8,7 @@ import { match_all } from '../src/rules/index.js';
 import { context, write_file } from '../src/util.js';
 
 process.chdir(import.meta.dirname);
-context.work_path = process.cwd().replace(/\\/g, '/');
+context.work_path = process.cwd().replaceAll('\\', '/');
 context.silent = true;
 context.no_convert = true;
 context.no_copy = true;

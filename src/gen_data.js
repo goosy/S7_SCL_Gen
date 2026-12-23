@@ -185,7 +185,7 @@ function parse_SCL(str) {
 function gcl_base_dir(gcl) {
     const file = gcl?.file;
     if (!file || !isAbsolute(file)) return context.work_path;
-    return posix.dirname(file.replace(/\\/g, '/'));
+    return posix.dirname(file.replaceAll('\\', '/'));
 }
 
 async function parse_includes(includes, base_dir, options) {

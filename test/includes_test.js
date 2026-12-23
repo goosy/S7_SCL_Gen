@@ -17,7 +17,7 @@ suite('includes files', () => {
         // `(**` must stand alone at the start of a line
         await writeFile(join(temp_dir, 'bad.scl'), 'BAD_CODE := 1;\n(** comment **)\n');
         await writeFile(join(temp_dir, 'good.scl'), 'GOOD_CODE := 1;\n(**\nhidden\n**)\n');
-        context.work_path = temp_dir.replace(/\\/g, '/');
+        context.work_path = temp_dir.replaceAll('\\', '/');
     });
 
     after(async () => {

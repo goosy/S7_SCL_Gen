@@ -276,10 +276,10 @@ export async function apply_action(item, action, { attributes = {}, parent_item 
             if (typeof value !== 'string') continue;
             const path = convert(tags, value);
             // 'input_dir', 'output_dir' paths must be relative to the rules path
-            target[prop] = resolve(action.rules_path, path).replace(/\\/g, '/');
+            target[prop] = resolve(action.rules_path, path).replaceAll('\\', '/');
         }
         if (typeof action.template === 'string') {
-            const file = convert(tags, action.template).replace(/\\/g, '/');
+            const file = convert(tags, action.template).replaceAll('\\', '/');
             // Read in the template
             // the template path is relative to the rules_path
             const path = resolve(action.rules_path, file);

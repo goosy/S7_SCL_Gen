@@ -8,7 +8,7 @@ import { context, read_file } from '../src/util.js';
 
 // Set up the main conversion environment
 process.chdir(import.meta.dirname);
-context.work_path = process.cwd().replace(/\\/g, '/');
+context.work_path = process.cwd().replaceAll('\\', '/');
 context.silent = true;
 context.no_convert = true;
 context.no_copy = true;

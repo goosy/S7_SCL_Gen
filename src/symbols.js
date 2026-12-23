@@ -10,7 +10,7 @@ import {
 import { context, elog, multi_sort, pad_left, pad_right } from './util.js';
 
 export const BUILDIN_SYMBOLS = await GCL.load(posix.join( // Initialized by converter.js
-    import.meta.dirname.replace(/\\/g, '/'),
+    import.meta.dirname.replaceAll('\\', '/'),
     'symbols_buildin.yaml',
 ));
 

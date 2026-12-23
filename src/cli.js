@@ -61,18 +61,18 @@ if (argv.version) {
 } else if (argv.help) {
     show_help();
 } else if (cmd === 'convert' || cmd === 'conv') {
-    const base_path = process.cwd().replace(/\\/g, '/');
+    const base_path = process.cwd().replaceAll('\\', '/');
     if (rules_file) {
         const tasks = await get_rules(rules_file);
         for (const { path, rules, attributes } of tasks) {
             process.chdir(resolve(base_path, path));
-            context.work_path = process.cwd().replace(/\\/g, '/');
+            context.work_path = process.cwd().replaceAll('\\', '/');
             await convert({ rules, attributes });
         }
     } else {
         if (path) {
             process.chdir(path);
-            context.work_path = process.cwd().replace(/\\/g, '/');
+            context.work_path = process.cwd().replaceAll('\\', '/');
         }
         await convert();
     }

@@ -13,8 +13,8 @@ export {
     elog, ensure_config,
 };
 
-const module_path = posix.join(import.meta.dirname.replace(/\\/g, '/').replace(/\\/g, '/'), "..");
-const work_path = process.cwd().replace(/\\/g, '/');
+const module_path = posix.join(import.meta.dirname.replaceAll('\\', '/'), "..");
+const work_path = process.cwd().replaceAll('\\', '/');
 const context = {
     module_path,
     work_path,
