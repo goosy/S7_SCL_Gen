@@ -1,13 +1,13 @@
 import {
-    AssertionError,
-    ok, equal, deepEqual, strictEqual,
-    throws
+    AssertionError, throws,
+    deepEqual, equal, strictEqual
 } from "node:assert/strict";
 import { suite, test } from 'node:test';
 import {
-    IntHashList, S7HashList,
-    HLError, get_boundary, foct2dec, foct2S7addr, s7addr2foct, dec2foct,
-    BOOL, TIME
+    BOOL, TIME,
+    dec2foct, foct2dec, foct2S7addr, s7addr2foct,
+    get_boundary,
+    HLError, IntHashList, S7HashList
 } from '../src/s7data.js';
 
 suite('S7Data 测试', () => {

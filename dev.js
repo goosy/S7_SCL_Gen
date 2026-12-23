@@ -1,6 +1,6 @@
-import { convert, context } from './src/index.js';
-import { get_rules } from './src/rules/index.js';
 import mri from 'mri';
+import { context, convert } from './src/index.js';
+import { get_rules } from './src/rules/index.js';
 
 const argv = mri(process.argv.slice(2), {
     boolean: ['help', 'version', 'zyml-only', 'output-zyml'],

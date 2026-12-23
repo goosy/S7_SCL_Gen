@@ -1,7 +1,7 @@
-import { make_s7_expression } from "../symbols.js";
-import { context, ensure_config } from '../util.js';
-import { STRING } from '../s7data.js';
 import { posix } from 'node:path';
+import { STRING } from '../s7data.js';
+import { make_s7_expression } from '../symbols.js';
+import { context, ensure_config } from '../util.js';
 import { make_limit } from './analog_common.js';
 
 export const platforms = ['step7', 'portal', 'pcs7']; // platforms supported by this feature

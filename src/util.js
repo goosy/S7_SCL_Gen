@@ -141,7 +141,7 @@ async function read_file(filename, options = {}) {
         const buff = await readFile(filename);
         return iconv.decode(buff, encoding);
     }
-    if (!context.silent) console.log(`warnning: ${filename} file not found`);
+    if (!context.silent) console.log(`warning: ${filename} file not found`);
     return '';
 }
 

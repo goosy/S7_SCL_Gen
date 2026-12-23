@@ -13,7 +13,6 @@ const ms_per = {
     minute: 60000,
     second: 1000,
 }
-const time_base2ms = [10, 100, 1000, 10000];
 
 /**
  * Convert milliseconds to a format like 24d_56h_33m_250ms

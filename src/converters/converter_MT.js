@@ -13,7 +13,7 @@ export const NAME = 'MT_Poll';
 export const LOOP_NAME = 'MT_Loop';
 export const POLLS_NAME = 'MT_polls_DB';
 export const TRY_TIMES = 10;
-const feature = 'modbusTCP';
+const feature = 'modbustcp';
 
 const DEFAULT_DEVICE_ID = "B#16#02"; // Default device number
 const device_id = {
@@ -83,7 +83,7 @@ const device_id = {
 
 export function is_feature(name) {
     const f_name = name.toLowerCase();
-    return f_name === 'mt' || f_name === 'modbustcp';
+    return f_name === 'mt' || f_name === feature;
 }
 
 function get_device_id(device, R, X) {
@@ -100,7 +100,6 @@ function get_device_id(device, R, X) {
  */
 export function initialize_list(area) {
     const document = area.document;
-    const CPU = document.CPU;
     // CPU.device It must be scanned at second time to be effective.
     area.list = area.list.map(node => {
         const conn = {
@@ -227,7 +226,7 @@ export function initialize_list(area) {
 }
 
 export function build_list(MT) {
-    const { document, list, options } = MT;
+    const { document, list } = MT;
     const CPU = document.CPU;
     const DBs = new Set(); // Remove duplicates
     let poll_index = list.flatMap(conn => conn.polls).length * 16;

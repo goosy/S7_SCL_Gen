@@ -7,9 +7,9 @@
 import assert from 'node:assert/strict';
 import { posix } from 'node:path';
 import { isSeq } from 'yaml';
-import { context, fixed_hex, parse_hex_array, elog, ensure_config } from '../util.js';
-import { BOOL, STRING, PINT } from '../s7data.js';
+import { BOOL, PINT, STRING } from '../s7data.js';
 import { make_s7_expression } from '../symbols.js';
+import { context, elog, ensure_config, parse_hex_array } from '../util.js';
 
 export const platforms = ['step7', 'pcs7']; // platforms supported by this feature
 export const CP340_NAME = 'CP340_Poll';

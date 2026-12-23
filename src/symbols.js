@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { posix } from 'node:path';
 import { isScalar, isSeq } from 'yaml';
-import { context, multi_sort, pad_right, pad_left, elog } from './util.js';
-import {
-    S7HashList, IntHashList, HLError,
-    s7addr2foct, foct2S7addr
-} from "./s7data.js";
 import { GCL, get_Seq } from './gcl.js';
+import {
+    HLError, IntHashList, S7HashList,
+    s7addr2foct, foct2S7addr
+} from './s7data.js';
+import { context, elog, multi_sort, pad_left, pad_right } from './util.js';
 
 export const BUILDIN_SYMBOLS = await GCL.load(posix.join( // Initialized by converter.js
     import.meta.dirname.replace(/\\/g, '/'),

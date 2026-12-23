@@ -1,4 +1,4 @@
-import { ok, strictEqual } from "node:assert/strict";
+import { strictEqual } from "node:assert/strict";
 import { suite, test } from 'node:test';
 import { gen_data } from '../src/gen_data.js';
 

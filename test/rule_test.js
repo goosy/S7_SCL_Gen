@@ -1,4 +1,4 @@
-import { ok, strictEqual, deepStrictEqual } from "node:assert/strict";
+import { deepStrictEqual, ok, strictEqual } from "node:assert/strict";
 import { posix } from 'node:path';
 import { mock, suite, test } from 'node:test';
 import { convert } from '../src/index.js';

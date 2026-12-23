@@ -1,8 +1,7 @@
-import { posix } from 'node:path';
-import { make_s7_expression, add_symbol, is_common_type, is_assignable } from '../symbols.js';
-import { BOOL, INT, PINT, DINT, PDINT, REAL, STRING } from '../s7data.js';
-import { isString } from '../gcl.js';
 import { isMap, isSeq } from 'yaml';
+import { isString } from '../gcl.js';
+import { BOOL, DINT, INT, PDINT, PINT, REAL, STRING } from '../s7data.js';
+import { add_symbol, is_assignable, is_common_type, make_s7_expression } from '../symbols.js';
 import { context, elog, ensure_config } from '../util.js';
 
 export const platforms = ['step7', 'portal', 'pcs7']; // platforms supported by this feature
@@ -193,7 +192,7 @@ function parse_DB(document, node, DB_names) {
      * @param {boolean} allow_inputs whether `inputs` may be used, only for the reset of an output
      * @returns {object}
      */
-    function conv_rest(item, allow_inputs) {
+    function conv_reset(item, allow_inputs) {
         if (typeof item !== 'string' && !isString(item) && !isSeq(item)) {
             elog(new SyntaxError('interlock 的 reset 项必须是data项名称、S7符号或SCL表达式!'));
         }
@@ -274,7 +273,7 @@ function parse_DB(document, node, DB_names) {
 
         const reset_node = group_node.get('reset');
         if (reset_node && !isSeq(reset_node)) elog(new SyntaxError('interlock 的 reset 列表必须是数组!'));
-        interlock.reset_list = (reset_node?.items ?? []).map(item => conv_rest(item, false));
+        interlock.reset_list = (reset_node?.items ?? []).map(item => conv_reset(item, false));
 
         const output_node = group_node.get('output');
         if (output_node && !isSeq(output_node)) elog(new SyntaxError('interlock 的 output 列表必须是数组!'));
@@ -296,7 +295,7 @@ function parse_DB(document, node, DB_names) {
                 });
                 if (!output) elog(new SyntaxError(`interlock DB:${DB_name} 的 output 对象的 value 必须是data项名称、S7符号或SCL表达式!`));
                 const reset = item.get('reset');
-                if (reset) output.reset = conv_rest(reset, true);
+                if (reset) output.reset = conv_reset(reset, true);
             }
             /**
              * @type {BOOL}

@@ -4,7 +4,7 @@ import { posix } from 'node:path';
 import { convert } from 'gooplate';
 import { rolldown } from 'rolldown';
 import pkg from './package.json' with { type: 'json' };
-import { context, read_file, write_file, pad_right } from './src/util.js';
+import { context, pad_right, read_file, write_file } from './src/util.js';
 
 const mainInputOptions = {
     input: './src/index.js',
@@ -14,7 +14,7 @@ const mainInputOptions = {
 };
 
 const mainOutputOptionsList = [{
-    file: pkg.exports['.'][0].import,
+    file: pkg.exports['.'],
     format: 'es',
 }];
 
