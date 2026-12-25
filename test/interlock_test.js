@@ -354,6 +354,19 @@ suite('interlock names', () => {
   input: ['"X".a']`),
         }), { name: 'SyntaxError', message: /缺少必填配置项 "name".*位置:/s });
     });
+
+    test('a data name must be a plain identifier', async (t) => {
+        for (const name of ['a b', 'a.b', 'a-b', '1st', '液位']) {
+            for (const data of [`["${name}"]`, `[{name: "${name}"}]`]) {
+                const message = await convert_error(`
+- DB: [IL_a, DB10]
+  data: ${data}
+  input: ['"X".a']`);
+                match(message, /不是合法的标识符/);
+                t.mock.restoreAll();
+            }
+        }
+    });
 });
 
 suite('interlock input and output checks', () => {

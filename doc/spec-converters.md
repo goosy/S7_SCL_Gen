@@ -231,7 +231,9 @@ optional reset conditions and an `enable` gate.
   `enable`/`$enable` (the DB's only enable, gating all of its groups;
   `enable` must be an assignable address), `data` (named fields the DB
   carries, with `S7_m_c`, each with optional `read`/`write` expressions and
-  an initial value `$value`, referable by name from all of its groups),
+  an initial value `$value`, referable by name from all of its groups; a
+  name is a plain identifier of ASCII letters, digits and `_`, not starting
+  with a digit),
   `groups`.
 - Group-level keys: `comment`, `input` (required, ≥1 item; each item is a
   data-field reference, symbol, SCL expression, or an object with

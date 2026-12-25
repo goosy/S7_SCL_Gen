@@ -191,7 +191,8 @@
   其它类型如 FB 会被纠正并警告；在一个文档中不得重复，重复即报错）、`comment`、
   `enable`/`$enable`（整个 DB 唯一的使能，作用于其下所有组；`enable` 必须
   是可赋值的地址）、`data`（DB 携带的命名字段，带 `S7_m_c`，各自可带
-  `read`/`write` 表达式与初值 `$value`，可被其下所有组按名称引用）、`groups`。
+  `read`/`write` 表达式与初值 `$value`，可被其下所有组按名称引用；名称是标识符，只含英文字母、数字和 `_`，且不以
+  数字开头）、`groups`。
 - 组级键：`comment`、`input`（必需，至少 1 项；每项可以是数据字段引用、
   符号、SCL 表达式，或带有 `trigger: rising|falling|change|on|off`、
   `and: [...]`、`value`、`comment` 的对象）、`reset`、`output`（每项可

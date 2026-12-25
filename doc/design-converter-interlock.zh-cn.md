@@ -143,6 +143,8 @@ DB 重名检查，对每个 `list` 项调用 `parse_DB(document, node, DB_names)
   校验范围）；`INT` → 十进制（16 位范围）；`DINT` → `L#…`；`REAL` → 带小数点
   的十进制。转换失败（类型或范围不符）时 `elog`。字符串简写的 data 没有初值。
 - 其它形式 `elog`。
+- `name` 必须是标识符（`[A-Za-z_][A-Za-z0-9_]*`），否则 `elog`：它是 DB 中的
+  字段，在声明处和 `"<DB>".<name>` 引用处都不加引号。
 - 随后 `fields.push(data)` 并登记 `data_dict[name] = data`。
 
 ### 3.6 `input`

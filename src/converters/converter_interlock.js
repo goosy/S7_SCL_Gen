@@ -13,6 +13,9 @@ export function is_feature(name) {
     return f_name === feature || f_name === 'il';
 }
 
+// A data name is a DB field and is emitted unquoted, so only a plain identifier works
+const DATA_NAME_PATTERN = /^[A-Za-z_]\w*$/;
+
 function create_fields() {
     const s7_m_c = true;
     let index = 0;
@@ -394,6 +397,7 @@ function parse_DB(document, node, DB_names) {
         } else {
             elog(new SyntaxError('interlock的data项输入错误!'));
         }
+        if (!DATA_NAME_PATTERN.test(String(name))) elog(new SyntaxError(`interlock DB:${DB_name} 的 data 项名称 "${name}" 不是合法的标识符（只能用英文字母、数字和下划线，且不能以数字开头）!`));
         fields.push(data);
         data_dict[name] = data;
     };

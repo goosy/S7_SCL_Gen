@@ -170,6 +170,9 @@ plus `comment`. The `list` item's `comment` is always the DB comment.
   → `L#…`; `REAL` → decimal with a point. A failed conversion (wrong type or
   range) `elog`s. A string-shorthand data item has no initial value.
 - Anything else `elog`s.
+- `name` must be a plain identifier (`[A-Za-z_][A-Za-z0-9_]*`), otherwise
+  `elog`: it is a DB field and is emitted unquoted, both in the declaration
+  and in `"<DB>".<name>`.
 - Then `fields.push(data)` and `data_dict[name] = data`.
 
 ### 3.6 `input`
