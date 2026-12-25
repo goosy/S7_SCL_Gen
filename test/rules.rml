@@ -50,7 +50,7 @@ rules:
   - action_type: add
     cpu_name: dist
     feature: OS_alarms
-    platform: 'step7',
+    platform: 'step7'
     type: copy
     IE: utf8
     OE: gbk

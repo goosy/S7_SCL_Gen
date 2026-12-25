@@ -7,7 +7,7 @@ import {
     visit,
 } from 'yaml';
 import { STRING } from './s7data.js';
-import { ensure_config, read_file } from './util.js';
+import { elog, ensure_config, read_file } from './util.js';
 
 function merge(document) {
     visit(document, {
@@ -38,6 +38,21 @@ function merge(document) {
             return node.resolve(document);
         }
     })
+}
+
+/**
+ * The yaml library does not throw on a syntax error, it records it on the
+ * document and keeps a guessed structure, which must never be converted.
+ *
+ * @param {Document[]} documents
+ * @param {string} filename
+ */
+export function check_yaml_errors(documents, filename) {
+    const error = documents.flatMap(document => document.errors)[0];
+    if (!error) return;
+    const { line, col } = error.linePos[0];
+    elog(new SyntaxError(`YAML 语法错误 syntax error: ${error.message}
+        位置: file:///${filename}:${line}:${col}`));
 }
 
 export function isString(node) {
@@ -129,6 +144,7 @@ export class GCL {
 
     parse_documents() {
         this.#documents = parseAllDocuments(this.#yaml, { version: '1.2', lineCounter: this.#line_counter });
+        check_yaml_errors(this.#documents, this.#file);
         for (const document of this.#documents) {
             try {
                 // yaml library only support merge key in YAML 1.1

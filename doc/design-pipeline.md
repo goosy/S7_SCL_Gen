@@ -19,6 +19,10 @@ Entry points: `src/cli.js` (CLI) calls `convert()` in `src/index.js`, which
 calls `gen_data()` then `process()`. Anything importing `s7-scl-gen` as a
 library gets the same `convert` function from `src/index.js`.
 
+A YAML syntax error in a GCL file or a rules file aborts the conversion with
+the file, line and column. The `yaml` library does not throw on such errors,
+so `check_yaml_errors` (`src/gcl.js`) checks every parsed document.
+
 ## 2. Core data model (`src/gen_data.js`)
 
 - **`CPU`**: one per distinct CPU name. Holds `platform`, `device`,

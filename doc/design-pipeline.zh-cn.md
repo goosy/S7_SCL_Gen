@@ -22,6 +22,10 @@ GCL YAML 文件
 调用 `gen_data()` 和 `process()`。任何以库方式导入 `s7-scl-gen` 的代码，
 得到的也是 `src/index.js` 中同一个 `convert` 函数。
 
+GCL 文件或规则文件中的 YAML 语法错误会终止转换，并给出文件、行号和列号。
+`yaml` 库遇到这类错误不会抛异常，因此由 `check_yaml_errors`
+（`src/gcl.js`）检查每个解析出的文档。
+
 ## 2. 核心数据模型 (`src/gen_data.js`)
 
 - **`CPU`**：每个不同的 CPU 名称对应一个。持有 `platform`、`device`、

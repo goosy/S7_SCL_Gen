@@ -1,5 +1,6 @@
 import { dirname, posix, resolve } from 'node:path';
 import { parseAllDocuments } from 'yaml';
+import { check_yaml_errors } from '../gcl.js';
 import { elog, is_plain_object, read_file } from '../util.js';
 
 const RESERVED_ATTRIBUTES = ['cpu_name', 'feature', 'platform'];
@@ -123,6 +124,7 @@ function get_attributes(attributes, filename) {
 
 function parse_rules(yaml, rules_path, filename = '') {
     const documents = parseAllDocuments(yaml, { version: '1.2' });
+    check_yaml_errors(documents, filename);
     return documents.flatMap(doc => {
         const js_object = doc.toJS();
         if (!is_plain_object(js_object)) return [];

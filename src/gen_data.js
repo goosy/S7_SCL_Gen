@@ -210,7 +210,7 @@ async function parse_includes(includes, base_dir, options) {
 
 async function create_fake_CPU_doc(CPU) {
     // create a blank CPU document for CPU
-    const yaml = `name: ${CPU.name}-CPU\nplatform: step7\nsymbols:[]\nlist: []`;
+    const yaml = `name: ${CPU.name}-CPU\nplatform: step7\nsymbols: []\nlist: []`;
     const gcl = new GCL(yaml);
     const doc = gcl.documents[0];
     Object.defineProperty(doc, 'CPU', {
