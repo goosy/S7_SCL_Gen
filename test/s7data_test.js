@@ -82,4 +82,15 @@ suite('S7数值测试', () => {
         const v = new TIME('T#5S');
         strictEqual(v.rawValue, 5000);
     });
+    test('TIME accepts a negative literal and rejects a bare unit', () => {
+        strictEqual(new TIME('TIME#-1s').rawValue, -1000);
+        strictEqual(new TIME('T#-500ms').rawValue, -500);
+        // A bare `1h` has no prefix: the error must say what is required.
+        const expected = { name: 'SyntaxError', message: /TIME#/ };
+        throws(() => new TIME('1h'), expected);
+        throws(() => new TIME('abc'), expected);
+        // A prefix without any digit is not a duration.
+        throws(() => new TIME('T#'), expected);
+        throws(() => new TIME('T#-'), expected);
+    });
 });

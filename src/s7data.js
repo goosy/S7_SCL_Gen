@@ -96,7 +96,11 @@ function get_ms_form(value) {
     }
     if (typeof value !== "string") elog(INPUT_ERROR);
     let valStr = value.trim().toLowerCase();
-    if (!/^(t|time)#(\d+d_?)?(\d+h_?)?(\d+m_?)?(\d+s_?)?(\d+ms)?$/.test(valStr)) elog(INPUT_ERROR);
+    // A bare number of units such as `1h` is rejected here; the prefix is required.
+    if (!/^(t|time)#-?(?=\d)(\d+d_?)?(\d+h_?)?(\d+m_?)?(\d+s_?)?(\d+ms)?$/.test(valStr)) {
+        const hint = valStr === '' ? '' : ` The value "${valStr}" is not a valid TIME.`;
+        elog(new SyntaxError(`${INPUT_ERROR.message} A TIME literal must start with "TIME#" or "T#", for example TIME#10m.${hint}`));
+    }
     valStr = valStr.replace(/(time|t)#/, "").replace(/([dhms])(\d)/ig, '$1_$2');
     let sign = 1;
     if (valStr[0] === '-') {
