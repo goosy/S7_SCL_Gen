@@ -119,6 +119,10 @@ primary sort key, and each following one is the next secondary key. A `@`
 before a property name means descending order. A property name may use `.`
 to reach a sub-property, e.g. `DB.name`.
 
+Items without the property (or with a null value) come last, in ascending
+and descending order alike. Values of different types are grouped as numbers,
+strings, then booleans; `@` reverses the order of the groups too.
+
 ## 4. Actions
 
 Each action is an object, in which:

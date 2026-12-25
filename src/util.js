@@ -173,18 +173,41 @@ async function write_file(filename, content, { encoding, line_ending } = {}) {
     await writeFile(filename, buff);
 }
 
+// Order of the type groups when the two values differ in type, others come last
+const TYPE_ORDER = ['number', 'string', 'boolean'];
+
+function to_sortable(value) {
+    if (value === null || typeof value !== 'object') return value;
+    // S7 values give their number or literal through toPrimitive
+    return value[Symbol.toPrimitive]?.('number') ?? String(value);
+}
+
+function type_rank(value) {
+    const rank = TYPE_ORDER.indexOf(typeof value);
+    return rank < 0 ? TYPE_ORDER.length : rank;
+}
+
 /**
- * Compare two values
+ * Compare two values in a total order, so that sorting stays consistent.
+ * Missing values (null, undefined, NaN) go last in both directions, values of
+ * different types are grouped by type.
+ *
  * @param {*} a - value 1
  * @param {*} b - value 2
  * @param {boolean} [dec=false] - descending order
- * @returns {number} 1 if a > b, -1 if a < b, 0 if a === b
+ * @returns {number} 1 if a goes after b, -1 if before, 0 if they are equal
  */
 function compare(a, b, dec = false) {
-    if (typeof a !== typeof b) return 0;
+    const x = to_sortable(a);
+    const y = to_sortable(b);
+    const x_missing = x == null || Number.isNaN(x);
+    const y_missing = y == null || Number.isNaN(y);
+    if (x_missing || y_missing) return x_missing - y_missing;
     const factor = dec ? -1 : 1;
-    if (a > b) return 1 * factor;
-    if (a < b) return -1 * factor;
+    const rank_diff = type_rank(x) - type_rank(y);
+    if (rank_diff) return Math.sign(rank_diff) * factor;
+    if (x > y) return factor;
+    if (x < y) return -factor;
     return 0;
 }
 

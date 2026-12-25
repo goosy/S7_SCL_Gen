@@ -46,9 +46,29 @@ suite('util test', () => {
         strictEqual(compare('b', 'a'), 1);     // Ascending order
         strictEqual(compare('a', 'a'), 0);     // Equal
 
-        // Different type comparison
-        strictEqual(compare(1, '1'), 0);       // Different type returns 0
-        strictEqual(compare(null, undefined), 0); // Different type returns 0
+        // Different types are grouped: number, string, boolean
+        strictEqual(compare(10, '9'), -1);
+        strictEqual(compare('9', true), -1);
+        strictEqual(compare(10, '9', true), 1);
+
+        // Missing values go last in both directions
+        for (const missing of [null, undefined, NaN]) {
+            strictEqual(compare(missing, 1), 1);
+            strictEqual(compare(missing, 1, true), 1);
+            strictEqual(compare(1, missing, true), -1);
+        }
+        strictEqual(compare(null, undefined), 0);
+
+        // Objects are compared by their primitive value
+        strictEqual(compare(new INT(2), 10), -1);
+        strictEqual(compare(new STRING('b'), 'a'), 1);
+    });
+    test('multi_sort keeps the order with missing and mixed values', () => {
+        const list = [{ v: 3 }, {}, { v: '9' }, { v: 10 }, { v: null }, { v: 1 }];
+        multi_sort(list, ['v']);
+        deepStrictEqual(list.map(item => item.v), [1, 3, 10, '9', undefined, null]);
+        multi_sort(list, ['@v']);
+        deepStrictEqual(list.map(item => item.v), ['9', 10, 3, 1, undefined, null]);
     });
     test('get_object_prop test', () => {
         const obj = {

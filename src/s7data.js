@@ -165,11 +165,6 @@ class S7Number extends S7Value {
         }
         return this.toString();
     }
-    [Symbol.compare](other) {
-        if (this.value < other.value) return -1;
-        if (this.value > other.value) return 1;
-        return 0;
-    }
 }
 
 export class Integer extends S7Number {
