@@ -2,7 +2,7 @@ import { isMap, isSeq } from 'yaml';
 import { isString } from '../gcl.js';
 import { BOOL, DINT, INT, PDINT, PINT, REAL, STRING } from '../s7data.js';
 import { add_symbol, is_assignable, is_common_type, make_s7_expression } from '../symbols.js';
-import { context, elog, ensure_config } from '../util.js';
+import { config_error, context, elog, ensure_config } from '../util.js';
 
 export const platforms = ['step7', 'portal', 'pcs7']; // platforms supported by this feature
 export const LOOP_NAME = 'Interlock_Loop';
@@ -369,7 +369,10 @@ function parse_DB(document, node, DB_names) {
                 try {
                     data.init = INIT_FORMATTERS[type.toUpperCase()]($value);
                 } catch (e) {
-                    elog(new SyntaxError(`interlock DB:${DB_name} 的 data 项 ${name} 的 $value 无效: ${e.message}`));
+                    elog(config_error(
+                        document, item.get('$value', true),
+                        `interlock DB:${DB_name} 的 data 项 ${name} 的 $value 无效: ${e.message}`
+                    ));
                 }
             }
             make_s7_expression(

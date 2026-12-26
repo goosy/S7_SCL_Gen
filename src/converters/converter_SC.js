@@ -4,12 +4,11 @@
  * @file SC
  */
 
-import assert from 'node:assert/strict';
 import { posix } from 'node:path';
 import { isSeq } from 'yaml';
 import { BOOL, PINT, STRING } from '../s7data.js';
 import { make_s7_expression } from '../symbols.js';
-import { context, elog, ensure_config, parse_hex_array } from '../util.js';
+import { config_error, context, elog, ensure_config, parse_hex_item } from '../util.js';
 
 export const platforms = ['step7', 'pcs7']; // platforms supported by this feature
 export const CP340_NAME = 'CP340_Poll';
@@ -96,7 +95,7 @@ export function initialize_list(area) {
         });
 
         const polls = ensure_config(document, node, 'polls');
-        assert(isSeq(polls), SyntaxError(`配置项"polls"必须为数组且个数大于0!`));
+        if (!isSeq(polls)) elog(config_error(document, node.get('polls', true), '配置项"polls"必须为数组且个数大于0!'));
         module.polls = polls.items.map(item => {
             const poll = {
                 enable: ensure_config(document, item, 'enable', BOOL, undefined),
@@ -141,29 +140,29 @@ export function initialize_list(area) {
             poll.is_modbus = ensure_config(document, item, 'is_modbus', BOOL, !send_data).value;
             const unit_ID = item.get('unit_ID');
             if (poll.extra_send_DB) {
-                assert(
-                    send_data == null && unit_ID == null,
+                if (send_data != null || unit_ID != null) elog(config_error(
+                    document, item,
                     'send_DB, send_data and unit_ID is conflict!\n' +
                     '配置项 unit_ID、send_data 和 send_DB 只能存在1个!'
-                );
+                ));
                 poll.send_start = ensure_config(document, item, 'send_start', PINT);
             } else if (send_data) {
-                assert(
-                    unit_ID == null,
+                if (unit_ID != null) elog(config_error(
+                    document, item,
                     'send_DB, send_data and unit_ID is conflict!\n' +
                     '配置项 unit_ID、send_data 和 send_DB 只能存在1个!'
-                );
+                ));
                 const send_data_desc = 'send_data must be a space-separated hexadecimal string!\n' +
                     '配置项 send_data 必须是一个由空格分隔的16进制字符串!';
-                poll.send_data = parse_hex_array(send_data,
+                poll.send_data = parse_hex_item(document, item, 'send_data',
                     `"send_data:${send_data}"\n${send_data_desc}`
                 );
             } else if (unit_ID) {
-                assert(
-                    poll.is_modbus === true,
+                if (poll.is_modbus !== true) elog(config_error(
+                    document, item.get('is_modbus', true),
                     'if unit_ID were present, is_modbus must be true!\n' +
                     '如果提供了配置项 unit_ID, is_modbus 只能为真!'
-                );
+                ));
                 // When there is no external send block but send_data, unit_ID, func_code, started_addr and data must be present
                 poll.unit_ID = ensure_config(document, item, 'unit_ID', PINT);
                 poll.func_code = ensure_config(document, item, 'func_code', PINT);
@@ -172,7 +171,7 @@ export function initialize_list(area) {
                 const fc = poll.func_code.value;
                 if (fc === 15 || fc === 16) {
                     const extra_data = ensure_config(document, item, 'extra_data', STRING);
-                    poll.extra_data = parse_hex_array(extra_data.value,
+                    poll.extra_data = parse_hex_item(document, item, 'extra_data',
                         `"extra_data:${extra_data}"\n配置项 extra_data 必须是一个由空格分隔的16进制字符串!`
                     );
                     poll.extra_data_length = new PINT(poll.extra_data.length);
@@ -199,8 +198,12 @@ export function build_list(SC) {
     let poll_index = list.flatMap(module => module.polls).length * 16;
     for (const module of list) { // Process configuration to form complete data
         // The DB name is also a member name in the polls DB
-        assert(/^[\p{L}_][\p{L}\p{N}_]*$/u.test(module.DB.name), new SyntaxError(`DB name "${module.DB.name}" is a invalid identifier!`));
-        assert.equal(typeof module.module?.block_no, 'number', new SyntaxError(`${CPU.name}:SC:module(${module.comment}) 模块地址有误!`));
+        if (!/^[\p{L}_][\p{L}\p{N}_]*$/u.test(module.DB.name)) elog(config_error(
+            document, module.node.get('DB', true), `DB name "${module.DB.name}" is a invalid identifier!`
+        ));
+        if (typeof module.module?.block_no !== 'number') elog(config_error(
+            document, module.node.get('module', true) ?? module.node, `${CPU.name}:SC:module(${module.comment}) 模块地址有误!`
+        ));
         module.name ??= `polls_${module.module.block_no}`;
         for (const poll of module.polls) {
             if (poll.extra_code?.value === 'FB') {

@@ -121,6 +121,12 @@ before any template or pass-2 code can read it. Conditional requirements (for
 example, mutually exclusive poll formats) may add explicit checks, but must
 still fail in pass 1.
 
+Such a check raises its error with `elog(config_error(document, node, message))`,
+where `node` is the YAML node at fault, so that the message tells its position.
+A hex string item is read with `parse_hex_item()`, which does the same. `assert`
+is kept for internal invariants and for the value checks of `src/s7data.js`,
+whose errors `ensure_config` locates.
+
 ## 4. Notable per-feature deviations
 
 - **`CPU`**: `list` items are raw `OB`/`FC` blocks (`block` + `code`), not a

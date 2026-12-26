@@ -9,8 +9,9 @@ export {
     is_plain_object, get_template,
     prepare_dir, copy_file, read_file, write_file,
     compare, multi_sort, get_object_prop,
-    pad_left, pad_right, fixed_hex, parse_hex_array,
-    elog, ensure_config,
+    pad_left, pad_right, fixed_hex,
+	parse_hex_array, parse_hex_item,
+    config_error, elog, ensure_config,
 };
 
 const module_path = posix.join(import.meta.dirname.replaceAll('\\', '/'), "..");
@@ -54,6 +55,36 @@ function elog(msg) {
 }
 
 /**
+ * A SyntaxError that tells where the faulty configuration is.
+ *
+ * @param {import('yaml').Document} document the document of the node
+ * @param {{range?: number[]}} [node] the YAML node at fault
+ * @param {string} message
+ * @returns {SyntaxError}
+ */
+function config_error(document, node, message) {
+    const where = node?.range && document.gcl ? document.gcl.get_pos_info(...node.range) : '';
+    return new SyntaxError(`${message}${where}`);
+}
+
+/**
+ * parse_hex_array() for a configuration item, the error tells where the item is
+ *
+ * @param {import('yaml').Document} document the document of the node
+ * @param {import('yaml').YAMLMap} node the mapping holding the item
+ * @param {string} key
+ * @param {string} error_msg
+ * @returns {string[]}
+ */
+function parse_hex_item(document, node, key, error_msg) {
+    try {
+        return parse_hex_array(node.get(key), error_msg);
+    } catch (e) {
+        elog(config_error(document, node.get(key, true), e.message));
+    }
+}
+
+/**
  * Read a configuration item from a YAML mapping, checked and converted.
  * A missing or null item is replaced by the default value.
  *
@@ -73,13 +104,12 @@ function ensure_config(document, node, key, type, default_value) {
     // biome-ignore lint/complexity/noArguments: tells an omitted default value from undefined
     const required = arguments.length < 5;
     const keys = [key].flat();
-    const where = range => range && document.gcl ? document.gcl.get_pos_info(...range) : '';
 
     const found = keys.find(name => node.get(name) != null);
     if (found === undefined) {
         if (required) {
             const names = keys.map(name => `"${name}"`).join(' 或 ');
-            elog(new SyntaxError(`缺少必填配置项 ${names}${where(node.range)}`));
+            elog(config_error(document, node, `缺少必填配置项 ${names}`));
         }
         return type && default_value != null ? new type(default_value) : default_value;
     }
@@ -89,7 +119,7 @@ function ensure_config(document, node, key, type, default_value) {
     try {
         return new type(value);
     } catch (e) {
-        elog(new SyntaxError(`配置项 "${found}" 有误: ${e.message}${where(node.get(found, true)?.range)}`));
+        elog(config_error(document, node.get(found, true), `配置项 "${found}" 有误: ${e.message}`));
     }
 }
 

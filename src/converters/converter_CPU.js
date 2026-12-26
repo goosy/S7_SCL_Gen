@@ -1,9 +1,7 @@
-import assert from 'node:assert/strict';
-import { posix } from 'node:path';
 import { convert } from 'gooplate';
-import { add_symbols, make_s7_expression } from '../symbols.js';
 import { STRING } from '../s7data.js';
-import { context, elog, ensure_config } from '../util.js';
+import { add_symbols, make_s7_expression } from '../symbols.js';
+import { config_error, context, elog, ensure_config } from '../util.js';
 
 export const NAME = 'CPU';
 export const platforms = ['step7', 'portal', 'pcs7']; // platforms supported by this feature
@@ -45,7 +43,9 @@ export function initialize_list(area) {
     const CPU = document.CPU;
     const CM = CPU.symbols.get("Clock_Byte");
     if (CM) {
-        assert(/^mb\d+$/i.test(CM.address), new SyntaxError(`${CPU.name}-CPU:符号 Clock_Byte 的地址 "${CM.address}" 无效！`));
+        if (!/^mb\d+$/i.test(CM.address)) elog(config_error(
+            CM.source.document, CM.source, `${CPU.name}-CPU:符号 Clock_Byte 的地址 "${CM.address}" 无效！`
+        ));
         const CM_address = CM.address.substring(2);
         CM.comment ||= 'clock memory';
         const symbols = [

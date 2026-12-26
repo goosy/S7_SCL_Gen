@@ -112,6 +112,11 @@ ensure_config(document, node, ['started_addr', 'address'], PINT); // alternative
 该项。条件必填项（例如互斥的轮询格式）可以另加显式校验，但也必须在第 1 遍
 失败。
 
+这类检查用 `elog(config_error(document, node, message))` 报错，`node` 是出错的
+YAML 节点，使报错带上位置。十六进制串配置项用 `parse_hex_item()` 读取，效果
+相同。`assert` 只用于内部一致性检查，以及 `src/s7data.js` 的取值校验（其错误
+由 `ensure_config` 补上位置）。
+
 ## 4. 值得注意的各功能差异
 
 - **`CPU`**：`list` 条目是原始的 `OB`/`FC` 块（`block` + `code`），而非

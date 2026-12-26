@@ -1,4 +1,3 @@
-import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { posix } from 'node:path';
 import { isScalar, isSeq } from 'yaml';
@@ -7,7 +6,7 @@ import {
     HLError, IntHashList, S7HashList,
     s7addr2foct, foct2S7addr
 } from './s7data.js';
-import { context, elog, multi_sort, pad_left, pad_right } from './util.js';
+import { config_error, context, elog, multi_sort, pad_left, pad_right } from './util.js';
 
 export const BUILDIN_SYMBOLS = await GCL.load(posix.join( // Initialized by converter.js
     import.meta.dirname.replaceAll('\\', '/'),
@@ -112,7 +111,9 @@ class S7Symbol {
      */
     symbols;
     #symbol_error() {
-        return new SyntaxError(`symbol define ${this.source.raw} is wrong!`);
+        const { raw, document, range } = this.source;
+        // symbols added by the program have an empty range
+        return config_error(document, range[2] ? { range } : null, `symbol define ${raw} is wrong!`);
     }
 
     parse_s7addr(address) {
@@ -129,7 +130,7 @@ class S7Symbol {
         return this._name
     }
     set name(name) {
-        assert.equal(typeof name, 'string', this.#symbol_error());
+        if (typeof name !== 'string') elog(this.#symbol_error());
         this._name = name;
     }
 
@@ -141,7 +142,7 @@ class S7Symbol {
         return this._address;
     }
     set address(address) {
-        assert.equal(typeof address, 'string', this.#symbol_error());
+        if (typeof address !== 'string') elog(this.#symbol_error());
         const [block_name, block_no, block_bit] = this.parse_s7addr(address);
         this.block_name = block_name;
         this.block_no = block_no === '+' ? null : Number.parseInt(block_no); // null 代表自动分配
@@ -162,7 +163,7 @@ class S7Symbol {
      */
     check_type_compatibility(type) {
         //type must be string
-        assert.equal(typeof type, 'string', this.#symbol_error);
+        if (typeof type !== 'string') elog(this.#symbol_error());
 
         // this.type startswith INDEPENDENT_PREFIX = itself
         if (INDEPENDENT_PREFIX.includes(this.block_name)) {

@@ -4,11 +4,10 @@
  * @file PI
  */
 
-import assert from 'node:assert/strict';
 import { posix } from 'node:path';
-import { context, elog, ensure_config } from '../util.js';
-import { STRING, PINT, PDINT } from '../s7data.js';
+import { PDINT, PINT, STRING } from '../s7data.js';
 import { make_s7_expression } from '../symbols.js';
+import { config_error, context, elog, ensure_config } from '../util.js';
 
 export const platforms = ['step7']; // platforms supported by this feature
 export const NAME = 'PI_Proc';
@@ -108,7 +107,9 @@ export function initialize_list(area) {
 export function build_list({ document, list }) {
     const CPU = document.CPU;
     for (const module of list) { // Process configuration to form complete data
-        assert.equal(typeof module.module?.block_no, 'number', new SyntaxError(`${CPU.name}:PI 的模块(${module.comment}) 模块地址有误!`));
+        if (typeof module.module?.block_no !== 'number') elog(config_error(
+            document, module.node.get('module', true) ?? module.node, `${CPU.name}:PI 的模块(${module.comment}) 模块地址有误!`
+        ));
         const MNO = module.module.block_no;
         module.module_no = new PINT(MNO * 1);
         module.channel_no = new PDINT(MNO * 8);
