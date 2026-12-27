@@ -1,6 +1,6 @@
 FUNCTION_BLOCK "MT_Poll"
-TITLE='modbusTCP 轮询'
-VERSION:'1.6'
+TITLE='modbusTCP polling'
+VERSION:'1.7'
 KNOW_HOW_PROTECT
 AUTHOR:Goosy
 NAME:MTPoll
@@ -31,9 +31,9 @@ VAR_INPUT
         next_staddr         : ARRAY  [1 ..  6] OF BYTE := B#16#0;
         spare               : WORD := W#16#0;    //#!TCON config!#
     END_STRUCT ;
-    interval_time            : DINT := 200;   // 单次询问的间隔时间 (TCP协议无需考量应答时间)
+    interval_time            : DINT := 200;   // interval of a single inquiry (ms), TCP needs no allowance for the response time
     iv_time AT interval_time : TIME;
-    data                    : ANY ; // 轮询定义系列数据区
+    data                    : ANY ; // poll list
     data_P AT data: STRUCT  // Define ANY structure
         SyntaxID:      BYTE := 16#10;
         DataType:      BYTE := 16#2;
@@ -44,60 +44,53 @@ VAR_INPUT
 END_VAR
 
 VAR_IN_OUT
-    con_trigger    : BOOL ;            // 建立TCP连接触发器
-    send_trigger   : BOOL ;            // TCP发送触发器
-    recv_trigger   : BOOL := TRUE;     // TCP接收触发器
-    discon_trigger : BOOL ;            // 断开TCP连接触发器
-    on_poll        : BOOL ;            // 正处于单次询问中
-    reset          : BOOL := TRUE;     // 重新初始化
+    con_trigger    : BOOL ;            // TCP connect trigger
+    send_trigger   : BOOL ;            // TCP send trigger
+    recv_trigger   : BOOL := TRUE;     // TCP receive enable
+    discon_trigger : BOOL ;            // TCP disconnect trigger
+    on_poll        : BOOL ;            // an inquiry is in progress
+    reset          : BOOL := TRUE;     // reinitialize
 END_VAR
 
 VAR
-    poll_index     : INT ;             // 第几轮
-    poll_length    : INT ;             // 轮询个数
-    poll_base      : INT ;             // 轮询块中轮询开始位置
-    poll_DB        : INT ;             // 轮询块号
+    poll_index     : INT ;             // index of the current poll
+    poll_length    : INT ;             // number of polls
+    poll_base      : INT ;             // start of the poll list in its DB
+    poll_DB        : INT ;             // DB of the poll list
     w_poll_DB AT poll_DB: WORD ;
-    send_DB        : INT ;             // 当前轮询发送块号
+    send_DB        : INT ;             // send DB of the current poll
     w_send_DB AT send_DB: WORD ;
-    send_start     : INT ;             // 当前轮询发送偏移量
-    send_length    : INT ;             // 当前轮询发送长度
-    recv_DB        : INT ;             // 当前轮询接收块号     (即当前发送对应的接收块)
-    w_recv_DB AT recv_DB: WORD ;
-    recv_start     : INT ;             // 当前轮询接收偏移量
-    last_recv_DB   : INT ;             // 最后接收的接收块号
-    w_last_DB AT recv_DB: WORD ;
-    last_recv_start: INT ;            // 最后接收的接收偏移量
+    send_start     : INT ;             // start of the request in the send DB
+    send_length    : INT ;             // length of the request
+    has_poll       : BOOL ;            // a poll was selected in this round
+    received_set   : BOOL ;            // a received flag was set by the last call
+    rx_stale       : BOOL ;            // rx held an incomplete frame at the last interval
+    rx_len         : INT ;             // number of bytes in rx
     connect        : TCON ;
     send           : TSEND ;
     receive        : TRCV ;
     disconnect     : TDISCON ;
     timer_on       : TON ;
-    buff : STRUCT                      // ====== 接收缓冲区
-        MBAP_seq : INT ;               //接收事务号
-        MBAP_protocol : INT ;          //接收协议号，必须为0
-        MBAP_length : INT ;            //接收长度
-        unit_ID : BYTE ;               //设备号
-        func_code : BYTE ;             //modbus功能号
-        data : ARRAY[0..251] OF BYTE ; //数据 第一字节为接收长度
-    END_STRUCT ;
+    buff           : ARRAY[0..259] OF BYTE ; // TRCV receive area (ad hoc mode)
+    rx             : ARRAY[0..519] OF BYTE ; // stream buffer, frames are extracted from here
 END_VAR
 
 VAR_TEMP
-    t_send_DB      : WORD ;            // 临时发送块号     (即当前接收到数据所对应的发送块)
-    t_send_start     : INT ;             // 临时发送偏移量
-    t_recv_DB      : WORD ;            // 临时接收块号     (即当前接收到数据所对应的接收块)
-    t_recv_start     : INT ;             // 临时接收偏移量
-    t_index        : INT ;             // 临时轮询号
-    t_offset       : INT ;             // 临时偏移量
-    t_length       : INT ;             // 临时长度
-    offset         : INT ;             // 当前轮询数据偏移量
-    index          : INT ;             // 数据复制指针
-    wait_count     : INT ;             // 超时值
-    try_times      : INT ;             // 一个设备的最多询问失败次数，超过该次数标记该设备数据无效
-    active_poll    : BOOL ;            // 询问是否活跃
-    pause_poll     : BOOL ;            // 询问是否暂停
-    timeout        : BOOL ;            // 超时
+    t_send_DB      : WORD ;            // send DB of the poll a frame belongs to
+    t_send_start   : INT ;             // start of its request
+    t_recv_DB      : WORD ;            // receive DB of that poll
+    t_recv_start   : INT ;             // start of its receive area
+    t_index        : INT ;             // poll index of a frame (MBAP_seq - 1000)
+    t_offset       : INT ;             // offset of that poll in the list
+    t_length       : INT ;             // MBAP length of a frame / bytes received
+    frame_len      : INT ;             // length of a whole frame
+    offset         : INT ;             // offset of a poll in the list
+    index          : INT ;
+    k              : INT ;
+    wait_count     : INT ;             // requests sent without a valid response
+    try_times      : INT ;             // missed responses tolerated before timeout
+    active_poll    : BOOL ;
+    timeout        : BOOL ;
 END_VAR
 
 BEGIN
@@ -114,9 +107,10 @@ BEGIN
         poll_base := DWORD_TO_INT(SHR(IN := data_P.Byte_Pointer, N := 3));
         poll_length := data_P.DataCount/16;
 
-        FOR poll_index := 0 TO poll_length - 1 BY 1 DO
-            offset := poll_base + poll_index * 16;
-            WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 14] := 0; //waitCount
+        FOR index := 0 TO poll_length - 1 BY 1 DO
+            offset := poll_base + index * 16;
+            WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 14] := 0; // wait_count
+            WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 1] := FALSE; // timeout
             w_send_DB := WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 4];
             IF send_DB = 0 THEN // Default send_DB is the poll_DB
                 WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 4] := w_poll_DB;
@@ -124,8 +118,20 @@ BEGIN
         END_FOR;
 
         discon_trigger := TRUE;
-        poll_index := 0;
+        poll_index := poll_length - 1; // the first round selects poll 0
+        has_poll := FALSE;
         reset := FALSE;
+    END_IF;
+
+    // The received flag lasts from the call that sets it to the next call
+    IF received_set THEN
+        FOR index := 0 TO poll_length - 1 BY 1 DO
+            offset := poll_base + index * 16;
+            t_recv_DB := WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 8];
+            t_recv_start := WORD_TO_INT(WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 10]);
+            WORD_TO_BLOCK_DB(t_recv_DB).DX[t_recv_start, 2] := FALSE;
+        END_FOR;
+        received_set := FALSE;
     END_IF;
 
     // disconnect
@@ -139,6 +145,8 @@ BEGIN
             ID      := TCON_Parameters.id,
             CONNECT := TCON_Parameters);
         discon_trigger := FALSE;
+        rx_len := 0; // bytes of the old connection are useless
+        rx_stale := FALSE;
         RETURN; // Proceed to the next round
     END_IF;
 
@@ -150,127 +158,184 @@ BEGIN
     timer_on(IN := on_poll, PT := iv_time);
     // send_trigger is activated in the second cycle of each polling round
     IF timer_on.Q THEN
-        // next round
-        poll_index := (poll_index + 1) MOD poll_length;
-        // Timing and skipping
+        // An incomplete frame that did not complete within a whole interval is dropped
+        IF rx_len > 0 AND rx_stale THEN
+            rx_len := 0;
+        END_IF;
+        rx_stale := rx_len > 0;
+
+        // Timeout check of the poll asked in the last round
+        IF has_poll THEN
+            offset := poll_base + poll_index * 16;
+            try_times := WORD_TO_INT(WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 2]);
+            wait_count := WORD_TO_INT(WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 14]);
+            timeout := wait_count > try_times;
+            // On the rising edge of timeout
+            IF timeout AND NOT WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 1] THEN
+                t_recv_DB := WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 8];
+                t_recv_start := WORD_TO_INT(WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 10]);
+                WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 5] := FALSE;       // reset custom_trigger
+                WORD_TO_BLOCK_DB(t_recv_DB).DX[t_recv_start, 0] := FALSE; // device not working
+                WORD_TO_BLOCK_DB(t_recv_DB).DX[t_recv_start, 1] := TRUE;  // data invalid
+                WORD_TO_BLOCK_DB(t_recv_DB).DX[t_recv_start, 2] := FALSE; // no data received
+            END_IF;
+            WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 1] := timeout;
+        END_IF;
+
+        // Pause state of every poll
+        // DX[offset, 0]: enable, DX[offset, 3]: periodicity, DX[offset, 5]: custom_trigger
         FOR index := 0 TO poll_length - 1 BY 1 DO
             offset := poll_base + index * 16;
-
-            try_times := WORD_TO_INT(WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 2]);
             t_recv_DB := WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 8];
             t_recv_start := WORD_TO_INT(WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 10]);
-            // 计时+1
-            wait_count := WORD_TO_INT(WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 14]) + 1;
-            timeout := wait_count > try_times;
-            // 在超时上升沿处理
-            IF timeout AND NOT WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 1] THEN
-                WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 5] := FALSE;       // 复位 custom_trigger
-                WORD_TO_BLOCK_DB(t_recv_DB).DX[t_recv_start, 0] := FALSE; // 设备工作不正常
-                WORD_TO_BLOCK_DB(t_recv_DB).DX[t_recv_start, 1] := TRUE;  // 设置设备无效标志
-                WORD_TO_BLOCK_DB(t_recv_DB).DX[t_recv_start, 2] := FALSE; // 设置设备未收到数据标志
+            active_poll := WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 0]
+                AND (WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 3] OR WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 5]);
+            WORD_TO_BLOCK_DB(t_recv_DB).DX[t_recv_start, 3] := NOT active_poll; // paused
+            IF NOT active_poll THEN
+                // the working and invalid flags are kept
+                WORD_TO_BLOCK_DB(t_recv_DB).DX[t_recv_start, 2] := FALSE; // no data received
+                WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 14] := 0;          // wait_count
+                WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 1] := FALSE;        // timeout
             END_IF;
-
-            // WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 0]: enable_poll
-            // WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 3]: periodicity
-            // WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 5]: custom_trigger
-            active_poll := WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 3] OR WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 5];
-            pause_poll := NOT WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 0] OR NOT active_poll;
-            WORD_TO_BLOCK_DB(t_recv_DB).DX[t_recv_start, 3] := pause_poll;  // 设置设备暂停标志
-            IF pause_poll THEN
-                // 设备工作正常和无效标志保持不变
-                WORD_TO_BLOCK_DB(t_recv_DB).DX[t_recv_start, 2] := FALSE; // 设置设备未收到数据标志
-                wait_count:= 0; // 计时归零
-                IF poll_index = index THEN
-                    poll_index := (index + 1) MOD poll_length;
-                END_IF;
-            END_IF;
-
-            WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 14] := INT_TO_WORD(wait_count);
-            WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 1] := timeout;
         END_FOR;
-        // 轮询第一个循环
+
+        // Select the next poll that is not paused; none means no request in this round
+        has_poll := FALSE;
+        FOR k := 1 TO poll_length BY 1 DO
+            index := (poll_index + k) MOD poll_length;
+            offset := poll_base + index * 16;
+            IF WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 0]
+                AND (WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 3] OR WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 5])
+            THEN
+                poll_index := index;
+                has_poll := TRUE;
+                EXIT;
+            END_IF;
+        END_FOR;
+
+        // Count the request of the selected poll
+        IF has_poll THEN
+            offset := poll_base + poll_index * 16;
+            wait_count := WORD_TO_INT(WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 14]);
+            IF wait_count < 32767 THEN
+                wait_count := wait_count + 1;
+            END_IF;
+            WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 14] := INT_TO_WORD(wait_count);
+        END_IF;
+
+        // first cycle of the round
         on_poll := FALSE;
         con_trigger := TRUE;
         recv_trigger := TRUE;
     ELSIF NOT on_poll THEN
-        // 轮询第二个循环
+        // second cycle of the round
         on_poll := TRUE;
-        send_trigger := TRUE;
+        send_trigger := has_poll;
         con_trigger := FALSE;
         discon_trigger := FALSE;
     ELSE
-        // 轮询余下循环
+        // remaining cycles of the round
         send_trigger := FALSE;
     END_IF;
-    offset := poll_base + poll_index * 16;
 
-    // 连接
+    // connect
     connect (
         REQ     := con_trigger,
         ID      := TCON_Parameters.id,
         CONNECT := TCON_Parameters);
 
-    // 准备块信息
-    w_send_DB := WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 4];
-    send_start := WORD_TO_INT(WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 6]);
-    send_length := WORD_TO_INT(WORD_TO_BLOCK_DB(w_send_DB).DW[send_start + 4]) + 6;
-    w_recv_DB := WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 8];
-    recv_start := WORD_TO_INT(WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 10]);
+    // request of the current poll; without one, no send area may be accessed
+    IF has_poll THEN
+        offset := poll_base + poll_index * 16;
+        w_send_DB := WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 4];
+        send_start := WORD_TO_INT(WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 6]);
+        send_length := WORD_TO_INT(WORD_TO_BLOCK_DB(w_send_DB).DW[send_start + 4]) + 6;
 
-    // 发送
-    data_P.DataCount := send_length;
-    data_P.DB_Nummer := send_DB;
-    data_P.Byte_Pointer := INT_TO_DWORD(send_start * 8) OR DW#16#84000000;
-    WORD_TO_BLOCK_DB(w_send_DB).DW[send_start] := INT_TO_WORD(1000 + poll_index);   // P#0.0 MBAP_seq
-    WORD_TO_BLOCK_DB(w_send_DB).DW[send_start + 2] := W#16#0;                       // P#2.0 MBAP_protocol
+        data_P.DataCount := send_length;
+        data_P.DB_Nummer := send_DB;
+        data_P.Byte_Pointer := DINT_TO_DWORD(INT_TO_DINT(send_start) * 8) OR DW#16#84000000;
+        WORD_TO_BLOCK_DB(w_send_DB).DW[send_start] := INT_TO_WORD(1000 + poll_index);   // P#0.0 MBAP_seq
+        WORD_TO_BLOCK_DB(w_send_DB).DW[send_start + 2] := W#16#0;                       // P#2.0 MBAP_protocol
+    END_IF;
+
+    // send
     send (
         REQ     := send_trigger,
         ID      := TCON_Parameters.id,
         LEN     := send_length,
         DATA    := data);
 
-    // 接收
+    // receive: ad hoc mode, TCP does not keep frame boundaries
     receive (
         EN_R    := recv_trigger,
         ID      := TCON_Parameters.id,
+        LEN     := 0,
         DATA    := buff);
 
-    // 复位上一个实时接收块的收到标志
-    IF last_recv_DB <> 0 THEN
-        WORD_TO_BLOCK_DB(w_last_DB).DX[last_recv_start,2] := FALSE;
-        last_recv_DB := 0;
+    // Append the received bytes to the stream buffer
+    IF receive.NDR THEN
+        t_length := receive.RCVD_LEN;
+        IF t_length > 260 THEN
+            t_length := 260;
+        END_IF;
+        IF rx_len + t_length > 520 THEN
+            rx_len := 0; // cannot be a valid stream any more
+        END_IF;
+        FOR index := 0 TO t_length - 1 BY 1 DO
+            rx[rx_len + index] := buff[index];
+        END_FOR;
+        rx_len := rx_len + t_length;
+        rx_stale := FALSE;
     END_IF;
 
-    // 当前实时接收块
-    IF receive.NDR THEN
-        t_index := buff.MBAP_seq - 1000; // 接收缓冲对应的轮询号 (MBAP_seq - 1000)
-        t_offset := poll_base + t_index * 16;
-        t_length := buff.MBAP_length;
-        t_send_DB := WORD_TO_BLOCK_DB(w_poll_DB).DW[t_offset + 4];
-        t_send_start := WORD_TO_INT(WORD_TO_BLOCK_DB(w_poll_DB).DW[t_offset + 6]);
-        w_last_DB := WORD_TO_BLOCK_DB(w_poll_DB).DW[t_offset + 8];
-        last_recv_start := WORD_TO_INT(WORD_TO_BLOCK_DB(w_poll_DB).DW[t_offset + 10]);
-        // 接收成功时处理
-        IF
-            buff.MBAP_protocol = 0 AND t_length > 3
-            AND buff.func_code = WORD_TO_BLOCK_DB(t_send_DB).DB[t_send_start + 7] // 对应轮询号的功能号
-        THEN
-            WORD_TO_BLOCK_DB(w_poll_DB).DW[t_offset + 14] := 0;    // wait_count 复位
-            WORD_TO_BLOCK_DB(w_last_DB).DX[last_recv_start,0] := TRUE;  // 设置设备工作正常
-            WORD_TO_BLOCK_DB(w_last_DB).DX[last_recv_start,1] := FALSE; // 设置设备有效
-            WORD_TO_BLOCK_DB(w_last_DB).DX[last_recv_start,2] := TRUE;  // 设置设备收到数据标志
-            // 将接收缓存区的数据搬移到指定接收块中
-            WORD_TO_BLOCK_DB(w_last_DB).DB[last_recv_start+1] := buff.unit_ID;
-            WORD_TO_BLOCK_DB(w_last_DB).DB[last_recv_start+2] := buff.func_code;
-            FOR index := 3 TO t_length BY 1 DO // 从第4个字节开始复制
-                WORD_TO_BLOCK_DB(w_last_DB).DB[last_recv_start+index] := buff.data[index-3];
-            END_FOR;
-            // 复位自定义发送触发器
-            WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 5] := FALSE;
-        ELSE
-            WORD_TO_BLOCK_DB(w_last_DB).DX[last_recv_start,0] := FALSE; // 设置设备工作不正常
-            WORD_TO_BLOCK_DB(w_last_DB).DX[last_recv_start,1] := TRUE;  // 设置设备无效
-            WORD_TO_BLOCK_DB(w_last_DB).DX[last_recv_start,2] := FALSE; // 设置设备未收到数据标志
+    // Extract every complete frame: MBAP header (6 bytes) + MBAP_length bytes
+    WHILE rx_len >= 6 DO
+        t_length := WORD_TO_INT(SHL(IN := BYTE_TO_WORD(rx[4]), N := 8) OR BYTE_TO_WORD(rx[5]));
+        IF rx[2] <> B#16#0 OR rx[3] <> B#16#0 OR t_length < 3 OR t_length > 254 THEN
+            rx_len := 0; // not a MBAP header: drop everything and resynchronize
+            EXIT;
         END_IF;
-    END_IF;
+        frame_len := t_length + 6;
+        IF rx_len < frame_len THEN
+            EXIT; // wait for the rest of the frame
+        END_IF;
+
+        t_index := WORD_TO_INT(SHL(IN := BYTE_TO_WORD(rx[0]), N := 8) OR BYTE_TO_WORD(rx[1])) - 1000;
+        // A frame whose MBAP_seq is not one of ours is dropped
+        IF t_index >= 0 AND t_index < poll_length THEN
+            t_offset := poll_base + t_index * 16;
+            t_send_DB := WORD_TO_BLOCK_DB(w_poll_DB).DW[t_offset + 4];
+            t_send_start := WORD_TO_INT(WORD_TO_BLOCK_DB(w_poll_DB).DW[t_offset + 6]);
+            t_recv_DB := WORD_TO_BLOCK_DB(w_poll_DB).DW[t_offset + 8];
+            t_recv_start := WORD_TO_INT(WORD_TO_BLOCK_DB(w_poll_DB).DW[t_offset + 10]);
+            IF t_length > 3
+                AND rx[7] = WORD_TO_BLOCK_DB(t_send_DB).DB[t_send_start + 7] // func_code of the request
+            THEN
+                WORD_TO_BLOCK_DB(w_poll_DB).DW[t_offset + 14] := 0;        // wait_count
+                WORD_TO_BLOCK_DB(w_poll_DB).DX[t_offset, 1] := FALSE;      // timeout
+                WORD_TO_BLOCK_DB(w_poll_DB).DX[t_offset, 5] := FALSE;      // reset custom_trigger
+                WORD_TO_BLOCK_DB(t_recv_DB).DX[t_recv_start, 0] := TRUE;   // device working
+                WORD_TO_BLOCK_DB(t_recv_DB).DX[t_recv_start, 1] := FALSE;  // data valid
+                WORD_TO_BLOCK_DB(t_recv_DB).DX[t_recv_start, 2] := TRUE;   // data received
+                received_set := TRUE;
+                // unit_ID, func_code and the bytes after func_code
+                WORD_TO_BLOCK_DB(t_recv_DB).DB[t_recv_start + 1] := rx[6];
+                WORD_TO_BLOCK_DB(t_recv_DB).DB[t_recv_start + 2] := rx[7];
+                FOR index := 3 TO t_length BY 1 DO
+                    WORD_TO_BLOCK_DB(t_recv_DB).DB[t_recv_start + index] := rx[index + 5];
+                END_FOR;
+            ELSE
+                // e.g. a Modbus exception response
+                WORD_TO_BLOCK_DB(t_recv_DB).DX[t_recv_start, 0] := FALSE;  // device not working
+                WORD_TO_BLOCK_DB(t_recv_DB).DX[t_recv_start, 1] := TRUE;   // data invalid
+                WORD_TO_BLOCK_DB(t_recv_DB).DX[t_recv_start, 2] := FALSE;  // no data received
+            END_IF;
+        END_IF;
+
+        // Remove the frame from the stream buffer
+        rx_len := rx_len - frame_len;
+        FOR index := 0 TO rx_len - 1 BY 1 DO
+            rx[index] := rx[index + frame_len];
+        END_FOR;
+    END_WHILE;
 END_FUNCTION_BLOCK

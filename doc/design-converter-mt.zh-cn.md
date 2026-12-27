@@ -12,7 +12,7 @@ Modbus 轮询。全部连接的轮询表与生成器自建的请求报文打包�
 
 | 文件 | 内容 |
 |---|---|
-| `src/converters/converter_MT.js` | `platforms = ['step7', 'pcs7']`；`NAME = 'MT_Poll'`、`LOOP_NAME = 'MT_Loop'`、`POLLS_NAME = 'MT_polls_DB'`、`TRY_TIMES = 10`；`device_id` 通信设备号表；`is_feature` 不区分大小写地匹配 `MT` 或 `modbusTCP` |
+| `src/converters/converter_MT.js` | `platforms = ['step7', 'pcs7']`；`NAME = 'MT_Poll'`、`LOOP_NAME = 'MT_Loop'`、`POLLS_NAME = 'MT_polls_DB'`、`TRY_TIMES = 5`；`device_id` 通信设备号表；`is_feature` 不区分大小写地匹配 `MT` 或 `modbusTCP` |
 | `src/converters/MT.yaml` | 内置符号 `[{{NAME}}, FB344, ...]`、`[{{LOOP_NAME}}, FC344, ...]`、`[{{POLLS_NAME}}, DB881, ...]` |
 | `src/converters/MT.template` | 连接背景 DB、`MT_polls_DB` 与 `MT_Loop` 函数 |
 | `MT_Poll/`（子模块） | `MT_Poll(<platform>).scl` |

@@ -8,7 +8,7 @@ export const platforms = ['step7', 'pcs7']; // platforms supported by this featu
 export const NAME = 'MT_Poll';
 export const LOOP_NAME = 'MT_Loop';
 export const POLLS_NAME = 'MT_polls_DB';
-export const TRY_TIMES = 10;
+export const TRY_TIMES = 5;
 const feature = 'modbustcp';
 
 const DEFAULT_DEVICE_ID = "B#16#02"; // Default device number

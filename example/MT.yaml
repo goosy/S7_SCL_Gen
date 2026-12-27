@@ -87,7 +87,7 @@ list : # modbus TCP 连接列表
   # - MT_polls_DB.conn_flow[0].periodicity      指示自动周期性发送请求，只读，默认为true
   #                                            以 interval_time 为同期触发
   # - MT_polls_DB.conn_flow[0].custom_trigger 自定义发送请求，在上升沿发送查询
-  # - MT_polls_DB.conn_flow[0].try_times      最多询问失败间隔次数
+  # - MT_polls_DB.conn_flow[0].try_times      容许连续丢失的响应次数
   # - MT_polls_DB.conn_flow[0].send_DB        发送块的块号，默认为 MT_polls_DB 的块号
   # - MT_polls_DB.conn_flow[0].send_start     发送块的起始地址
   # - MT_polls_DB.conn_flow[0].recv_DB        接收块的块号，必须由用户指定

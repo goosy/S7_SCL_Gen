@@ -14,7 +14,7 @@ DB, `MT_polls_DB`, in parallel with [SC](design-converter-sc.md).
 
 | File | Contents |
 |---|---|
-| `src/converters/converter_MT.js` | `platforms = ['step7', 'pcs7']`; `NAME = 'MT_Poll'`, `LOOP_NAME = 'MT_Loop'`, `POLLS_NAME = 'MT_polls_DB'`, `TRY_TIMES = 10`; the `device_id` table; `is_feature` matches `MT` or `modbusTCP` case-insensitively |
+| `src/converters/converter_MT.js` | `platforms = ['step7', 'pcs7']`; `NAME = 'MT_Poll'`, `LOOP_NAME = 'MT_Loop'`, `POLLS_NAME = 'MT_polls_DB'`, `TRY_TIMES = 5`; the `device_id` table; `is_feature` matches `MT` or `modbusTCP` case-insensitively |
 | `src/converters/MT.yaml` | Built-in symbols `[{{NAME}}, FB344, ...]`, `[{{LOOP_NAME}}, FC344, ...]`, `[{{POLLS_NAME}}, DB881, ...]` |
 | `src/converters/MT.template` | Connection instance DBs, `MT_polls_DB` and the `MT_Loop` function |
 | `MT_Poll/` (submodule) | `MT_Poll(<platform>).scl` |

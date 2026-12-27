@@ -173,7 +173,7 @@ suite('MT polls DB', () => {
         const scl = await render([''], `[{${MODBUS}}]`);
         match(
             scl,
-            /\n {4}conn_0\[0\]\.periodicity := TRUE;\n {4}conn_0\[0\]\.try_times := 10;\n {4}conn_0\[0\]\.send_DB := 881;\n {4}conn_0\[0\]\.send_start := 16;\n {4}conn_0\[0\]\.recv_DB := 20;\n {4}conn_0\[0\]\.recv_start := 0;\n {4}\/\/ send data\n {4}p0_data\.MBAP_protocol := W#16#0;\n {4}p0_data\.MBAP_length := W#16#6;\n {4}p0_data\.unit_ID := B#16#1;\n {4}p0_data\.func_code := B#16#3;\n {4}p0_data\.address := W#16#10;\n {4}p0_data\.data := W#16#2;\n/,
+            /\n {4}conn_0\[0\]\.periodicity := TRUE;\n {4}conn_0\[0\]\.try_times := 5;\n {4}conn_0\[0\]\.send_DB := 881;\n {4}conn_0\[0\]\.send_start := 16;\n {4}conn_0\[0\]\.recv_DB := 20;\n {4}conn_0\[0\]\.recv_start := 0;\n {4}\/\/ send data\n {4}p0_data\.MBAP_protocol := W#16#0;\n {4}p0_data\.MBAP_length := W#16#6;\n {4}p0_data\.unit_ID := B#16#1;\n {4}p0_data\.func_code := B#16#3;\n {4}p0_data\.address := W#16#10;\n {4}p0_data\.data := W#16#2;\n/,
         );
     });
 

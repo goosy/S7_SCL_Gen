@@ -5,7 +5,7 @@ MT（别名 `modbusTCP`）让 PLC 作为 ModbusTCP 主站，通过 CPU 的 PN �
 - 支持平台：`step7`、`pcs7`（pcs7 生成的代码与 step7 相同，复制的是库文件的 pcs7 版）
 - 生成文件：`MT_Loop.scl`，内含各连接的背景 DB、轮询定义块 `MT_polls_DB` 和主循环 `MT_Loop`；另外复制库文件 `MT_Poll.scl`
 - 使用方法：在 OB 中调用 `MT_Loop`
-- 依赖：Step 7 项目中需要引入标准库的 `TSEND`(FB63)、`TRCV`(FB64)、`TCON`(FB65)、`TDISCON`(FB66)
+- 依赖：Step 7 项目中需要引入标准库的 `TSEND`(FB63)、`TRCV`(FB64)、`TCON`(FB65)、`TDISCON`(FB66)，以及 `TON`(SFB4)
 - 前提：CPU 文档中必须正确填写 `device`，见第 4 节
 
 通用指令见 [GCL 配置基础](guide-gcl.zh-cn.md)；完整示例见 [example/MT.yaml](../../example/MT.yaml)。
@@ -105,7 +105,7 @@ list:
 | `send_start` | 方式 2 必填 | 正整数 | 发送块中报文的起始字节 |
 | `enable` | 否 | 布尔 | 是否启用本轮询的初始值，默认 `true` |
 | `custom_trigger` | 否 | 布尔 | 设置后本轮询改为**手动触发**，值为触发位的初始值 |
-| `try_times` | 否 | 正整数 | 连续失败多少次后标记设备无效，默认 10 |
+| `try_times` | 否 | 正整数 | 容许该轮询连续丢失的响应次数，超过后标记超时、数据无效，默认 5 |
 | `extra_code` | 否 | 字符串 | 本轮询的附加 SCL 代码，见 5.3 |
 | `comment` | 否 | 字符串 | 注释 |
 
@@ -113,15 +113,17 @@ list:
 
 ### 5.1 运行中控制轮询
 
+功能块每个 `interval_time` 按顺序发送一个轮询，因此每个轮询的周期约为 `interval_time` × 未暂停的轮询个数。暂停（`enable` 为 `FALSE`，或手动触发的轮询未被触发）的轮询会跳过；全部暂停时不发送请求。
+
 每个轮询在 `MT_polls_DB` 中有一组控制项，路径为 `"MT_polls_DB".<连接DB名>[<序号>]`，序号从 0 开始：
 
 | 字段 | 说明 |
 |---|---|
 | `enable` | 启用本轮询 |
 | `timeout` | 通讯超时（只读） |
-| `periodicity` | 按 `interval_time` 周期轮询；配置了 `custom_trigger` 时为 `FALSE` |
-| `custom_trigger` | 手动触发：置位后发送一次，成功后自动复位 |
-| `try_times` | 最大失败次数 |
+| `periodicity` | 周期轮询；配置了 `custom_trigger` 时为 `FALSE` |
+| `custom_trigger` | 手动触发：置位后每逢轮到本轮询就发送，收到有效响应或超时后自动复位，因此同一写命令可能发送多次 |
+| `try_times` | 容许连续丢失的响应次数 |
 
 例如 `"MT_polls_DB".conn_flow[2].custom_trigger := TRUE;` 触发一次写操作。写操作通常应使用 `custom_trigger`，避免周期性重复写入。
 
@@ -132,13 +134,15 @@ list:
 | 偏移 | 内容 |
 |---|---|
 | +0.0 | 设备正常 |
-| +0.1 | 设备数据无效（超时） |
-| +0.2 | 本周期收到数据 |
+| +0.1 | 设备数据无效（超时，或收到异常响应） |
+| +0.2 | 收到数据：收到有效响应的那次调用置位，该连接下一次调用时复位 |
 | +0.3 | 轮询暂停 |
 | +1 | 从站地址 |
 | +2 | 功能码 |
-| +3 | 数据字节数 |
+| +3 | 数据字节数（读命令） |
 | +4 起 | 数据 |
+
+超时时间约为 (`try_times` + 1) × 未暂停的轮询个数 × `interval_time`。
 
 接收块通常定义为某个 FB 的背景块，由该 FB 解析数据，例如 `recv_DB: [Flow01, DB802, JS_flow]`。
 
