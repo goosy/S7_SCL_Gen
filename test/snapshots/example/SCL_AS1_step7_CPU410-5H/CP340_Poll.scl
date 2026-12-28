@@ -1,6 +1,6 @@
 FUNCTION_BLOCK "CP340_Poll"
 TITLE='485 Polling'
-VERSION:'0.9'
+VERSION:'0.10'
 KNOW_HOW_PROTECT
 AUTHOR:Goosy
 NAME:SC
@@ -33,6 +33,8 @@ VAR
     continuous : BOOL;           // Whether to inquire continuously
     periodicity : BOOL;          // Whether to inquire periodically
     custom_trigger : BOOL;       // User-defined trigger
+    requested : BOOL;            // The request of this round has been sent
+    answered : BOOL;             // The response of this round has been received
     poll_index : INT;            // Which round of inquiry
     poll_length : INT;           // Total number of inquiries
     poll_base : INT;             // Start offset of the polling area
@@ -51,6 +53,11 @@ VAR
     send : P_SEND;
     receive : P_RCV;
     time_over : TON;
+    buf_DB : INT;                // Instance DB number
+    buf_start : INT;             // Start byte of recv_buf in the instance DB
+    // Must stay the last static variable: the receive block of the CP has no length limit,
+    // a too long telegram then runs past the end of the instance DB instead of into other variables.
+    recv_buf : ARRAY[0..255] OF BYTE ; // Telegrams are received here and checked before they are copied
 END_VAR
 
 VAR_TEMP
@@ -59,12 +66,24 @@ VAR_TEMP
     poll_end : BOOL;             // Send falling edge
     on_receive : BOOL;           // Receive success flag
     request : BOOL;              // Inquiry request
+    rejected : BOOL;             // Answered, but not successfully
     tmp_int : INT;
     offset : INT;                // Polling offset
     send_byte : BYTE;
     recv_byte : BYTE;
     CRC_H : BYTE;
     CRC_L : BYTE;
+    buf_any : ANY;               // Pointer to recv_buf, gives the instance DB number
+    buf_P AT buf_any : STRUCT
+        SyntaxID: BYTE;
+        DataType: BYTE;
+        DataCount: INT;
+        DB_Nummer: INT;
+        Byte_Pointer: DWORD;
+    END_STRUCT;
+    frame_len : INT;             // Length of the received telegram
+    max_tries : INT;             // try_times, at least 1
+    index : INT;
 END_VAR
 
 BEGIN
@@ -81,21 +100,33 @@ BEGIN
         poll_base := DWORD_TO_INT(SHR(IN := data_P.Byte_Pointer, N := 3));
         poll_length := data_P.DataCount/16;
 
-        FOR tmp_int := poll_length - 1 TO 0 BY -1 DO
+        // where the receive block puts the telegrams
+        buf_any := recv_buf;
+        buf_DB := buf_P.DB_Nummer;
+        buf_start := DWORD_TO_INT(SHR(IN := buf_P.Byte_Pointer AND DW#16#00ffffff, N := 3));
+
+        FOR tmp_int := 0 TO poll_length - 1 BY 1 DO
             offset := poll_base + tmp_int * 16;
             WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 1] := FALSE; // poll_pause
             WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 14] := 0; //waitCount
-            w_send_DB := WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 4];
-            IF send_DB = 0 THEN // Default send_DB is the poll_DB
+            IF WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 4] = W#16#0 THEN // Default send_DB is the poll_DB
                 WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 4] := w_poll_DB;
             END_IF;
         END_FOR;
-        reset := FALSE;
 
-        // just for the first polling
-        poll_index := tmp_int;
+        // Abandon the inquiry in progress
+        is_polling := FALSE;
+        send_trigger := FALSE;
+        requested := FALSE;
+        answered := FALSE;
+        poll_enable := FALSE;
+
+        // The first round then starts with poll 0
+        poll_index := poll_length - 1;
+        offset := poll_base + poll_index * 16;
         w_recv_DB := WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 8];
         recv_start := WORD_TO_INT(WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 10]);
+        reset := FALSE;
     END_IF;
 
     // Check request rising edge to set custom_trigger
@@ -122,7 +153,10 @@ BEGIN
 
     // handle polling
     // polling lifetime: poll_start - poll_end
-    poll_end := NOT periodicity AND (receive.NDR OR receive.ERROR) OR time_over.Q;
+    // A modbus round does not end on a bad telegram: it waits for the right one, otherwise
+    // its late response would arrive in the following rounds and shift all of them.
+    poll_end := NOT periodicity AND (answered OR (NOT is_modbus AND requested AND receive.ERROR))
+        OR time_over.Q;
     poll_start := FALSE;
     IF poll_end THEN
         // End the current inquiry, ensuring a cycle time to process status
@@ -130,6 +164,9 @@ BEGIN
         is_polling := FALSE;
         // Reset send trigger
         send_trigger := FALSE;
+        // Must be cleared here: answered would otherwise end every following cycle
+        requested := FALSE;
+        answered := FALSE;
     ELSIF NOT is_polling THEN // Start a new round of inquiry when is_polling is false
         poll_start := TRUE;
         send_trigger := FALSE;
@@ -138,6 +175,7 @@ BEGIN
         // User-defined trigger custom_trigger is set by external or request rising edge
         // custom_trigger uses only the value at poll_start
         send_trigger := TRUE;
+        requested := TRUE;
     END_IF;
 
     // Handle new round
@@ -149,13 +187,18 @@ BEGIN
         IF NOT poll_enable THEN
             WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 14] := W#16#0; //wait_count
         ELSIF continuous OR periodicity OR custom_trigger THEN
+            // A successful round leaves wait_count at 1, so less than 1 would pause every device
+            max_tries := try_times;
+            IF max_tries < 1 THEN
+                max_tries := 1;
+            END_IF;
             IF tmp_int < 0 THEN
                 tmp_int := 0; // Avoid underflow
             ELSIF tmp_int > retry_times THEN // Retry after exceeding retry_times
                 WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 1] := FALSE;   // poll_pause
                 // Allow access to this poll once
-                tmp_int := try_times; // Set to try_times - 1 to allow access once
-            ELSIF tmp_int > try_times THEN // Inquire failure times exceed the try_times value
+                tmp_int := max_tries; // One more failure pauses the poll again
+            ELSIF tmp_int > max_tries THEN // Inquire failure times exceed the try_times value
                 WORD_TO_BLOCK_DB(w_poll_DB).DX[offset, 1] := TRUE;   // poll_pause
                 WORD_TO_BLOCK_DB(w_recv_DB).DX[recv_start, 0] := FALSE; // Set device abnormal flag
                 WORD_TO_BLOCK_DB(w_recv_DB).DX[recv_start, 1] := TRUE;  // Set device invalid flag
@@ -218,35 +261,55 @@ BEGIN
     receive (
         EN_R                     := recv_trigger,
         LADDR                    := module_addr,
-        DB_NO                    := recv_DB,
-        DBB_NO                   := recv_start + 1);
+        DB_NO                    := buf_DB,
+        DBB_NO                   := buf_start);
 
-    // Handle on receive success
-    on_receive := receive.NDR; // Non-modbus receive success flag
-    IF on_receive AND is_modbus THEN // Additional receive success flag check for modbus
-        // check func_code
-        send_byte := WORD_TO_BLOCK_DB(w_send_DB).DB[send_start + 1];
-        recv_byte := WORD_TO_BLOCK_DB(w_recv_DB).DB[recv_start + 2];
-        on_receive := send_byte = recv_byte;
-        IF BYTE_TO_INT(send_byte) > 4 THEN // Functions 05 06 15 16
-            recv_length := 6;
-        ELSE // Functions 01 02 03 04
-            recv_length := BYTE_TO_INT(WORD_TO_BLOCK_DB(w_recv_DB).DB[recv_start + 3]) + 3;
+    // Handle a received telegram
+    // Telegrams arriving before the request is sent or after the response are dropped
+    on_receive := FALSE;
+    rejected := FALSE;
+    IF receive.NDR AND requested AND NOT answered THEN
+        frame_len := receive.LEN;
+        IF NOT is_modbus THEN
+            answered := TRUE;
+            on_receive := frame_len <= 256;
+            rejected := NOT on_receive;
+        ELSIF frame_len >= 5 AND frame_len <= 256 THEN
+            // check func_code and length
+            send_byte := WORD_TO_BLOCK_DB(w_send_DB).DB[send_start + 1];
+            recv_byte := recv_buf[1];
+            recv_length := 0; // length without CRC, 0 = not the response
+            IF recv_byte = send_byte THEN
+                IF BYTE_TO_INT(send_byte) > 4 THEN // Functions 05 06 15 16
+                    recv_length := 6;
+                ELSE // Functions 01 02 03 04
+                    recv_length := BYTE_TO_INT(recv_buf[2]) + 3;
+                END_IF;
+            ELSIF recv_byte = (send_byte OR B#16#80) THEN // Exception response
+                recv_length := 3;
+            END_IF;
+            // check device_ID
+            IF frame_len = recv_length + 2 AND recv_buf[0] = WORD_TO_BLOCK_DB(w_send_DB).DB[send_start] THEN
+                // CRC
+                "CRC16"(
+                    DB_NO     := buf_DB,
+                    DBB_Start := buf_start,
+                    DBB_Counts:= recv_length,
+                    CRC_H     := CRC_H,
+                    CRC_L     := CRC_L);
+                IF CRC_H = recv_buf[recv_length] AND CRC_L = recv_buf[recv_length + 1] THEN
+                    answered := TRUE;
+                    on_receive := recv_byte = send_byte;
+                    rejected := NOT on_receive; // Exception response
+                END_IF;
+            END_IF;
         END_IF;
-        // check device_ID
-        send_byte := WORD_TO_BLOCK_DB(w_send_DB).DB[send_start];
-        recv_byte := WORD_TO_BLOCK_DB(w_recv_DB).DB[recv_start + 1];
-        on_receive := on_receive AND send_byte = recv_byte;
-        // CRC
-        "CRC16"(
-            DB_NO     := recv_DB,
-            DBB_Start := recv_start + 1,
-            DBB_Counts:= recv_length,
-            CRC_H     := CRC_H,
-            CRC_L     := CRC_L);
-        on_receive := on_receive
-            AND CRC_H = WORD_TO_BLOCK_DB(w_recv_DB).DB[recv_start + recv_length + 1]
-            AND CRC_L = WORD_TO_BLOCK_DB(w_recv_DB).DB[recv_start + recv_length + 2];
+        // Only a complete response reaches the receive area
+        IF answered AND frame_len <= 256 THEN
+            FOR index := 0 TO frame_len - 1 BY 1 DO
+                WORD_TO_BLOCK_DB(w_recv_DB).DB[recv_start + 1 + index] := recv_buf[index];
+            END_FOR;
+        END_IF;
     END_IF;
     WORD_TO_BLOCK_DB(w_recv_DB).DX[recv_start,2] := on_receive; // Set the device receive flag
 
@@ -254,7 +317,7 @@ BEGIN
         WORD_TO_BLOCK_DB(w_poll_DB).DW[offset + 14] := W#16#0; //wait_count
         WORD_TO_BLOCK_DB(w_recv_DB).DX[recv_start, 0] := TRUE; // Device normal flag
         WORD_TO_BLOCK_DB(w_recv_DB).DX[recv_start, 1] := FALSE; // Device error flag
-    ELSIF receive.NDR THEN // Received data but not successfully
+    ELSIF rejected THEN // Answered, but not successfully
         WORD_TO_BLOCK_DB(w_recv_DB).DX[recv_start, 0] := FALSE; // Device normal flag
         WORD_TO_BLOCK_DB(w_recv_DB).DX[recv_start, 1] := TRUE; // Device error flag;
     END_IF;
