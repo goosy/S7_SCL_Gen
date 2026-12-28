@@ -43,3 +43,20 @@ suite('a configuration error tells its position', () => {
         });
     }
 });
+
+// errors that are reported without a position
+const UNLOCATED_CASES = {
+    'interlock reset item': ['reset 项必须是', "name: AS1-interlock\nlist:\n- DB: [IL1, DB10]\n  input: ['\"X\".a']\n  reset: [{a: 1}]\n"],
+    'interlock data item': ['data项输入错误', "name: AS1-interlock\nlist:\n- DB: [IL1, DB10]\n  data: [1]\n  input: ['\"X\".a']\n"],
+    'document without CPU': ['CPU 没有正确提供', 'feature: timer\nlist: []\n'],
+    'document without feature': ['feature 没有正确提供', 'CPU: AS1\nlist: []\n'],
+    'attributes': ['attributes must be a Map', 'name: AS1-timer\nattributes: [1]\nlist: []\n'],
+};
+
+suite('a configuration error is reported', () => {
+    for (const [name, [text, yaml]] of Object.entries(UNLOCATED_CASES)) {
+        test(name, async () => {
+            await rejects(gen_data({ yaml }), { message: new RegExp(text) });
+        });
+    }
+});
