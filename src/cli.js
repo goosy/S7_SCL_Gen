@@ -37,23 +37,19 @@ s7scl --rules ./rules.yaml   依照规则文件进行转换
 }
 
 const argv = mri(process.argv.slice(2), {
-    boolean: ['help', 'version', 'silent', 'zyml-only', 'output-zyml'],
+    boolean: ['help', 'version', 'silent', 'output-zyml'],
     alias: {
         H: 'help',
         V: ['v', 'version'],
-        Z: ['z', 'zyml-only'],
         S: ['s', 'silent'],
     }
 });
 const [cmd = 'convert', path] = argv._;
-const output_zyml = argv['output-zyml'];
-if (output_zyml) context.output_zyml = output_zyml;
-const no_convert = argv['no-convert'];
-if (no_convert) context.no_convert = no_convert;
-const no_copy = argv['no-copy'];
-if (no_copy) context.no_copy = no_copy;
-const silent = argv.silent;
-if (silent) context.silent = silent;
+context.output_zyml = argv['output-zyml'];
+// mri reads --no-xxx as xxx: false
+context.no_convert = argv.convert === false;
+context.no_copy = argv.copy === false;
+context.silent = argv.silent;
 const rules_file = argv.rules;
 
 if (argv.version) {
@@ -76,13 +72,13 @@ if (argv.version) {
         }
         await convert();
     }
-    no_convert || silent || console.log("\nAll GCL files have been converted to SCL files! 所有GCL文件已转换成SCL文件。");
+    context.no_convert || context.silent || console.log("\nAll GCL files have been converted to SCL files! 所有GCL文件已转换成SCL文件。");
 } else if (cmd === 'watch' || cmd === 'monitor') {
     process.chdir(path ?? '.');
     const script = posix.join(context.module_path, 'lib', 'cli.js');
     // Run through the shell, so the globally installed nodemon is found just like typing it;
     // if it is missing, the shell reports the error and the non-zero exit code is passed on
-    const child = spawn(`nodemon --ext yaml,yml${silent ? '' : ' --verbose'} "${script}"`, { stdio: 'inherit', shell: true });
+    const child = spawn(`nodemon --ext yaml,yml${context.silent ? '' : ' --verbose'} "${script}"`, { stdio: 'inherit', shell: true });
     // Ctrl+C reaches nodemon too; let it shut down and then exit with its code
     process.on('SIGINT', () => { });
     child.on('exit', (code) => process.exit(code ?? 0));
@@ -91,9 +87,8 @@ if (argv.version) {
     await copy_file(posix.join(context.module_path, 'example'), distance);
     await copy_file(posix.join(context.module_path, 'README.md'), `${distance}/`);
     await copy_file(posix.join(context.module_path, 'README.zh-cn.md'), `${distance}/`);
-    const fullname_dst = posix.join(context.work_path, distance);
-    const readme = posix.join(fullname_dst, 'README.md');
-    console.log(`Generated configuration folder ${fullname_dst}. 已生成配置文件夹 ${fullname_dst}。\nSee instructions in ${readme}. 可以参阅 ${readme} 内的说明。`);
+    const readme = posix.join(distance, 'README.md');
+    console.log(`Generated configuration folder ${distance}. 已生成配置文件夹 ${distance}。\nSee instructions in ${readme}. 可以参阅 ${readme} 内的说明。`);
 } else {
     show_help();
 }
