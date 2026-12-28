@@ -10,21 +10,6 @@
     "engines": {
         "node": ">=21.2.0"
     },
-    "devDependencies": {
-        "globby": "^13.2.2",
-        "gooplate": "^1.1.4",
-        "iconv-lite": "^0.7.3",
-        "matcher": "^5.0.0",
-        "mri": "^1.2.0",
-        "nodemon": "^3.1.14",
-        "rimraf": "^6.1.4",
-        "rolldown": "1.1.1",
-        "yaml": "^2.9.1"
-    },
-    "directories": {
-        "conf": "example",
-        "lib": "lib"
-    },
     "bin": {
         "s7scl": "./lib/cli.js"
     },
@@ -36,12 +21,43 @@
         "watch": "nodemon ./build.js",
         "test": "node --test \"test/**/*_test.js\""
     },
+    "devDependencies": {
+        "globby": "^13.2.2",
+        "gooplate": "^1.1.4",
+        "iconv-lite": "^0.7.3",
+        "matcher": "^5.0.0",
+        "mri": "^1.2.0",
+        "nodemon": "^3.1.14",
+        "rimraf": "^6.1.4",
+        "rolldown": "1.1.1",
+        "yaml": "^2.9.1"
+    },
+    "files": [
+        "lib/",
+        "example/",
+        "!example/*/",
+        "*_Proc/*.scl",
+        "*_Proc/README*.md",
+        "*_Proc/CHANGELOG.md",
+        "CP_Poll/*.scl",
+        "CP_Poll/*.awl",
+        "CP_Poll/README*.md",
+        "CP_Poll/CHANGELOG.md",
+        "MT_Poll/*.scl",
+        "MT_Poll/README*.md",
+        "MT_Poll/CHANGELOG.md",
+        "RP_Trigger/*.scl",
+        "RP_Trigger/readme.md",
+        "doc/manual/",
+        "CHANGELOG.md",
+        "LICENSE"
+    ],
     "keywords": [
         "modbusTCP",
         "SCL",
         "S7"
     ],
     "author": "goosy.jo@gmail.com",
-    "license": "MIT",
+    "license": "MPL-2.0",
     "packageManager": "pnpm@12.25.1"
 }
