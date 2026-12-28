@@ -6,6 +6,91 @@ the English notes first, followed by the Chinese notes.
 本文件记录各版本的重要改动，从 2.0.1 开始。每个版本先列英文说明，随后是
 中文说明。
 
+## 2.2.0 - 2026-12-28
+
+### Features
+
+- The interlock, MT and SC features now support pcs7. They generate the same
+  SCL as on step7, and MT and SC copy the PCS7 version of their library block.
+- `MT_Poll` is updated to v1.7. Responses are taken from the TCP stream frame
+  by frame, and the polling, timeout and send area handling are corrected.
+- **Breaking:** the instance DB layout of `MT_Poll` changes. Generate
+  `MT_Loop` again and download it together with the block.
+- **Breaking:** `try_times` now counts the consecutive lost responses of one
+  poll, not the intervals of all polls. A timeout takes about
+  (`try_times` + 1) × number of active polls × `interval_time`. The default of
+  the MT generator drops from 10 to 5; a configured value is kept and takes
+  the new meaning.
+- **Breaking:** the received flag (+0.2 of the receive area) of `MT_Poll`
+  lasts for one call: read it in the same cycle, after the call of the block.
+- `CP_Poll` (`CP340_Poll`, `CP341_Poll`) is updated to v0.10. A telegram
+  reaches the receive area only after it passes the check, and a late or
+  stray telegram no longer shifts the following rounds.
+- **Breaking:** the instance DB layout of `CP340_Poll` and `CP341_Poll`
+  changes. Generate their instance DBs again and download them together with
+  the blocks. Telegrams longer than 256 bytes are no longer supported.
+- **Breaking:** the `watch` subcommand and its alias `monitor` are removed.
+  Use `nodemon --ext yaml,yml --exec s7scl` instead.
+
+### Fixes
+
+- **Breaking:** configurations that used to be converted into wrong SCL are
+  now rejected:
+  - GCL and rules files with YAML syntax errors;
+  - interlock data names that are not identifiers;
+  - a TIME literal without digits, such as `T#`;
+  - `merge` or nested `inner_rules` written as a shorthand in inner rules.
+- Negative TIME literals are accepted.
+- More configuration errors carry the GCL file, line and column.
+- `--no-convert` and `--no-copy` take effect.
+- Sorting in rules is consistent when values are missing or of different
+  types: missing values go last in both directions.
+- The `gcl` subcommand prints the folder correctly.
+
+### Package
+
+- The license changes from MIT to MPL-2.0, and the `LICENSE` file is added.
+- The npm package only contains what is listed in `files`: issue files, test
+  tools and developer documents are no longer shipped.
+
+### 新功能
+
+- interlock、MT、SC 功能支持 pcs7。生成的 SCL 与 step7 相同，MT 和 SC 复制
+  库块的 PCS7 版本。
+- `MT_Poll` 升级到 v1.7。从 TCP 字节流中逐帧取出响应，并修正轮询、超时和发送区
+  的处理。
+- **不兼容：** `MT_Poll` 的背景 DB 布局已改变。需重新生成 `MT_Loop`，并与功能块
+  一起下载。
+- **不兼容：** `try_times` 改为一个轮询连续丢失的响应次数，不再按所有轮询的间隔
+  计数。超时约需 (`try_times` + 1) × 未暂停的轮询个数 × `interval_time`。MT
+  生成器的默认值由 10 改为 5；已配置的值保持不变，按新含义解释。
+- **不兼容：** `MT_Poll` 的已收到标志（接收区 +0.2）只保持一次调用：需在同一
+  周期内、调用功能块之后读取。
+- `CP_Poll`（`CP340_Poll`、`CP341_Poll`）升级到 v0.10。报文通过校验后才写入
+  接收区，迟到或无关的报文不再使后续轮次错位。
+- **不兼容：** `CP340_Poll`、`CP341_Poll` 的背景 DB 布局已改变。需重新生成背景
+  DB，并与功能块一起下载。不再支持超过 256 字节的报文。
+- **不兼容：** 删除 `watch` 子命令及其别名 `monitor`。请改用
+  `nodemon --ext yaml,yml --exec s7scl`。
+
+### 修复
+
+- **不兼容：** 以前会转换出错误 SCL 的配置现在直接报错：
+  - 有 YAML 语法错误的 GCL 和 rules 文件；
+  - 不是合法标识符的 interlock data 项名称；
+  - 没有数字的 TIME 字面量，如 `T#`；
+  - 内层规则中用简写形式写出的 `merge` 或嵌套 `inner_rules`。
+- 支持负的 TIME 字面量。
+- 更多配置错误会指明 GCL 文件、行号和列号。
+- `--no-convert`、`--no-copy` 现在生效。
+- rules 排序在值缺失或类型不同时结果一致：缺失值在两个方向上都排在最后。
+- `gcl` 子命令打印的目录不再重复。
+
+### 发布包
+
+- 许可证由 MIT 改为 MPL-2.0，并增加 `LICENSE` 文件。
+- npm 包只包含 `files` 列出的内容：不再附带 issue 文件、测试工具和开发文档。
+
 ## 2.1.0 - 2026-12-17
 
 ### Features
