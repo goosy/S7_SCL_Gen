@@ -31,7 +31,7 @@ TIA Portal 或 PCS7 的 SCL（Structured Control Language，结构化控制语�
 - 一个后处理**规则引擎**，由外部规则 YAML 文件驱动，可在不改动 GCL 源的
   前提下改写生成的复制/转换任务列表（见
   [spec-rules.zh-cn.md](spec-rules.zh-cn.md)）。
-- 一个命令行工具（`s7scl`），提供 `convert`、`watch` 以及
+- 一个命令行工具（`s7scl`），提供 `convert` 以及
   `gcl`/`init`/`template` 子命令。
 
 范围之外：
@@ -79,7 +79,7 @@ TIA Portal 或 PCS7 的 SCL（Structured Control Language，结构化控制语�
   - `globby`、`matcher`、`mri`、`nodemon`、`rimraf`、`rolldown` —— 构建/
     CLI 基础设施。
   - 以上均为开发依赖，运行时用到的都由构建打包进 `lib/`，发布的包没有运行时
-    依赖。`watch` 子命令调用的是用户自行全局安装的 `nodemon` 命令。
+    依赖。
 - **构建**：`node build.js`（别名 `pnpm build`）通过 rolldown 将
   `src/index.js` 和 `src/cli.js` 打包到 `lib/`；在打包之前，会根据
   `src/converters/` 的内容重新生成 `src/converter.js` 和

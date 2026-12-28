@@ -32,7 +32,7 @@ In scope:
 - A post-processing **rules engine** that can rewrite the generated
   copy/convert task list (see [spec-rules.md](spec-rules.md))
   without touching the GCL source, driven by an external rules YAML file.
-- A CLI (`s7scl`) with `convert`, `watch`, and `gcl`/`init`/`template`
+- A CLI (`s7scl`) with `convert` and `gcl`/`init`/`template`
   subcommands.
 
 Out of scope:
@@ -84,8 +84,7 @@ point, resolve the ambiguity with the maintainer before writing code.
     plumbing.
   - All of the above are dev dependencies; whatever is needed at runtime is
     bundled into `lib/`, so the published package has no runtime
-    dependencies. The `watch` subcommand invokes the `nodemon` command that
-    the user installs globally.
+    dependencies.
 - **Build**: `node build.js` (aliased as `pnpm build`) bundles `src/index.js`
   and `src/cli.js` into `lib/` via rolldown, and — before bundling —
   regenerates `src/converter.js` and `src/symbols_buildin.yaml` from the

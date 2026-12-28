@@ -1,4 +1,3 @@
-import { spawn } from 'node:child_process';
 import { posix, resolve } from 'node:path';
 import mri from 'mri';
 import { context, convert, get_rules } from './index.js';
@@ -11,7 +10,6 @@ s7scl [subcommand] [path] [options]
 
 subcommand 子命令:
   convert     | conv         转换配置为SCL，省略时的默认子命令
-  watch       | monitor      监视配置文件并及时生成SCL
   help                       打印本帮助
   gcl  | init | template     在当前目录下产生一个配置目录，内含样板配置文件
                              默认目录名为GCL，也可以用path参数指定为其它目录
@@ -73,15 +71,6 @@ if (argv.version) {
         await convert();
     }
     context.no_convert || context.silent || console.log("\nAll GCL files have been converted to SCL files! 所有GCL文件已转换成SCL文件。");
-} else if (cmd === 'watch' || cmd === 'monitor') {
-    process.chdir(path ?? '.');
-    const script = posix.join(context.module_path, 'lib', 'cli.js');
-    // Run through the shell, so the globally installed nodemon is found just like typing it;
-    // if it is missing, the shell reports the error and the non-zero exit code is passed on
-    const child = spawn(`nodemon --ext yaml,yml${context.silent ? '' : ' --verbose'} "${script}"`, { stdio: 'inherit', shell: true });
-    // Ctrl+C reaches nodemon too; let it shut down and then exit with its code
-    process.on('SIGINT', () => { });
-    child.on('exit', (code) => process.exit(code ?? 0));
 } else if (cmd === 'gcl' || cmd === 'init' || cmd === 'template') {
     const distance = posix.join(context.work_path, path ?? 'GCL');
     await copy_file(posix.join(context.module_path, 'example'), distance);
