@@ -6,17 +6,17 @@ import { elog, is_plain_object, read_file } from '../util.js';
 const RESERVED_ATTRIBUTES = ['cpu_name', 'feature', 'platform'];
 
 function regularize(action, rules_path, using_inner_rules) {
-    const action_type = action.action_type;
-    // Document rules do not support "merge" or "inner_rules" action
-    if (using_inner_rules && (action_type === 'merge' || action_type === 'inner_rules')) {
-        console.warn('merge or inner_rules action is not allowed in inner_rules, ignored');
-        return [];
-    }
     const ret = Array.isArray(action)
         ? { action_type: 'inner_rules', rules: action } // array is treated as inner_rules
         : action === 'delete' ? { action_type: 'delete' } : action;
     if (!is_plain_object(ret)) return [];
     ret.action_type ??= Array.isArray(ret.rules) ? 'inner_rules' : 'replace'; // default action type
+    // Document rules do not support "merge" or "inner_rules" action.
+    // Checked after the shorthands are expanded, so that none of them gets through
+    if (using_inner_rules && (ret.action_type === 'merge' || ret.action_type === 'inner_rules')) {
+        console.warn('merge or inner_rules action is not allowed in inner_rules, ignored');
+        return [];
+    }
     ret.action_scope ??= 'matched'; // default action scope
     // delete and merge action only works on matched items
     if ((ret.action_type === 'delete' || ret.action_type === 'merge') && ret.action_scope !== 'matched') {
@@ -59,11 +59,6 @@ function _parse_rules(rules_raw, rules_path, using_inner_rules = false) {
             // Ensure that no pattern action can only be "add"
             if (no_pattern && action_type !== 'add') {
                 console.warn('No pattern, but action is not "add", ignored');
-                return [];
-            }
-            // Ensure that the inner_rules action is only in the main rule
-            if (using_inner_rules && action_type === 'inner_rules') {
-                console.warn('The "inner_rules" action is only allowed in the main rule, ignored');
                 return [];
             }
             // Ensure that the delete action is executed only once and before any other action in the same rule

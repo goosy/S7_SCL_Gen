@@ -350,6 +350,16 @@ rules:
         strictEqual(warnings.filter(msg => /shadowed/.test(msg)).length, 1);
     });
 
+    test('attributes that are not an object are ignored with a warning', t => {
+        const warn = t.mock.method(console, 'warn', () => { });
+        for (const attributes of [[1], 'text']) {
+            // JSON is valid YAML
+            const [task] = parse_rules(JSON.stringify({ attributes, rules: [{ pattern: {}, actions: [{}] }] }), '.', 'bad.rml');
+            deepStrictEqual(task.attributes, {});
+        }
+        strictEqual(warn.mock.callCount(), 2);
+    });
+
     test('reserved keys in attributes are rejected', () => {
         for (const key of ['cpu_name', 'feature', 'platform']) {
             const yaml = `attributes: { ${key}: x }\nrules:\n- pattern: '*'\n  actions: delete\n`;
@@ -382,4 +392,39 @@ rules:
             deepStrictEqual(item.tags.list.map(element => element.n), [1, 2, 3], item.cpu_name);
         }
     });
+});
+
+suite('rules inner rules', () => {
+    const FORMS = {
+        'an explicit inner_rules action': { action_type: 'inner_rules', rules: [] },
+        'the array shorthand': [],
+        'rules without action_type': { rules: [] },
+        'a merge action': { action_type: 'merge' },
+    };
+    for (const [name, nested] of Object.entries(FORMS)) {
+        test(`${name} is ignored with a warning`, t => {
+            const warn = t.mock.method(console, 'warn', () => { });
+            const inner = [{ pattern: {}, actions: [nested] }];
+            const rules = [{ pattern: {}, actions: [inner] }];
+            // JSON is valid YAML
+            const [task] = parse_rules(JSON.stringify({ rules }), '.', 'inner.rml');
+            // the inner rule is left without any action, so it is dropped
+            deepStrictEqual(task.rules[0].actions[0].rules, []);
+            strictEqual(warn.mock.callCount(), 1);
+        });
+    }
+});
+
+suite('rules action scope', () => {
+    for (const action_type of ['delete', 'merge']) {
+        test(`${action_type} on other than the matched items is ignored with a warning`, t => {
+            const warn = t.mock.method(console, 'warn', () => { });
+            const actions = [{ action_type, action_scope: 'all' }];
+            const rules = [{ pattern: {}, actions }];
+            // JSON is valid YAML
+            // the rule is left without any action, so it is dropped along with the task
+            deepStrictEqual(parse_rules(JSON.stringify({ rules }), '.', 'scope.rml'), []);
+            strictEqual(warn.mock.callCount(), 1);
+        });
+    }
 });
